@@ -8,7 +8,7 @@ Assessment based on the records of 28 December 2026. A proof establishes a mathe
 
 | Study | Specific result | Boundary |
 |---|---|---|
-| [Four directions](automatic-differentiation/four/README.md) | Symmetric 40-term and denominator-eight ordered decompositions | Below 48 from a [related construction](https://arxiv.org/abs/2512.05828). Grouping into three parties matters. [Lower bound 36](lean/Proofs/GroupedFour.lean), upper bound 40 in this archive |
+| [Four directions](automatic-differentiation/four/README.md) | Symmetric 40-term and denominator-eight ordered decompositions | Below 48 from a [related construction](https://arxiv.org/abs/2512.05828). Grouping into three parties matters. [Lower bound 36](lean/Proofs/GroupedFour.lean), attained by [36 ordered products](automatic-differentiation/grouped-powers/README.md). Priority unconfirmed |
 | [Forest](automatic-differentiation/forest/README.md) | Exact count with independent inputs, isolates and edges | Substitution is known. Fourteen examples were selected retrospectively and include axis swaps |
 | [Dense XOR](convolution/dense-xor/README.md) | Missing-coordinate criterion and five omissions per axis at 16 | Ordinary rank uses splitting. Border rank uses a skew flattening and finite tests |
 | [Low-rank basis](bilinear-complexity/slice-bases/README.md) | 281 checks and detection of a shared block reducing ten to nine | [Greedy selection and rank nine are known](bilinear-complexity/slice-bases/prior-art.md). Recognition procedure needs comparison |

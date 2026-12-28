@@ -1,5 +1,7 @@
 # Four square-free directions in 40 products
 
+The [36-product construction](../grouped-powers/README.md) attains the lower bound. These earlier plans use smaller denominators.
+
 [Differentiation](../README.md) · [Both plans](four.py) · [Exact checks and cancellation](check.py) · [Lower bound](../../lean/Proofs/FourBound.lean)
 
 Compute the value of $AB$ and all four first, six pair, four triple and one fourth derivatives, with independent inputs and no repeated direction. A subset mask uses bits 1, 2, 4 and 8. For example $A_5$ mixes directions one and three.
