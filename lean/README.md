@@ -2,11 +2,12 @@
 
 [全分野の一覧](../README.md) · [定理を読み込むファイル](Proofs.lean) · [公理の監査](audit.py)
 
-**221件の名前付き定理・補題を検査し、189件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
+**249件の名前付き定理・補題を検査し、217件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
 
 | 特に調べたい問い | 定理と範囲 |
 |---|---|
 | 全順序の入力で整列し、重複を含む値が保存されるか | [共通定理 `certified`](Proofs/Order.lean)。[35入力](Proofs/Sort35.lean)、[36入力](Proofs/Sort36.lean)、[49入力](Proofs/Sort49.lean)、[100入力28段](Proofs/Sort100.lean)、[100入力26段](Proofs/Sort100D26.lean)の `sorting` に適用 |
+| 方向数も混合入力の位置も自由に変えたときの最小積数は | [JetUpper.minimum](Proofs/JetUpper.lean) が標数2以外で任意の正の方向数と左右の任意の入力集合について証明 |
 | 8積の計算で分母に2と3が必須か | [SmallFields.denominators](Proofs/SmallFields.lean) が2変数で必要性と十分性を証明 |
 | 共通倍率6で8積を実現できるか | [Scale.exactScale](Proofs/Scale.lean) が12の倍数だけと証明。[Patch.minimum](Proofs/Patch.lean) は二つの隅をまとめた畳み込みの最小積数を決定 |
 | 印の種類を小さい整数で判別できるか | [TypedMatch.recover と noSmall](Proofs/TypedMatch.lean) が任意長での13状態の復元と、昇順の正整数3種で最大6以下の衝突を証明 |
@@ -43,6 +44,7 @@ python3 -E -B -S audit.py
 | 超双対数 | [Optimal](Proofs/Optimal.lean) の `seven` が有理数上の最小積数7を証明。[Seven](Proofs/Seven.lean) と [Centered](Proofs/Centered.lean) は単位倍率、[Algebra](Proofs/Algebra.lean) は任意の非零倍率での成分恒等式、演算数差、正方行列の閾値7 | 演算数モデルの各項を実装から導く証明、有限精度 |
 | 3次多項式 | [Cubic](Proofs/Cubic.lean) の全7出力と [Rank](Proofs/Rank.lean) の `sevenLower` | 応用先のテイラー係数への変換全体 |
 | 多重複素数 | [Recursive](Proofs/Recursive.lean) の `allLengths` が任意桁の係数再帰を証明。`products` が再帰コストを計算。[Multi3](Proofs/Multi3.lean) 等で1〜3桁の展開も照合 | Python の展開処理が再帰と一致することの一般証明 |
+| [任意方向の混合二階微分](../automatic-differentiation/mixed-jets/README.md) | [Jet](Proofs/Jet.lean) が係数仕様、[JetLower](Proofs/JetLower.lean) が全ての体での下限、[JetUpper](Proofs/JetUpper.lean) が標数2以外の最小性 | 標数2の上限、Python実装そのもの、解析学上の積の微分則 |
 | 一次入力の混合微分 | [Optimal](Proofs/Optimal.lean) の `five` が有理数上の最小積数5を証明。[Affine](Proofs/Affine.lean) で実装由来の全成分も検査 | 浮動小数点での特殊化 |
 | 3方向の混合微分 | [Triple](Proofs/Triple.lean) の全8出力で16積の構成を検査。[Substitution](Proofs/Substitution.lean) の `squareZero` を最高添字7に適用すると15積以上 | 15積が可能かの判定 |
 | [二つの隅をまとめる畳み込み](../convolution/folded-patch/README.md) | [Scale](Proofs/Scale.lean) と [Patch](Proofs/Patch.lean) で2変数の正確な倍率条件と最小8積・9積の境界 | 3変数以上の共通倍率の最小値 |

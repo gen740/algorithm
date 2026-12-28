@@ -55,3 +55,5 @@ for x, y in zip(out, ref):
 python3 -B check.py       # 標準ライブラリのみ。基底対と演算数
 python3 -B accuracy.py    # NumPy。独立な有理数計算との照合
 ```
+
+2方向の7積は、[任意方向の最小積数](../mixed-jets/README.md)で両側に混合入力を1個ずつ持つ場合に当たる。

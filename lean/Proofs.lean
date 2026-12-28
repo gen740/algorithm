@@ -36,3 +36,6 @@ import Proofs.SmallFields
 import Proofs.Patch
 import Proofs.TypedMatch
 import Proofs.Scale
+import Proofs.Jet
+import Proofs.JetLower
+import Proofs.JetUpper

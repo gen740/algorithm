@@ -13,6 +13,7 @@
 | [FFT](fft/partial-walsh/README.md) | 8点変換の中間値を次段に渡したときの演算数 | 局所恒等式を確認。DFT全体の同一性と実機の効果は未確定 |
 | [印の照合](convolution/typed-match/README.md) | 同じ積和で67出力を保つ最小の最大符号は7。費用の復号も要求したときの境界を全探索した | 左右共通の正整数符号で、空白は0。67出力中63個は同じ判定の変種。符号の最大値を測る |
 | [二つの隅をまとめる畳み込み](convolution/folded-patch/README.md) | 2×2入力の8出力の最小積数を、係数条件ごとに決定 | 共通平方の定理の応用。独立した新定理として重複計上しない |
+| [任意方向の混合二階微分](automatic-differentiation/mixed-jets/README.md) | 値・全一次・異なる方向の全二階を求める最小積数を、左右の独立な入力集合ごとに[Leanで決定](lean/Proofs/JetUpper.lean) | [符号評価は既知で、3方向の下限も既報から導ける](automatic-differentiation/mixed-jets/prior-art.md)。任意の入力集合に対する一般式の優先権は未確定 |
 | [フィルタと混合微分](convolution/four-tap/README.md) | 既知の7積のフィルタに5積の特殊化を組み合わせ、4位置を35積で計算 | 21積以上を証明。35積の最小性や初出は未確定 |
 | [代数と係数の条件](bilinear-complexity/README.md) | 特定の演算回数が可能になる条件や、どの観測でも失敗する条件 | 以下に一般の主張と個別に形式化した範囲を分けて示す |
 
