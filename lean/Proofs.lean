@@ -61,3 +61,4 @@ import Proofs.FourBound
 import Proofs.Dense
 import Proofs.ForestUpper
 import Proofs.FourOrdered
+import Proofs.GroupedFour

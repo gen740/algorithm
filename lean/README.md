@@ -2,11 +2,12 @@
 
 [全分野の一覧](../README.md) · [定理を読み込むファイル](Proofs.lean) · [公理の監査](audit.py)
 
-**535件の名前付き定理・補題を検査し、503件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
+**537件の名前付き定理・補題を検査し、505件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
 
 | 特に調べたい問い | 定理と範囲 |
 |---|---|
 | 全順序の入力で整列し、重複を含む値が保存されるか | [共通定理 `certified`](Proofs/Order.lean)。[35入力](Proofs/Sort35.lean)、[36入力](Proofs/Sort36.lean)、[49入力](Proofs/Sort49.lean)、[100入力28段](Proofs/Sort100.lean)、[100入力26段](Proofs/Sort100D26.lean)の `sorting` に適用 |
+| 4変数の平方零代数の乗算に必要な積数は | [W4Review.grouped_four_lower](Proofs/GroupedFour.lean) が任意の体上で36積以上と証明。各変数を左右の入力と出力の補集合のいずれか一つに割り当て、各軸の16座標には任意の線形形式を許す。 [3ケースの分類](Proofs/GroupedFour/Classify.lean) |
 | 置換の合成で9積は最小か | [Relabel.minimum](Proofs/Relabel.lean) が有理数上で8積を排除し、9積の構成を検算 |
 | 1点を除いたXORで積が減るか | [Puncture.minimum](Proofs/Puncture.lean) が2ビット以上で非零の1点を除くとき、全成分と同数の積が必要と証明 |
 | 微分の次数を上げたときにも最小値が分かるか | [JetsAny.minimum](Proofs/JetsAny.lean) で低次部分の次数の和が出力次数になる場合を証明。[FullLine.cubic](Proofs/FullLine.lean) で条件外の反例も証明 |
