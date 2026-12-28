@@ -1,6 +1,6 @@
 # Lean 4 による検証
 
-[14件の記録](../README.md)に対応する定理を [Proofs.lean](Proofs.lean) から読み込む。全件の数学的主張を完全に形式化する作業は継続中。表の右端が未完の範囲である。先行例の有無、実時間、浮動小数点での誤差は別途評価する。
+[全分野の一覧](../README.md)のうち、当初の14件に対応する定理を [Proofs.lean](Proofs.lean) から読み込む。全件の数学的主張を完全に形式化する作業は継続中。表の右端が未完の範囲である。先行例の有無、実時間、浮動小数点での誤差は別途評価する。
 
 ## 再現
 
@@ -23,7 +23,7 @@ python3 -E -B -S audit.py
 | 記録 | 検証した命題と入口 | 残る範囲 |
 |---|---|---|
 | FFT | [FFT](Proofs/FFT.lean) で実・複素の各16行の合計、実入力の閉じた式と表の一致、1024点の数値 | 生成回路のDFTとの同一性、閉じた式を導く一般の漸化式 |
-| 100入力ソート | [Sort100](Proofs/Sort100.lean) で1,025比較器、28段、反転の充足不能性。[Order](Proofs/Order.lean) の `extend` が計算の存在、`ordered` が全順序の任意の有効な計算での昇順、`conserve` が重複を含む全入力値の保存を証明する | 比較器数・深さの最小性 |
+| 100入力ソート | [Sort100](Proofs/Sort100.lean) で1,025比較器、28段、反転の充足不能性。[Order](Proofs/Order.lean) の `extend` が計算の存在、`ordered` が全順序の任意の有効な計算での昇順、`conserve` が重複を含む全入力値の保存を証明する | 比較器数・深さの最小性。[追加収録した24回路や削除・交換の下界](../sorting-network/README.md)はPython等で検査 |
 | 2×7×13 | [Matrix](Proofs/Matrix.lean) でSLPの全26出力と内積の一致、乗算138、加減算724 | SLPの構文解析・レジスタ抽出器の正しさ |
 | 二次代数の平方 | [Algebra](Proofs/Algebra.lean) の `discriminant` と `dyadic`、[Cubes](Proofs/Cubes.lean) で全6,561表の単元条件と分類件数 | 基底変換全体、係数環別のランク下限 |
 | 超双対数 | [Optimal](Proofs/Optimal.lean) の `seven` が有理数上の最小積数7を証明。[Seven](Proofs/Seven.lean) と [Centered](Proofs/Centered.lean) は単位倍率、[Algebra](Proofs/Algebra.lean) は任意の非零倍率での成分恒等式、演算数差、正方行列の閾値7 | 演算数モデルの各項を実装から導く証明、有限精度 |

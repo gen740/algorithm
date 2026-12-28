@@ -1,6 +1,6 @@
 # algorithm
 
-14件の計算について、**何を改善したか、何が既知か、何を検証したか**をまとめた。左端のリンクから各テーマの式・実装・再現手順へ進める。
+各分野の計算について、**何を改善したか、何が既知か、何を検証したか**をまとめた。左端のリンクから各テーマの式・実装・再現手順へ進める。
 
 [行列積と自動微分](#行列積と自動微分) · [整列と信号処理](#整列と信号処理) · [乗算数と係数の制約](#乗算数と係数の制約) · [CPU実測](benchmarks/README.md) · [Leanの証明範囲](lean/README.md)
 
@@ -21,9 +21,16 @@
 
 ## 整列と信号処理
 
+[整列回路の全21入力幅・25回路と先行研究](sorting-network/README.md)。表の「個」は比較器数。「段」は並列実行時の最長の依存経路を表す。
+
 | テーマ・詳細 | 何をしたか | 新規性の候補と根拠 | 関連論文・比較元 |
 |---|---|---|---|
-| [100入力ソート](sorting-network/100-input/README.md) | **1,025比較器・28段**の回路を構成 | 比較論文の表1から6比較器・4段削減。[整列と入力値の保存を証明](lean/Proofs/Order.lean)。現在の順位は未確認。 | [Akiba 2026・表1](https://hexagonmath.org/pdf/2612.05751v1#page=2) |
+| [35・36入力](sorting-network/shallow/README.md) | 15段のまま **234→226個、243→240個** | 両回路の全入力を検証。36入力では元の順序を保って比較器を何個まとめて消しても失敗する。 | [Akiba 2026・表1](https://hexagonmath.org/pdf/2612.05752v1#page=1) |
+| [49入力](sorting-network/shallow/README.md) | 18段で **387→375→374個** | 論文の後に公開された375個からさらに1個削減。374個のどの部分列でも短くすると失敗する。 | [Akiba 2026](https://hexagonmath.org/2612.05752v1) · [Pursley v1.3.0](https://doi.org/10.5281/zenodo.25575446) |
+| [100入力の2回路](sorting-network/100-input/README.md) | 1,031個・32段から **1,025個・28段** または **1,029個・26段** | 前半固定で末尾97個は最小。12本の合流部では到達する35状態を全検査。[28段版のLean証明](lean/Proofs/Order.lean)あり。 | [SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) · [Akiba 表1](https://hexagonmath.org/pdf/2612.05751v1#page=2) |
+| [100入力の平均交換回数](sorting-network/100-input/swaps.md) | 比較器数と段数を保ち **27.52%・30.23%削減** | 各回路の入力ラベルを変える範囲で最小。異なる値の一様順列について有理数で下界と一致。 | [Dobbelaere の平均交換回数表](https://bertdobbelaere.github.io/sorting_networks_avgswaps.html) |
+| [112〜4,096入力](sorting-network/large/README.md) | 192入力で **2,527個・40→37段**。4,096入力で **20個・7段減** | 192入力の従来の37段版からも2個減。761・768・1,536入力には段数を増やして個数を減らした例もある。 | [SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) · [Akiba 表1](https://hexagonmath.org/pdf/2612.05751v1#page=2) |
+| [16,384〜524,288入力](sorting-network/large/README.md) | 最大例で **43,848,909個・212段** | 表1から1,566個・3段減。うち1,536個は2,048入力の改善を256列に適用した分。合成証明と全配線を照合。 | [Young Merge](https://doi.org/10.5281/zenodo.25304469) · [Akiba 表1](https://hexagonmath.org/pdf/2612.05751v1#page=2) |
 | [4タップフィルタ](convolution/four-tap/README.md) | 一次入力の4位置と混合微分を **112→35積**で計算 | 既知の7積フィルタと5積微分を組み合わせた。[全16出力を検証](lean/Proofs/Mixed.lean)。組み合わせの初出と最小性は未確認。 | [Lavin・Gray 2015](https://arxiv.org/abs/1509.09308) · [Lohia 2025](https://arxiv.org/abs/2512.18453)（変換の安定性） |
 | [FFT](fft/partial-walsh/README.md) | 8点Walsh変換の中間値を次段で再利用 | 1,024点で再利用だけの差は実入力16回、複素入力12回。[演算数の集計](lean/Proofs/FFT.lean)まで検証。DFTとの等価性は未検証。 | [Linzer・Feig 1993](https://doi.org/10.1090/S0025-5718-1993-1159169-0) · [Bergach 2026](https://arxiv.org/abs/2604.00567)（FMAの使い方） |
 

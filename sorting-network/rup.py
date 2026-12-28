@@ -1,8 +1,5 @@
 """Construct the inversion CNF anew and check a positive-hint (RUP) LRAT proof."""
 import gzip
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent
 
 
 def require(test, message):
@@ -51,13 +48,13 @@ def conflict(db, clause, hints):
     return False
 
 
-def prove(n, gates):
+def prove(n, gates, path):
     top, clauses = inversion(n, gates)
     db = dict(enumerate(clauses, 1))
     last = len(db)
     steps = 0
     empty = False
-    with gzip.open(ROOT / "proofs" / f"S{n}.lrat.gz", "rb") as proof:
+    with gzip.open(path, "rb") as proof:
         for line in proof:
             fields = line.split()
             if not fields:
@@ -80,3 +77,14 @@ def prove(n, gates):
             steps += 1
     require(empty, f"no contradiction for {n}")
     return steps
+
+
+def verify(n, size, depth, gates, proof):
+    ready = [0] * n
+    for a, b in gates:
+        require(type(a) is int and type(b) is int and 0 <= a < b < n, "wire")
+        ready[a] = ready[b] = max(ready[a], ready[b]) + 1
+    require((len(gates), max(ready)) == (size, depth), "size or depth")
+    count = prove(n, gates, proof)
+    print(f"{n} inputs, {size} comparators, depth {depth}, {count} RUP steps")
+    return count
