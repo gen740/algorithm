@@ -8,14 +8,17 @@ At 1,024 points **Reflect uses 21,838 operations for complex input and 10,406 fo
 |---|---:|---:|---:|---:|
 | [Diamond](partial-walsh/README.md), complex | 4,062 | 19,058 | 23,120 | 4,194,304 |
 | [Reflect](reflect-fft/reflect/README.md), complex | 3,238 | 18,600 | **21,838** | 4,194,304 |
+| [Scaled Reflect](scaled-reflect/README.md), complex | 4,558 | 17,280 | **21,838** | 4,194,304 |
 | Diamond, real | 1,636 | 9,190 | 10,826 | 1,050,624 |
 | Reflect, real | 1,488 | 8,918 | **10,406** | 1,050,624 |
 
 We use the unnormalized positive-exponent DFT in natural order. Real inputs return bins 0 through 512, including both endpoints. Each signed real addition, subtraction, multiplication or FMA costs one. Only input-independent constants are prepared in advance. With an FMA counted twice, complex Reflect costs 40,438 FLOPs, 220 more than [Bridge](reflect-fft/BRIDGE.md).
 
+[Scaled Reflect](scaled-reflect/README.md) lowers the two-cost count to 39,118 FLOPs at the same depth. Its separate deletion check shows why further unit-cost savings require new intermediate directions in the binary linear model.
+
 ## Two complementary checks
 
-**Generated programs.** The checker reads the emitted instructions, counts the gates and checks the two CSV tables. Real Diamond uses the original ABFMA format. Its C, F and Y instructions are a subset of version 3, so only the header changes. The [independent matrix checker](reflect-fft/reflect/matrix.py) uses integer arithmetic in the cyclotomic representation with $z^{512}=-1$. A coefficient bound makes the packed comparison exact. Equality on all real basis inputs proves equality for every input by linearity. This covers the four programs above before rounding.
+**Generated programs.** The checker reads the emitted instructions, counts the gates and checks the two CSV tables. Real Diamond uses the original ABFMA format. Its C, F and Y instructions are a subset of version 3, so only the header changes. The [independent matrix checker](reflect-fft/reflect/matrix.py) uses integer arithmetic in the cyclotomic representation with $z^{512}=-1$. A coefficient bound makes the packed comparison exact. Equality on all real basis inputs proves equality for every input by linearity. This covers the four Diamond and Reflect programs before rounding. [Scaled Reflect](scaled-reflect/rescale.py) uses the same matrix checker in a separate run.
 
 **All powers of two.** For the complex transform, [indexedDFT](reflect-fft/lean/fma/Indexed.lean) gives a finite circuit, valid addresses for every output and the exact operation count under the [scalar and root assumptions](reflect-fft/lean/fma/README.md#scalar-and-root-assumptions). For $N=2^m$ with $m\ge3$,
 

@@ -27,6 +27,7 @@ Assessment based on the records of 28 December 2026. A proof establishes a mathe
 | [Rectangles](matrix-multiplication/catalogue/README.md) | 55 direct improvements, seven below rational comparison | Uses earlier components and dated baselines |
 | [Sorting](sorting-network/README.md) | 25 circuits at 21 widths and two conditional optima at 100 | Repeated components. No global optimality claim |
 | [Walsh](fft/partial-walsh/README.md) | Reuse across an eight-point boundary | Local Lean identity and [exact 1,024-point matrix checks](fft/reflect-fft/check.py). |
+| [Scaled Reflect](fft/scaled-reflect/README.md) | Rescale individual wires to reduce the number of fused products | Variant of Reflect. The lower bound is restricted to its original wire directions. No priority claim. |
 | [Reflect](fft/README.md) | Complex leading coefficient 7/3 with unit-cost FMA | [Previously published construction](https://github.com/gen740/fft). No claim of minimality. |
 | [Typed overlap](convolution/typed-match/README.md) | Minimum maximum code seven under 67 predicates | Shared positive codes, blank zero. 63 variants of one test |
 | [Folded corners](convolution/folded-patch/README.md) | Eight versus nine for the same outputs | Application of the shared-square result |
