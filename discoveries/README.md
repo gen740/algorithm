@@ -1,4 +1,4 @@
-# Seven studies in exact computation
+# Ten studies in exact computation
 
 [Archive](../README.md) · [Prior work](../NOVELTY.md)
 
@@ -6,6 +6,9 @@ The table separates constructions from proposed lower bounds and generalizations
 
 | Study | Claim | Evidence and scope |
 |---|---|---|
+| [Alternating matrices](exterior/README.md) | n(n−1)/2 + n−1 products in characteristic other than two | Explicit star construction and written lower bound |
+| [Fourier and cosine transforms](transforms/README.md) | 1,136 real operations for the complex 64-point DFT | Exact circuit and checks for related transforms. FMA costs two |
+| [Polynomial coverage](contact/README.md) | d(14) ≥ 180 and d(20) ≥ 323 | Complex closure using a published thirteen-product certificate. No optimality claim |
 | [Determinant](determinant/README.md) | Order 9 uses 17,903 row-separated terms versus 20,901 | Exact certificates for orders 6–9, constructive counts for higher orders |
 | [Odd cubic tensors](odd-slices/README.md) | Proposed complex CP rank upper bound n(n+1)/2 − 1 for odd n ≥ 5 | Written argument pending review. Examples exercise the shifts only |
 | [Plurality](plurality/README.md) | 3k adaptive triples for 4k+2 balls of three colours, k ≥ 2 | Two reductions and checked finite strategies, matching a published lower bound |
@@ -14,7 +17,16 @@ The table separates constructions from proposed lower bounds and generalizations
 | [Rectangular products](../matrix-multiplication/shared-blocks/README.md) | 42 shapes, 44 formulas | Integer certificates and rational recipes with external inputs |
 | [Cubic Taylor products](../automatic-differentiation/cubic-jets/README.md) | 22 and 50 products | Upper constructions checked. Written lower bound pending review |
 
-## Reproduce the five additions
+## Three further studies
+
+Run `python3 -BS exterior/check.py`, `python3 -BS contact/contact.py` and
+`python3 -BS transforms/exact.py --replay transforms/fft64.json` here.
+The [transform instructions](transforms/README.md#check-the-outputs)
+cover the longer checks. These studies follow research snapshot
+`bb2f1243c`. They use hand-derived mathematics and finite searches.
+The polynomial center retains [its MIT license](contact/box13.LICENSE).
+
+## Reproduce the five earlier additions
 
 Run here with Python 3.11+ and a C++20 compiler. The determinant check compiles in a temporary directory. The final two studies above have separate instructions, including the matrix data sources.
 

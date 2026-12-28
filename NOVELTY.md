@@ -8,6 +8,9 @@ Assessment based on the records of 28 December 2026. A proof establishes a mathe
 
 | Study | Specific result | Boundary |
 |---|---|---|
+| [Alternating matrices](discoveries/exterior/README.md) | Matching ordered rank bounds over fields of characteristic other than two | Improves the cited Ye–Lim bound. Written proof |
+| [Real-operation transforms](discoveries/transforms/README.md) | 1,140 → 1,136 at complex size 64 | Finite counts against a specific implementation. No CPU or asymptotic claim |
+| [Contact extension](discoveries/contact/README.md) | Degree coverage for 14–20 products | Uses a published center. Lower bounds only, no record claim |
 | [Determinant](discoveries/determinant/README.md) | 168, 737, 3,479 and 17,903 terms for orders 6–9 | Separate row factors. Higher counts use a constructive argument |
 | [Odd slices](discoveries/odd-slices/README.md) | One below the classical bound for odd complex cubes of side ≥ 5 | Proposed proof, finite examples only |
 | [Plurality](discoveries/plurality/README.md) | 3k triple questions at 4k+2 balls for k ≥ 2 | Uses a published lower bound and computer-assisted endgames |
