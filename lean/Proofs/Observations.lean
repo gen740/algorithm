@@ -84,4 +84,36 @@ theorem fixed {R : Type} [CommRing R] [CharP R 3] (x : R) (hx : x^8 = 1)
     rw [← C_mul_X_pow_eq_monomial,map_mul,map_pow,aeval_C,aeval_X,mul_pow,pow_right_comm x n 9,h9]
     simp [ints]
 
+-- No family of evaluations, even infinite, distinguishes X from X^9.
+-- Both are products of two polynomials of degree below eight (X^4 * X^5 vs 1 * X).
+theorem collision {R I : Type} [CommRing R] [CharP R 3] (x : R) (hx : x^8 = 1)
+    (points : I → ℤ[X]) :
+    ¬ Function.Injective (fun f : {p : ℤ[X] // p.natDegree ≤ 14} =>
+      fun i => aeval (aeval x (points i)) f.val) := by
+  intro inj
+  let a : {p : ℤ[X] // p.natDegree ≤ 14} := ⟨X^9, by simp⟩
+  let b : {p : ℤ[X] // p.natDegree ≤ 14} := ⟨X, by simp⟩
+  have eq : a = b := by
+    apply inj
+    funext i
+    simpa only [a,b,map_pow,aeval_X] using fixed x hx (points i)
+  have d := congrArg (fun p => p.val.natDegree) eq
+  simp [a,b] at d
+
+-- A linear decoder after clearing a power-of-two denominator would still
+-- separate the two ninth coefficients modulo 3, which is impossible.
+theorem noDecoder {R I : Type} [CommRing R] [CharP R 3] (x : R) (hx : x^8 = 1)
+    (points : I → ℤ[X]) (m : ℕ) (decode : (I → R) → ZMod 3)
+    (correct : ∀ p : ℤ[X], p.natDegree ≤ 14 →
+      decode (fun i => aeval (aeval x (points i)) p) = 2^m * (p.coeff 9 : ZMod 3)) :
+    False := by
+  have h : (fun i => aeval (aeval x (points i)) ((X : ℤ[X])^9)) =
+      (fun i => aeval (aeval x (points i)) (X : ℤ[X])) := by
+    funext i
+    rw [map_pow, aeval_X, fixed x hx]
+  have d := congrArg decode h
+  rw [correct _ (by simp), correct _ (by simp)] at d
+  have hn : (2 : ZMod 3)^m ≠ 0 := pow_ne_zero _ (by decide)
+  simp [coeff_X, hn] at d
+
 end Archive.Observations

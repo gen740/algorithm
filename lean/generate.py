@@ -17,8 +17,8 @@ def emit(name, body):
                "namespace Archive." + name + "\nset_option maxHeartbeats 16000000\n"
                "set_option maxRecDepth 20000\n\n" + body.strip() +
                "\n\nend Archive." + name + "\n")
-    if name == "Sort100":
-        content = content.replace("import Std","module\npublic import Std\npublic meta import Std.Tactic.BVDecide.LRAT.Checker\npublic meta import Std.Tactic.BVDecide.LRAT.Parser\n@[expose] public section",1)
+    if name.startswith("Sort"):
+        content = content.replace("import Std","module\npublic import Proofs.Order\npublic meta import Proofs.Order\n@[expose] public section",1)
     path = out / (name + ".lean")
     if "--check" in sys.argv:
         if path.read_text() != content:
@@ -27,73 +27,48 @@ def emit(name, body):
         path.write_text(content)
 
 
-def sorting():
-    data = lzma.decompress((root / "sorting-network/100-input/Sort_100_1025_28.u32le.xz").read_bytes())
-    pairs = list(struct.iter_unpack("<II", data))
-    assert all(i < j < 100 for i, j in pairs)
-    gates = ",\n  ".join(", ".join(f"({i},{j})" for i,j in pairs[k:k+8])
-                         for k in range(0,len(pairs),8))
-    text = """def gates : List (Nat × Nat) := [
-  """ + gates + """]
+NETWORKS = [
+    ("Sort35", 35, 226, 15), ("Sort36", 36, 240, 15), ("Sort49", 49, 374, 18),
+    ("Sort100", 100, 1025, 28), ("Sort100D26", 100, 1029, 26),
+]
 
-def schedule (levels : Array Nat) (g : Nat × Nat) : Array Nat :=
-  let z := 1 + max levels[g.1]! levels[g.2]!
-  (levels.set! g.1 z).set! g.2 z
+
+def sorting():
+    for name, n, size, depth in NETWORKS:
+        folder = root / "sorting-network" / ("100-input" if n == 100 else "shallow")
+        stem = f"Sort_{n}_{size}_{depth}"
+        if name == "Sort100":
+            data = lzma.decompress((folder / (stem + ".u32le.xz")).read_bytes())
+            pairs = list(struct.iter_unpack("<II", data))
+            stem = "S100"
+        else:
+            obj = json.loads((folder / (stem + ".json")).read_text())
+            assert (obj["N"], obj["L"], obj["D"]) == (n, size, depth)
+            pairs = obj["nw"]
+        assert len(pairs) == size and all(0 <= i < j < n for i, j in pairs)
+        content = gzip.decompress((folder / "proofs" / (stem + ".lrat.gz")).read_bytes())
+        target = base / (name + ".lrat")
+        if "--prepare" in sys.argv or "--check" not in sys.argv:
+            target.write_bytes(content)
+        if target.read_bytes() != content:
+            raise SystemExit(f"{name} certificate mismatch")
+        gates = ",\n  ".join(", ".join(f"({i},{j})" for i,j in pairs[k:k+8])
+                            for k in range(0,len(pairs),8))
+        limit = n + 2 * size
+        emit(name, f"""open Archive.Network Std.Sat Std.Tactic.BVDecide
+
+def gates : List (Nat × Nat) := [
+  {gates}]
 
 theorem size_depth :
-    gates.length = 1025 ∧ gates.all (fun g => g.1 < g.2 && g.2 < 100) = true ∧
-    ((gates.foldl schedule (Array.replicate 100 0)).foldl max 0) = 28 := by
+    gates.length = {size} ∧ gates.all (fun g => g.1 < g.2 && g.2 < {n}) = true ∧
+    ((gates.foldl schedule (Array.replicate {n} 0)).foldl max 0) = {depth} := by
   native_decide
 
-"""
-    text += """
-open Std.Sat Std.Tactic.BVDecide
-
-structure Node where
-  x : Nat
-  y : Nat
-  lo : Nat
-
-structure State where
-  next : Nat
-  wires : Array Nat
-  nodes : Array Node
-
-def gate (s : State) (g : Nat × Nat) : State :=
-  let x := s.wires[g.1]!
-  let y := s.wires[g.2]!
-  ⟨s.next+2, (s.wires.set! g.1 s.next).set! g.2 (s.next+1),
-    s.nodes.push ⟨x,y,s.next⟩⟩
-
-def circuit := gates.foldl gate ⟨100, (List.range 100).toArray, #[]⟩
+def inputs := List.range {n}
+def circuit := gates.foldl gate ⟨{n}, inputs.toArray, #[]⟩
 def outputs (i : Nat) := circuit.wires[i]!
 def nodes := circuit.nodes.toList
-def pairs := List.range 99
-
-abbrev Cl := List (Nat × Bool)
-
-def encode (n : Node) : List Cl :=
-  let a := n.lo
-  let b := a+1
-  let x := n.x
-  let y := n.y
-  [[(x,false),(y,false),(a,true)], [(x,true),(a,false)], [(y,true),(a,false)],
-   [(x,true),(y,true),(b,false)], [(x,false),(b,true)], [(y,false),(b,true)]]
-
-def test (o : Nat → Nat) (i : Nat) : List Cl :=
-  let x := o i
-  let y := o (i+1)
-  let b := 2150+i
-  [[(b,false),(x,true)], [(b,false),(y,false)], [(b,true),(x,false),(y,true)]]
-
-def inversion (ns : List Node) (o : Nat → Nat) : CNF Nat :=
-  let bad := pairs.map fun i => (2150+i,true)
-  let cs := ns.flatMap encode ++ pairs.flatMap (test o) ++ [bad]
-  ⟨(cs.map CNF.Clause.ofLiterals).toArray⟩
-
-def consumed (ns : List Node) := ns.flatMap fun n => [n.x,n.y]
-def produced (ns : List Node) := ns.flatMap fun n => [n.lo,n.lo+1]
-def inputs := List.range 100
 def finalIds := inputs.map outputs
 
 theorem wiring : (inputs ++ produced nodes).Perm (finalIds ++ consumed nodes) := by
@@ -102,20 +77,26 @@ theorem wiring : (inputs ++ produced nodes).Perm (finalIds ++ consumed nodes) :=
   exact (List.mergeSort_perm _ _).symm.trans ((List.Perm.of_eq eq).trans (List.mergeSort_perm _ _))
 
 def certificate : Array LRAT.IntAction :=
-  (LRAT.parseLRATProof (include_str "../S100.lrat").toUTF8).toOption.getD #[]
+  (LRAT.parseLRATProof (include_str "../{name}.lrat").toUTF8).toOption.getD #[]
 
-theorem noInversion : (inversion nodes outputs).Unsat := by
+theorem noInversion : (inversion {n} {limit} nodes outputs).Unsat := by
   apply LRAT.check_sound certificate
   native_decide
 
-def well : Nat → List Node → Bool
-  | _, [] => true
-  | i, n::ns => n.x < i && n.y < i && n.lo == i && n.lo+1 < 2150 && well (i+2) ns
+theorem valid : well {limit} {n} nodes = true ∧
+    inputs.all (fun i => outputs i < {limit}) = true := by native_decide
 
-theorem valid : well 100 nodes = true ∧
-    (List.range 100).all (fun i => outputs i < 2150) = true := by native_decide
-"""
-    emit("Sort100",text)
+theorem conserve {{α : Type}} [LinearOrder α] (v x : Nat → α) (ht : Trace nodes v)
+    (hv : ∀ k, k < {n} → v k = x k) : (inputs.map x).Perm (finalIds.map v) :=
+  conserveTrace nodes outputs v x wiring ht hv
+
+theorem sorting {{α : Type}} [LinearOrder α] (x : Nat → α) :
+    ∃ v, (∀ k, k < {n} → v k = x k) ∧ Trace nodes v ∧
+      (inputs.map x).Perm (finalIds.map v) ∧ ∀ i < {n-1}, v (outputs i) ≤ v (outputs (i+1)) := by
+  have ho := valid.2
+  simp only [inputs,List.all_eq_true,List.mem_range,decide_eq_true_eq] at ho
+  exact certified nodes outputs x valid.1 ho wiring noInversion
+""")
 
 
 def matrix():
@@ -374,16 +355,8 @@ def products():
 
 if __name__ == "__main__":
     out.mkdir(exist_ok=True)
-    cert = root / "sorting-network/100-input/proofs/S100.lrat.gz"
-    content = gzip.decompress(cert.read_bytes())
     if "--prepare" in sys.argv:
-        (base / "S100.lrat").write_bytes(content)
         sys.argv.append("--check")
-    if "--check" in sys.argv:
-        if (base / "S100.lrat").read_bytes() != content:
-            raise SystemExit("certificate mismatch")
-    else:
-        (base / "S100.lrat").write_bytes(content)
     recursive()
     stress()
     products()

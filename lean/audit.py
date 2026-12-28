@@ -16,10 +16,10 @@ for path in modules:
     for ident in re.findall(r"^(?:theorem|lemma) (\S+)", text, re.M):
         names.append(f"{ns}.{ident}")
 
-native = {"Archive.Cubes.distribution", "Archive.Cubes.dyadicCounts",
-          "Archive.Sort100.size_depth", "Archive.Sort100.noInversion",
-          "Archive.Sort100.valid", "Archive.Sort100.wiring", "Archive.Sort100.conserve",
-          "Archive.Sort100.sorting"}
+sorts = {"Archive." + n for n in ("Sort35", "Sort36", "Sort49", "Sort100", "Sort100D26")}
+native = {"Archive.Cubes.distribution", "Archive.Cubes.dyadicCounts"}
+native.update(f"{ns}.{n}" for ns in sorts
+              for n in ("size_depth", "noInversion", "valid", "wiring", "conserve", "sorting"))
 code = "import Proofs\n" + "".join(f"#print axioms {n}\n" for n in names)
 p = subprocess.run(["lake","env","lean","--stdin"], cwd=base,
                    input=code, text=True, capture_output=True)
@@ -33,10 +33,11 @@ standard = {"propext", "Classical.choice", "Quot.sound"}
 for name, deps in found.items():
     extra = set(deps.replace(","," ").split()) - standard
     allowed = {name} if name in native else set()
-    if name == "Archive.Sort100.sorting":
-        allowed = {"Archive.Sort100.valid", "Archive.Sort100.noInversion", "Archive.Sort100.wiring"}
-    if name == "Archive.Sort100.conserve":
-        allowed = {"Archive.Sort100.wiring"}
+    ns, _, ident = name.rpartition(".")
+    if ns in sorts and ident == "conserve":
+        allowed = {f"{ns}.wiring"}
+    if ns in sorts and ident == "sorting":
+        allowed = {f"{ns}.{n}" for n in ("valid", "noInversion", "wiring")}
     extra = {d.removesuffix("✝") for d in extra}
     if extra != {x+"._native.native_decide.ax_1_1" for x in allowed}:
         sys.exit(f"{name}: unexpected axiom dependencies {extra}")

@@ -20,9 +20,16 @@ import Proofs.Seven
 import Proofs.Shared
 import Proofs.Shared8
 import Proofs.Shared9
+import Proofs.Sort35
+import Proofs.Sort36
+import Proofs.Sort49
 import Proofs.Sort100
+import Proofs.Sort100D26
 import Proofs.Stress
 import Proofs.Substitution
 import Proofs.Triangle
 import Proofs.Triple
 import Proofs.Windows
+import Proofs.Walsh
+import Proofs.MixedBound
+import Proofs.SmallFields
