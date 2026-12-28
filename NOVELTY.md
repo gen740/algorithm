@@ -8,6 +8,8 @@ Assessment based on the records of 28 December 2026. A proof establishes a mathe
 
 | Study | Specific result | Boundary |
 |---|---|---|
+| [Shared blocks](matrix-multiplication/shared-blocks/README.md) | 42 shapes below cited counts | Six overlap the previous archive. No global priority claim |
+| [Cubic jets](automatic-differentiation/cubic-jets/README.md) | Matching lower bound for two and three variables | Upper construction follows classical interpolation. Written proof pending review |
 | [Four directions](automatic-differentiation/four/README.md) | Symmetric 40-term and denominator-eight ordered decompositions | Below 48 from a [related construction](https://arxiv.org/abs/2512.05828). Grouping into three parties matters. [Lower bound 36](lean/Proofs/GroupedFour.lean), attained by [36 ordered products](automatic-differentiation/grouped-powers/README.md). Priority unconfirmed |
 | [Forest](automatic-differentiation/forest/README.md) | Exact count with independent inputs, isolates and edges | Substitution is known. Fourteen examples were selected retrospectively and include axis swaps |
 | [Dense XOR](convolution/dense-xor/README.md) | Missing-coordinate criterion and five omissions per axis at 16 | Ordinary rank uses splitting. Border rank uses a skew flattening and finite tests |

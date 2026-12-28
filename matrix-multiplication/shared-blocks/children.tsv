@@ -1,0 +1,6 @@
+name	sha256	url
+child4.json	456cec50526efde8aacafb86052c0362e84abb0d1cb9cff237e91657dbd6ded2	https://raw.githubusercontent.com/solven-eu/matmulcatalog_schemes/master/schemes/known/section4/4x4x4-r48-dumas_pernet_sedoglavic_2025-929db4e.json
+child5.json	668bc605677ea980129fac4dabdbe9ffdb10596113bd7bca5470d2146241feaf	https://raw.githubusercontent.com/solven-eu/matmulcatalog_schemes/master/schemes/known/section5/2x4x5-r32-alphaevolve-6216e15.json
+child6.json	ad4e7292b41a4512539a22abbadb8b437aaa2aa0030a13a9e80cecd360729ec4	https://raw.githubusercontent.com/solven-eu/matmulcatalog_schemes/master/schemes/known/section6/3x3x6-r40-smirnov13-d246191.json
+child7.json	a1bbc46ccdaa07b649c7f3b43d67f3f2dd8dd8374a3649c514dfefe591c55204	https://raw.githubusercontent.com/solven-eu/matmulcatalog_schemes/master/schemes/known/section7/3x4x7-r63-dumas_pernet_sedoglavic_2025-ac0e1ad.json
+child13.json	31743710abe9eada0ad642e3dd1467593febc0aa9ae4797afd677e0f2158993a	https://raw.githubusercontent.com/dronperminov/FastMatrixMultiplication/441aea55ff2aad364cc2cee7e0d1d77012af6bd6/schemes/results/serendipitous_base/2x3x13_m65_2b88a550754ac2a735e80753e43ccef3b3d8c8e6_ZT.json

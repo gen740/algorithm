@@ -4,6 +4,7 @@
 
 | Study | Result | Verification |
 |---|---|---|
+| [Shared blocks](shared-blocks/README.md) | 42 shapes, 44 formulas below cited rational counts | Ordered coefficients and factored proofs |
 | [74 rectangles](catalogue/README.md) | 55 direct improvements, seven below the rational comparison | Integer coefficients and counts |
 | [2×7 by 7×13](2x7x13/README.md) | 182 direct scalar multiplications, 139 prior, 138 here | One of the 74. All 26 outputs in Lean |
 | [Cubic matrix polynomials](cubic-polynomial/README.md) | Four matrices per side to seven outputs in 16 → 7 matrix products | Identity, minimum, timing and error |
