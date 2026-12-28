@@ -39,3 +39,8 @@ import Proofs.Scale
 import Proofs.Jet
 import Proofs.JetLower
 import Proofs.JetUpper
+import Proofs.Hessian
+import Proofs.TopPeel
+import Proofs.TopRank
+import Proofs.JetsAny
+import Proofs.FullLine

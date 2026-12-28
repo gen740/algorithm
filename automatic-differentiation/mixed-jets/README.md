@@ -1,6 +1,6 @@
 # 何方向の混合二階微分でも、積はあと何回必要か
 
-[微分の一覧](../README.md) · [証明を読む](proof.md) · [先行研究との比較](prior-art.md) · [Pythonの計算式](program.py) · [Leanの最小性定理](../../lean/Proofs/JetUpper.lean)
+[微分の一覧](../README.md) · [対角を含む場合・任意次数への拡張](../higher-jets/README.md) · [証明を読む](proof.md) · [先行研究との比較](prior-art.md) · [Pythonの計算式](program.py) · [Leanの最小性定理](../../lean/Proofs/JetUpper.lean)
 
 二つの行列 A と B は、同じ d 個のパラメータに依存する。積 AB の値、全方向の一次微分、**異なる方向の組ごとの混合二階微分**を一度に求めたい。例えば3方向なら、値のほかに X、Y、Z、XY、XZ、YZ を返す。XX、YY、ZZ、XYZ は出力に含めない。
 
