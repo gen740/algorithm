@@ -1,87 +1,60 @@
-# 同じ入力で全ての平方パラメータを同時に計算する
+# One product for all values of a shared square parameter
 
-[係数制約の一覧](../README.md) · [一般の積数下限](../../lean/Proofs/OutputBound.lean) · [2変数の分母条件](../../lean/Proofs/SmallFields.lean) · [先行研究](prior-art.md)
+[Index](../README.md) · [Lower bound](../../lean/Proofs/OutputBound.lean) · [Two-variable theorem](../../lean/Proofs/SmallFields.lean) · [Prior art](prior-art.md)
 
-**一組の入力から、パラメータ D を変えたときの積をまとめて求めたい。** 例えば二つの変数 x、y がともに二乗すると D になる場合、D = −1、0、1 のたびに掛け直す代わりに、答えを D の多項式として一度だけ計算する。
-
-| 変数の数 | 独立な出力係数と最小積数 | 最小積数に必要な分母の素因数 | 検証の範囲 |
-|---:|---:|---|---|
-| 2 | 8 | 2、3 | 分母条件の両方向をLeanで証明 |
-| 3 | 20 | 2、3、5 | 積数下限はLean、構成と分母条件は文書 |
-| 4 | 48 | 2、3、5、7 | 同上 |
-
-## 2変数でなぜ8個の答えがあるか
-
-基底を 1、x、y、xy とする。積の定数成分には D の0〜2次、x と y の成分にはそれぞれ0〜1次、xy には0次だけが現れる。よって 3 + 2 + 2 + 1 = 8 個の係数を返す。例えば x²y² は D² になる。D を一つの値に固定すると、求めるのは4成分だけになり問題が変わる。
-
-**分母の条件。** 許可する分母を正の整数 s のべきに限る。8積で足りるのは s が6の倍数のときに限る。例えば2のべきだけでは不足し、6のべきなら足りる。[Leanの `denominators`](../../lean/Proofs/SmallFields.lean) は分母を払った共通倍率でこれを判定する。さらに[共通倍率の証明](field-audit.md#なぜ6倍では足りないか)で、**倍率を固定したときは12の倍数が必要十分**と分かった。6倍では足りず、36倍なら足りる。[2×2の畳み込みの例](../../convolution/folded-patch/README.md)で違いを見られる。[実測](../../benchmarks/README.md)では8積より9積の方が速かった。
-
-## 由来と一般の場合
-
-2026-12-28。[二次代数の平方](../dyadic-square/)と、複数の出力空間をまとめる探索実験から着想した。以下の同時計算の設定、補間順序、下限の証明は今回の追加分析。探索器が証明や用途を出力したという主張はしない。同一の主張を明記した先行例は今回の範囲では未確認。
-
-* [先行研究と新規性の判定](prior-art.md)　補間から導ける部分、和集合版との非同値性、残る調査範囲。
-* [有限体と分母の追補](field-audit.md)　階数1の切片が張る次元、2を含む必要十分条件、補間行列式の検算。
-
-## 何を数えるか
-
-$h\ge 1$ 個の可換な形式変数について $x_i^2=D$ とする。左右の係数 $a_I,b_J$ は $D$ に依存しない。同じ入力で、積の全成分を $D$ の多項式として返す。二つの入力の線形形式を掛ける回数を数える。入力が行列なら一回は同寸の行列積で、左と右の順を保存する。行列の内部を分割する手法はこの下限の対象外。
+Let $x_i^2=D$ for h commuting variables. Use the same D-independent input matrices throughout. Return every coefficient as a polynomial in D with ordered products of whole matrices.
 
 $$
 C_S(D)=\sum_{m=0}^{h-|S|} c_{S,m}D^m,\qquad
 c_{S,m}=\sum_{I\triangle J=S,\ |I\cap J|=m}a_I b_J.
 $$
 
-$D=0$ は互いに素な集合の畳み込み、$D=1$ は XOR 畳み込み、$D=-1$ は多重複素数の積。この3例は $h=2$ なら全ての係数を復元するのに十分。補間に必要な除数は2だけ。異なる入力を持つ3問についての結果ではない。
+At $D=0,1,-1$ this gives disjoint subset convolution, XOR and multicomplex multiplication. At h=2 these three evaluations determine all coefficients with division by two. The basis $1,x,y,xy$ has 3,2,2,1 output coefficients respectively. Fixing D leaves just four outputs.
 
-| $h$ | 入力の成分数 | 有理数上の最小積数 | 展開した項数 |
+| Variables | Minimum | Required primes | Evidence |
+|---:|---:|---|---|
+| 2 | 8 | 2, 3 | Both directions in Lean |
+| 3 | 20 | 2, 3, 5 | Lean product lower bound, written construction and denominators |
+| 4 | 48 | 2, 3, 5, 7 | Same |
+
+For two variables, [denominators](../../lean/Proofs/SmallFields.lean) permits powers of s exactly when six divides s. At a fixed integer scale [twelve must divide the scale](field-audit.md#why-scale-six-fails), so six fails while 36 works. [Folded patch](../../convolution/folded-patch/README.md) · [Timings](../../benchmarks/README.md)
+
+The [quadratic square](../dyadic-square/) and shared-output search prompted this follow-up problem. The interpolation order and necessity proof came later. [Field analysis](field-audit.md)
+
+| h | Input length | Rational minimum | Expanded terms |
 |---:|---:|---:|---:|
 | 2 | 4 | 8 | 16 |
 | 3 | 8 | 20 | 64 |
 | 4 | 16 | 48 | 256 |
 | 8 | 256 | 1,280 | 65,536 |
 
-## 全ての $h$ で出力数に等しい積数を達成する
+## Construction for all positive h
 
-出力切片の台は空でなく、互いに素。任意の $S,m$ で $S$ の外から $m$ 個を共通部分に選べる。
-従って切片は独立で、必要な積は少なくとも
+The output supports are disjoint and nonempty. Choose m common positions outside S. Independence gives the lower bound
 
 $$
 M=\sum_{S}(h+1-|S|)=(h+2)2^{h-1}.
 $$
 
-上限を達成する手順は [family.py](family.py) の general にある。$U$ を負符号の集合として $x_i=(-1)^{[i\in U]}t$ と置く。左右をこの点で評価し、一度掛けると
+[general](family.py) evaluates both inputs at $x_i=(-1)^{[i\in U]}t$ and takes their product.
 
 $$
 P_U(t)=\sum_S(-1)^{|S\cap U|}t^{|S|} C_S(t^2)
 $$
 
-が得られる。両辺は行列順序を入れ替えずに展開できる。
+1. Obtain $C_\varnothing(0)$ in one product.
+2. At $t=1,\ldots,h$ set $d=h+1-t$. Evaluate only $|U|\le d$. Subtract previously recovered contributions with $|S|>d$.
+3. The remaining Walsh matrix factors as $Z\,\mathrm{diag}((-2)^{|T|})Z^\top$ with $Z_{U,T}=[T\subseteq U]$, by summing over subsets of the intersection. The index family is downward closed. Two subset Möbius inversions and diagonal scaling suffice.
+4. Divide by $t^{|S|}$ and store $C_S(t^2)$. At $|S|=d$ there are enough points to interpolate. Include zero for the empty set.
 
-1. $t=0$ で $C_\varnothing(0)$ を1積で得る。
-2. $t=1,\ldots,h$ の順に $d=h+1-t$ とし、$|U|\le d$ の点だけで掛ける。既に復元した $|S|>d$ の寄与を引く。
-3. 残ったウォルシュ行列は行と列をともに $|S|\le d$ に制限したもの。$Z_{U,T}=[T\subseteq U]$ とすると $Z\,\mathrm{diag}((-2)^{|T|})Z^\mathsf{T}$ に等しい。これは交わりの全ての部分集合についての二項展開から従う。制限集合は部分集合を全て含み、$Z$ は単位下三角に並ぶ。従って可逆で、部分集合上のメビウス反転を2回使って解ける。
-4. $t^{|S|}$ を割り、$C_S(t^2)$ を保存する。$|S|=d$ ならちょうど次数上限に1を足した点数がそろう。補間して次の段へ進む。空集合は最後に0の点も使う。
+Every S participates exactly as often as required. Transforms, corrections and Newton interpolation cost $O(h^2 2^h)$ field operations excluding bit growth. Compare [subset convolution](https://arxiv.org/abs/cs/0611101).
 
-各段の積数は未知の成分数。各 $S$ が必要な点数だけ参加するので合計は $M$。変換、既知成分の代入、ニュートン補間も含めて体の演算は $O(h^2 2^h)$。これは単位費用の算術モデルで、分子や分母のビット長は含まない。比較の背景に[部分集合畳み込みの高速化](https://arxiv.org/abs/cs/0611101)がある。本問は対称差と交わりのサイズを両方残す。
+## Denominators
 
-## 分母に必要な素数
+With two invertible, the construction needs only primes through $2h-1$ since $t^2-u^2=(t-u)(t+u)$ for $0\le u<t\le h$. Conversely reduce modulo an unavailable odd prime $p\le2h-1$. At equality every product must be a rank-one member of the output slice space. By [classification](field-audit.md) it is a multiple of a signed evaluation or the top endpoint. For singleton S the coordinates $(S,0)$ and $(S,(p-1)/2)$ agree by $t^p=t$ or both vanish. This contradicts spanning independent coordinates.
 
-整数に2の逆元と任意の素数の逆元を加えた係数環を考える。**$M$ 積が可能である必要十分条件は、$2h-1$ 以下の全ての奇素数を逆にできること**。
+## Two-variable implementation
 
-十分性は上の構成。ウォルシュの逆変換で2、正規化で $t$、補間で $t^2-u^2$ を割る。相異なる $0\le u<t\le h$ について因子 $t+u$ と $t-u$ は高々 $2h-1$。
+`eight` uses $y=\pm x$, sharing endpoints and evaluating at 1,−1,2 per line. `nine` uses 0,1 and infinity independently per variable without division. [Measured](../../benchmarks/) at 768 for all three D values, separate 6+7+4 took 50.619 ms, eight took 30.534 and nine took 26.779. Single-D tasks require separate comparison.
 
-必要性は、逆にできない奇素数 $p\le 2h-1$ を法に取る。切片の独立性は維持される。仮に $M$ 積で計算できれば、各積の階数1行列は切片の張る空間内にあり、全体でその基底となる。この空間の行列は対称で、要素が $(I\triangle J,|I\cap J|)$ だけで決まる。従って非零の階数1行列は定数倍を除き $vv^\mathsf{T}$ の形である。
-
-* $v_\varnothing\ne0$ なら1に正規化。互いに素な添字の積から $v_S=\prod_{i\in S}v_{\{i\}}$。単集合の対角要素が等しいので、ある $t$ に対し各単集合の値は $\pm t$。
-* $v_\varnothing=0$ なら全体集合以外の成分は全て零。実際、同じサイズの成分の平方は等しい。そのサイズで非零なら異なる二集合 $I,J$ の積も非零だが、$v_Iv_J=v_{I\cap J}v_{I\cup J}$ の右辺は小さいサイズからの帰納法で零になる。
-
-単集合 $S$ を固定する。座標 $(S,0)$ と $(S,(p-1)/2)$ は両方存在する。上のどの階数1行列でもこの二つは等しい。前者の型では $t^p=t$ が成り立ち、後者の型では両方とも零になる。切片空間では二つは独立に選べるから矛盾。よって $M$ 積では足りない。
-
-## 2変数の場合
-
-有理係数なら8積。専用の短い実装 eight は $(x,y)=(t,\pm t)$ の2本の直線で次数4の積を復元する。共通の定数項と最高次項を2積、各直線で $t=1,-1,2$ を使い3積ずつ。分母に3が現れる。2冪分母に限ると下限は9積となり、二変数それぞれを $0,1,\infty$ で評価する整数係数の nine が達成する。
-
-[実測](../../benchmarks/)では $D=-1,0,1$ を全て返した。768角で別々の6+7+4積が50.619 ms、有理式の8積が30.534 ms、整数係数の9積が26.779 ms。最小積数の方法には復元の負担がある。単独の $D$ が欲しい場合は固定した $D$ 用の手順を比較に入れる必要がある。
-
-このディレクトリで `python3 -E -B -S check.py` を実行する。$h=1$ から4は全順序基底対、5から8は各3組の有理数入力で直接展開と比較する。$h=2$ は両方の短い式、3を法とした階数1の方向が6本しかないことも検査する。浮動小数点の安定性は保証しない。
+`python3 -E -B -S check.py` compares all ordered basis pairs through four variables, three rational examples each at five through eight, both short plans and six rank-one directions modulo three. Floating-point stability remains unproved.

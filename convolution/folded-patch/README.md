@@ -1,20 +1,12 @@
-# 2×2の畳み込みで、二つの隅の合計だけが必要なとき
+# Folding two corners of a 2×2 convolution
 
-[全分野の一覧](../../README.md) · [係数の証明](../../bilinear-complexity/shared-square/field-audit.md) · [Pythonで再現](check.py) · [Leanでの最小性](../../lean/Proofs/Patch.lean)
+[Home](../../README.md) · [Coefficient proof](../../bilinear-complexity/shared-square/field-audit.md) · [Replay](check.py) · [Lean](../../lean/Proofs/Patch.lean)
 
-**出力を一つ減らすと掛け算も一つ減るのか。** 2×2どうしを畳み込むと普通は3×3の9個の値が得られる。右上と左下だけは合計でよいとする。求める値は8個。係数に何を許すかで最小の積数が変わる。
+Replace the upper-right and lower-left entries of the 3×3 result with their sum. Eight independent outputs need nine products with integer or dyadic linear maps. Allowing division by both two and three reduces the minimum to eight. A product multiplies one linear form from each input. Programs with arbitrary truncating division fall outside this model.
 
-| 入出力の線形結合に使える係数 | 最小の積数 | 理由 |
-|---|---:|---|
-| 整数だけ | 9 | 9個の出力を作ってから二つを足せる。8積では共通倍率1を実現できない |
-| 2のべきだけで割れる | 9 | どれだけ2倍しても3の倍数にはならない |
-| 2と3の両方で割れる | 8 | 12倍で8出力を作って割り戻せる。独立な出力が8個あるのでこれが最小 |
+## Two-step example
 
-左右の入力からそれぞれ線形結合を作り、その二つを掛ける演算を1積と数える。整数で中間結果を作り最後に12で正確に割れる実装なら3行目の方法を使える。切り捨てを含む任意のプログラムに対する下限は主張しない。
-
-## 例えば二段階の移動を集計する
-
-各段階で「停止、右、下、右下」の4通りの移動に重みを与える。2段階の重みは掛け合わせ、同じ終点に着く経路は足す。右へ2回、下へ2回の両者を一つの項目に集計したい。入力と全終点の重みを行列に並べるとこうなる。
+Give weights to staying, moving right, down or diagonally. Multiply weights along a path and sum by destination.
 
 ```text
 1  2       5  6          5  16  12
@@ -22,31 +14,19 @@
                         21  52  32
 ```
 
-右上の12と左下の21を足して33とする。出力順を固定すると (5, 33, 32, 16, 52, 22, 40, 60)。実装で個別の値が後から必要になっても、右上を 2 × 6 の1積で求め、33から引けば左下も戻る。
+Combine 12 and 21 into 33. The ordered result is (5, 33, 32, 16, 52, 22, 40, 60). One additional product $2\cdot6$ restores both corners by subtraction.
 
-## なぜ二つの対角線で足りるか
+## Two diagonals
 
-入力を A(x,y) = a + bx + cy + dxy と B(x,y) に書き、積の x の i 次、y の j 次の係数を Cᵢⱼ とする。横を x、縦を y とする。x と y の平方が同じ D になると、C₂₀ と C₀₂ だけが同じ場所に入る。
+Write $A=a+bx+cy+dxy$ and similarly B. Equate the squares of x and y to a formal D. Only $C_{20}$ and $C_{02}$ merge.
 
 $$
 AB=C_{00}+(C_{20}+C_{02})D+C_{22}D^2
  +(C_{10}+C_{12}D)x+(C_{01}+C_{21}D)y+C_{11}xy .
 $$
 
-D は値を代入せずに残す。これで[共通の平方を持つ2変数の証明](../../bilinear-complexity/shared-square/README.md)をそのまま使える。[`projection`](../../lean/Proofs/Patch.lean) は16通りの入力位置の組からこの対応を検証する。
+[Projection](../../lean/Proofs/Patch.lean) checks the sixteen pairs against the [shared-square proof](../../bilinear-complexity/shared-square/README.md). Restrict to $y=\pm x$. Share the two endpoint coefficients of both quartics. At 1, −1 and 2 subtract the endpoints to get $u,v,w$ per restriction. Six times the interior coefficients are $6u-2v-w,3(u+v),w-3u-v$. Sums and differences yield twelve times the desired outputs using $2+3+3=8$ products.
 
-1. y = x と y = −x の二方向に制限して、どちらも一変数の4次式にする。両方の定数項 C₀₀ と最高次 C₂₂ は同じなので、まずこの2積を共有する。
-2. 各方向で x = 1, −1, 2 の3点を評価し、定数項と4次項を引く。合計は 2 + 3 + 3 = **8積**。
-3. この3点の残りを順に u, v, w とすると、1、2、3次の係数の6倍は順に 6u − 2v − w、3(u + v)、w − 3u − v。これを両方向で作り、和と差を取ると目的の係数の12倍がそろう。
+[Scale.exactScale](../../lean/Proofs/Scale.lean) proves that any integer eight-product plan needs scale divisible by 12. [Why six fails](../../bilinear-complexity/shared-square/field-audit.md#why-scale-six-fails). [Patch.minimum](../../lean/Proofs/Patch.lean) shows that allowing powers of a positive denominator s gives eight exactly when six divides s. Allowing powers of six includes 36, unlike fixing scale six.
 
-## 別の式なら6倍まで減らせるか
-
-[`Scale.exactScale`](../../lean/Proofs/Scale.lean) で **整数の線形結合と8積を使って全出力を d 倍で返せる必要十分条件は、d が12の倍数であること**を証明した。補間点を変えたり、左右で異なる線形結合を使ったりしても6倍では足りない。[証明の要点](../../bilinear-complexity/shared-square/field-audit.md#なぜ6倍では足りないか)は、個々の積が必ず満たす4の倍数になる関係を見つけたことにある。
-
-[`Patch.minimum`](../../lean/Proofs/Patch.lean) は正整数 s のべきを分母に許す全ての場合に、6が s を割れば8積、それ以外は9積と証明している。ここで s = 6 なら36倍も許される。共通倍率を6だけに固定する条件とは異なる。
-
-## 比較元と検証範囲
-
-[Wangらの2次元畳み込みへのKaratsuba法の適用](https://doi.org/10.3390/e27050506)は乗加算を減らすために部分積を共有する。ここでの問いは指定した二つの出力をまとめたとき、割り算への制約で最小積数が変わるか。既存の証明から導いた応用で、一般画像の高速化、実機での優位性、先行例の不在は主張しない。
-
-ルートで `python3 -E -B -S convolution/folded-patch/check.py` を実行する。各入力の値を −1、0、1 とした全6,561組と上の例で、8積の補間、9積の整数式、1積追加による全出力の復元を直接畳み込みと照合する。
+[Wang et al.](https://doi.org/10.3390/e27050506) study two-dimensional Karatsuba sharing. Here the question concerns folded output and allowed division. Run `python3 -E -B -S convolution/folded-patch/check.py` from the root for all 6,561 ternary inputs, both plans and full recovery. No general imaging speed claim follows.

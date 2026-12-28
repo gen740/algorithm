@@ -1,45 +1,28 @@
-# 先行研究と今回の主張の境界
+# Prior work on the mixed-jet bound
 
-[問題と数表](README.md) · [数学的な証明](proof.md) · [Leanの最小性](../../lean/Proofs/JetUpper.lean)
+[Examples](README.md) · [Proof](proof.md) · [Lean](../../lean/Proofs/JetUpper.lean)
 
-2026-12-28 調査。**世界初とは判定できない。** 一次入力から交差項を同時に求める部分には直接対応する先行例がある。全出力に値を含め、任意の左右の混合入力集合 L と R を独立に指定したときの最小積数を、今回確認した文献の中で同じ形で述べたものは見つからなかった。既知の手法から短く導ける可能性も評価に入れる。
+Literature review, 28 December 2026. [Liu, Theorem 1.2](https://hexagonmath.org/2611.01113v1) gives the cross-term construction. The two-direction full case is [known](https://arxiv.org/abs/1504.05597) and the three-direction case follows from [local algebra classification](https://arxiv.org/abs/1504.05597). For four or more directions our result exceeds direct application of the cited radical bound by one. This comparison alone cannot settle priority.
 
-## 主張ごとの判定
+## Matching the output set
 
-| 主張 | 最も近い結果 | 判定 |
-|---|---|---|
-| 異なる全ての座標対の交差項を少数の積で同時に出す | [Liu 2026、定理1.2](https://hexagonmath.org/pdf/2611.01113v1#page=1) の k = 2 | 同じ写像。符号評価の原理を新規とはしない |
-| 値も返す場合の上限 | 上の積に値どうしの1積を足せばよい | 既報から直ちに導ける。ここでは明示的な評価点と逆変換を示した |
-| 混合入力を全て含む2方向の7積 | [Zuiddam、例5](https://arxiv.org/pdf/1504.05597#page=4) | 既知 |
-| 混合入力を全て含む3方向の14積 | 上の構成と[局所代数の分類](https://arxiv.org/pdf/1504.05597#page=8)を組み合わせる | 複素数上で既存定理から導ける。下記参照 |
-| 全混合入力を含む4方向以上での正確なランク | [Bläserの根基による下限](https://arxiv.org/pdf/1504.05597#page=4)の直接適用より1大きい | 同じ一般式の明記は未確認。比較した下限定理との数値差であり、最良既知との差とは断定しない |
-| **左右独立の L、R について各入力成分に1積ずつ必要十分** | [Bläser・Mayer・Shringi、補題5](https://drops.dagstuhl.de/storage/00lipics/lipics-vol254-stacs2023/LIPIcs.STACS.2023.12/LIPIcs.STACS.2023.12.pdf#page=6) の消去法と関連 | 優先して照合したい主張。出力に全混合項を残し、消去後に一部が変わっても必要な下限を保った。Leanで証明済み |
-
-## もっとも近い構成との対応
-
-[Yilin Liu, *The tensor rank of the permanent*, Hexagon 2611.01113v1](https://hexagonmath.org/2611.01113v1) は2026年11月26日のプレプリント。掲載ページには主にAIが生成したと明記されている。査読済み論文と同じ扱いはせず、先に公開された主張として比較する。今回のLean証明はこの文献の定理を公理として取り込んでいない。
-
-[定理1.2と証明](https://hexagonmath.org/pdf/2611.01113v1#page=2)で $n=d+1,\ k=2$ とする。値を0番目の変数の係数に、一次成分を残り d 個の変数の係数に置く。二つの一次形式の積で異なる変数を掛けた係数は、今回の一次出力と交差項 $M_{ij}$ に一致する。標数2以外でそのランクは
+[Liu's preprint](https://hexagonmath.org/2611.01113v1) discloses AI generation. In the [proof](https://hexagonmath.org/2611.01113v1) take $n=d+1,k=2$ and use variable zero for the value. Distinct pairs give slopes and mixed cross terms with rank
 
 $$
 1+\binom{d+1}{2}=1+d+\binom d2.
 $$
 
-ここで値どうしの積は0番目の変数の**平方**の係数であり、先行定理の出力から落ちる。値の1積を加えれば上限になるが、1積の追加が不可避かは上限からは分からない。さらに左または右に既存の混合成分を入れると、その座標を一定の変数対の係数としても扱う必要がある。[今回の下限](proof.md)はその二つの点を直接扱った。
+The value is a square coefficient. Adding one product gives an upper bound. Proving it necessary and preserving mixed outputs after independent input elimination require additional reasoning. Compare [radical elimination, Lemma 5](https://drops.dagstuhl.de/storage/00lipics/lipics-vol254-stacs2023/LIPIcs.STACS.2023.12/LIPIcs.STACS.2023.12.pdf#page=6).
 
-## 全混合入力の場合に既知の下限を当てはめる
-
-複素数上で、全混合入力を使う問題は次の可換局所代数の乗算に等しい。変数の平方と、総次数3以上の単項式をゼロとする。
+## Full inputs over the complex numbers
 
 $$
 A=\mathbb C[x_1,\ldots,x_d]/(x_1^2,\ldots,x_d^2,(x_1,\ldots,x_d)^3).
 $$
 
-$q=\binom d2$ とすると、$\dim A=1+d+q$。定数項がゼロの元からなる根基 N について $\dim N=d+q,\ \dim N^2=q,\ N^3=0$ となる。
+With $q=\binom d2$ the dimension is $1+d+q$ and the radical powers have dimensions $d+q,q,0$. [Bläser, Theorem 7.4](https://doi.org/10.1007/PL00001605) via [Zuiddam, Theorem 4](https://arxiv.org/abs/1504.05597) gives $\dim A-\dim N^{2m-1}+2\dim N^m$.
 
-[Bläser 2000、定理7.4](https://doi.org/10.1007/PL00001605) の式は [Zuiddam、定理4](https://arxiv.org/pdf/1504.05597#page=4) で確認した。代数の次元から $\dim N^{2m-1}$ を引き、$2\dim N^m$ を足した数が下限になる。m = 1、2 でそれぞれ $1+2d+2q$ と $1+d+3q$。m ≥ 3 では単に代数の次元である。
-
-| d | m = 1 | m = 2 | 今回の最小値 |
+| d | m = 1 | m = 2 | Exact |
 |---:|---:|---:|---:|
 | 2 | 7 | 6 | 7 |
 | 3 | 13 | 13 | 14 |
@@ -47,25 +30,12 @@ $q=\binom d2$ とすると、$\dim A=1+d+q$。定数項がゼロの元からな�
 | 8 | 73 | 93 | 94 |
 | 12 | 157 | 211 | 212 |
 
-**3方向での追加の照合。** [Bläserの最小ランク代数の分類](https://doi.org/10.1137/S0097539703438277)の可換局所代数の場合を [Zuiddam、定理13〜15](https://arxiv.org/pdf/1504.05597#page=8) で確認した。d = 3 で13積なら $2\dim A-1$ の等号を達成するため、単独生成か、互いに積がゼロの冪零元で生成できる必要がある。$\dim(N/N^2)=3$ から単独生成は不可能。後者でも生成元の一次部分から基底3本を取れば、その異なる2本の積は全てゼロ。ここで三次以上の積は全てゼロなので、生成元の二階部分はこれらの積に影響しない。
+At three directions 13 products would attain $2\dim A-1$. The [classification](https://doi.org/10.1137/S0097539703438277) in [Zuiddam, Theorems 13–15](https://arxiv.org/abs/1504.05597) requires one generator or a radical basis with vanishing distinct products in the relevant local case. Three generators modulo $N^2$ rule out one. In the latter case choose three independent classes. Their squares would span the three-dimensional $N^2$ and hence be independent. No nonzero linear part could square to zero, contradicting the coordinate variables. Thus at least 14 are necessary. Independent masks retain outputs despite absent inputs, so treating them directly as the same algebra changes the question.
 
-3本の基底元の積全体は3次元の $N^2$ を張る。異なる2本の積はゼロなので、残る3個の平方は一次独立である。従って平方がゼロとなる一次部分はゼロに限られる。各座標変数の一次部分は非零で平方はゼロだから矛盾する。よって14積以上。d ≥ 4 ではこの分類から得られる $2\dim A$ は上記 m = 2 の下限以下である。
+## Related models
 
-左右の入力集合が異なる場合は、片側で取り除いた成分に対応する出力も計算する。この場合の写像を同じ代数の乗算として扱うと仮定が変わってしまう。
+- [Schost](https://cs.uwaterloo.ca/~eschost/publications/SeriesProduct.pdf#page=3) gives general truncated-series upper bounds. [Carlini and Ventura](https://arxiv.org/abs/1711.00089) and [Gesmundo et al.](https://arxiv.org/pdf/1810.07679#page=23) study symmetric decompositions. Here factors can differ. [Han et al.](https://arxiv.org/pdf/2612.34894#page=2) study individual forms.
+- [Björklund et al.](https://arxiv.org/abs/cs/0611101) and [Brand et al.](https://arxiv.org/abs/2602.11975) concern subset convolution and multilinear maps. Here subsets stop at size two.
+- [Neuenhofen](https://arxiv.org/abs/1801.03614), [Cobb et al.](https://arxiv.org/pdf/2408.10419#page=4) and [Sangha](https://arxiv.org/abs/2510.14342) cover hyper-duals, second-order forward AD and Weil algebras. Cobb et al. give the nine-product baseline.
 
-## 他の研究との照合
-
-| 分野と文献 | 調べた範囲と違い |
-|---|---|
-| [Bläser・Mayer・Shringi 2023、補題5](https://drops.dagstuhl.de/storage/00lipics/lipics-vol254-stacs2023/LIPIcs.STACS.2023.12/LIPIcs.STACS.2023.12.pdf#page=6) | 結合代数で根基を消し、商代数に帰着させる。入力を消去しても混合出力を全て残す場合に同じ結論を適用するには別の論証がいる |
-| [Schost、定理1](https://cs.uwaterloo.ca/~eschost/publications/SeriesProduct.pdf#page=3) | 単項式イデアルで打ち切った多変数級数の一般上限。対象の代数を含むが、左右の入力制限を別々に持つ写像の下限ではない |
-| [Carlini・Ventura 2018、命題2.3](https://arxiv.org/pdf/1711.00089#page=3) と [Gesmundo・Oneto・Ventura、3.4節](https://arxiv.org/pdf/1810.07679#page=23) | 同時Waring分解と対称性に関する結果。左右で異なる因子を許す下限には、対称な分解だけの排除では足りない |
-| [Hanほか 2026、定理1.1](https://arxiv.org/pdf/2612.34894#page=2) | 単項式や基本対称式の各ランクを扱う。全ての異なる変数対の係数を出力別に保持する今回の問題とは異なる |
-| [Björklundほか](https://arxiv.org/abs/cs/0611101) と [Brandほか 2026](https://arxiv.org/abs/2602.11975) | 部分集合畳み込みと多重線形写像。今回の全入力版は部分集合サイズを2以下に打ち切った写像。大きな集合での漸近計算量とは測っている量が違う |
-| [Neuenhofen 2018](https://arxiv.org/abs/1801.03614)、[Cobbほか 2024、p.4](https://arxiv.org/pdf/2408.10419#page=4)、[Sangha 2025](https://arxiv.org/abs/2510.14342) | 超双対数、二階前進型自動微分、ジェットとWeil代数の解釈。Cobbほかは2方向の直接式の9積を記載。今回の結果は積1回の伝播に限り、最適化アルゴリズム全体の比較はしていない |
-
-## 優先権を判断するために残ること
-
-一般ウェブ検索と arXiv の本文検索で、双線形計算量、根基のべきによる下限、単項式イデアル、平方を含まない係数、同時Waringランク、部分集合畳み込み、超双対数と多方向自動微分の用語を照合した。Hexagonの関連プレプリントも含めた。全言語の論文・学位論文・未公開研究や、本文を入手できない文献まで網羅した証明ではない。
-
-同値な先行例として特に確認すべきなのは、テンソルの各軸の可逆変換を許した上で、値と全混合出力を保ち、左右の二階入力の制限を独立に変えたときの上下界を一致させる定理である。既報の一般定理に代入するだけで得られる場合も、新しい一般定理との主張を見直す。
+The search included algebra rank, radical powers, monomial ideals, square-free coefficients, simultaneous Waring rank and AD. An earlier theorem under invertible axis changes or a direct specialization would also count as prior art.

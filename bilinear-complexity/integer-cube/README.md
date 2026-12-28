@@ -1,18 +1,10 @@
-# 係数を一段広げると、4積で止まった144表が全て3積になる
+# Coefficient magnitude two resolves all 144 four-product cases
 
-[係数制約の一覧](../README.md) · [全表の検査](check.py) · [Leanの集計と代表例](../../lean/Proofs/Cubes.lean)
+[Index](../README.md) · [Exhaustive check](check.py) · [Lean counts and examples](../../lean/Proofs/Cubes.lean)
 
-**出力を決める係数と、途中の計算で使ってよい係数を分けて考える。** 例えば答えに2倍の項がなくても、途中で2倍の値を作って共有できれば積が減ることがある。
+Each ternary 2×2×2 target has eight entries, hence $3^8=6,561$ tables. A term $u\otimes v\otimes w$ distributes $(u^\top a)(v^\top b)$ with weights w. Bound all three factors. Increasing the allowed magnitude from one to two saves one product in 1,040 cases, 896 from three to two and 144 from four to three. [Tensor squares](../dyadic-square/README.md) show a difference for 1,024 tables under different rules.
 
-左右2個ずつの入力からできる4種類の積を、2個の出力へ配る。指定する係数は4 × 2 = 8個。それぞれを −1、0、1 から選ぶと 3⁸ = 6,561 表になる。途中の係数を ±2 まで広げると **896表で3→2積、144表で4→3積** となった。
-
-[同じ表を平方した実験](../dyadic-square/README.md)では、異なる条件で1,024表に差が出る。ここでの1,040表とは対象の計算も違う。
-
-## 係数制限別の全内訳
-
-2026-12-28。先行実験で解を得られなかった例を再検討した。対象は左右2入力、2出力の整数双線形写像。入力表の8係数は $0,\pm1$。1項は $u\otimes v\otimes w$ で、線形形式 $(u^\mathsf{T}a)(v^\mathsf{T}b)$ を計算し出力に $w$ 倍して加える。制限は全3ベクトルの各成分に適用し、定数倍を積数から除外する。
-
-| $0,\pm1$ のみ | 整数 | 有理数 | 2積に必要な最小の正の出力倍率 | 件数 |
+| Ternary | Integer | Rational | Minimum positive scale for at most two | Count |
 |---:|---:|---:|---:|---:|
 | 0 | 0 | 0 | 1 | 1 |
 | 1 | 1 | 1 | 1 | 128 |
@@ -20,36 +12,28 @@
 | 3 | 2 | 2 | 1 | 896 |
 | 3 | 3 | 2 | 2 | 592 |
 | 3 | 3 | 2 | 3 | 384 |
-| 3 | 3 | 3 | 不可能 | 1,872 |
-| 4 | 3 | 3 | 不可能 | 144 |
+| 3 | 3 | 3 | Impossible | 1,872 |
+| 4 | 3 | 3 | Impossible | 144 |
 
-**全6,561表で、係数を $0,\pm1,\pm2$ まで許すと整数上の最小積数を達成する。** 1,040表でちょうど1積少なくなる。さらに2の逆数を許すと592表、3の逆数も許すと残る384表で有理数上の最小値になる。元の実験では各項の係数を広げず、全体の倍率2だけを追加して16表が改善した。今回の探索空間は異なる。1桁の結果であり、複数桁への同時適用の最適性や実時間は扱わない。
+Magnitude two attains every integer minimum in this catalogue. Inverting two brings 592 additional cases to the rational optimum and inverting three too covers the last 384. The earlier experiment allowed only global doubling and improved sixteen cases.
 
-## 整数の任意の2×2×2表は3積以下
+## Three suffice for arbitrary integer tables
 
-2枚の整数行列 $A,B$ に対して、両者との成分積の総和が零になる非零整数行列 $H$ を取れる。成分の最大公約数を取り除く。スミス標準形で $H$ を $\mathrm{diag}(1,d)$ にする。対になる行列には逆転置の変換を対応させる。行と列のユニモジュラ変換は整数の階数1行列を保つ。
+Choose a primitive integer matrix H orthogonal to both slices. Smith reduction gives $\mathrm{diag}(1,d)$. Apply inverse transpose transformations to paired matrices. Unimodular changes preserve integral rank-one matrices. The hyperplane $M_{11}+dM_{22}=0$ has the integral rank-one basis $E_{12},E_{21},(-d,1)^\top(1,1)$ since the last entry is one. The magnitude-two assertion only concerns the ternary targets.
 
-従って $M_{11}+d M_{22}=0$ を満たす全行列を整数の階数1行列3枚で張れば十分。1始まりで $E_{12},E_{21}$ と $(-d,1)^\mathsf{T}(1,1)$ を取る。最後の行列の22成分が1なので、これらは整数基底になる。この上界は任意の整数表に適用できる。係数絶対値2の上界は小さな入力表の全列挙に限る。
+## Scale for two products
 
-## 2積に必要な倍率の判定
+For a rank-one flattening split off the primitive vector and factor the remaining matrix. Otherwise two products require two independent rational rank-one directions in the slice pencil. Find them from the determinant quadratic, including infinity. A pencil consisting solely of singular matrices would have a common left or right factor. Normalize the two directions to primitive integer matrices U,V and factor each into primitive vectors. Express both slices in U,V. The least common multiple of the four denominators is necessary since integer points on each line are integral multiples of the primitive matrix. It suffices by clearing the coefficients. Check the solutions against all eight entries.
 
-一つでも軸の展開が階数1なら、その軸を原始整数ベクトルに取って残る整数行列を列ごとに分解できる。零表を除いて必要な積数はその行列の階数。以下は全軸の展開が階数2の場合。
+## Two witness families
 
-$A,B$ の張る平面の階数1方向は $\det(sA+tB)=0$ の射影根である。恒等的に零なら、2枚の階数1行列は左因子か右因子を共有し、全軸階数2に反する。2積を許すには異なる有理根が2個必要で、これは判別式が正の平方数であることと同値。逆に2根があればその2枚で平面が張れる。
+Decode ternary digits from least significant with 0,1,2 representing 0,1,−1 and output index fastest. Use inputs $(a,b),(c,d)$.
 
-各方向の行列を成分の最大公約数が1の整数行列 $U,V$ に正規化する。それぞれ原始整数ベクトルの外積に分解できる。$A=\alpha U+\beta V$、$B=\gamma U+\delta V$ と書くと、求める倍率は4係数の分母の最小公倍数。実際、任意の2積分解が使える方向はこの2本だけであり、原始行列の直線上の整数点は整数倍に限られる。従ってこれより小さい正の倍率は不可能。実装は非零の2次小行列から4係数を解き、倍率を掛けた8個の入力係数を全て再構成して確認する。
+- 1094 combines $bd,(a-b)(c-d),(a+b)(c+d)$ with weights $(2,-1),(-1,0),(0,1)$.
+- 3374 combines $(2b)d,(a-b)(c-d),(2a)c$ with weights $(0,1),(1,-1),(-1,0)$.
 
-## 4積で残った2系統の証人
+Signs, index and axis permutations cover all 144. Axis changes can alter reconstruction cost.
 
-3進の下位から $0,1,2$ を $0,1,-1$ に対応させ、出力添字が一番速く進む。左右の変数を $(a,b),(c,d)$ とする。
+## Verification and prior work
 
-* 1094 は $bd$ を $(2,-1)$、$(a-b)(c-d)$ を $(-1,0)$、$(a+b)(c+d)$ を $(0,1)$ 倍して加える。
-* 3374 は $(2b)d$ を $(0,1)$、$(a-b)(c-d)$ を $(1,-1)$、$(2a)c$ を $(-1,0)$ 倍して加える。
-
-符号と添字、三軸の置換で全144表に広がる。三軸の置換は積数を保つが、出力の計算費用は変わり得る。
-
-## 検査と先行研究
-
-`python3 -E -B -S check.py` で全表を作り直す。各項が $0,\pm1$ のとき1項と2項の和を列挙し、3項は1項を引いて判定。4項の上界は左右の入力対ごとに1積。係数を広げたときの整数上界は全ての改善例で証人を照合する。
-
-[Bhargava の整数立方体と二次形式](https://annals.math.princeton.edu/wp-content/uploads/annals-v159-n1-p03.pdf#page=6) に行列式の二次形式があり、[Sumi・Sakata・Miyazaki](https://arxiv.org/pdf/1306.0708) も実数・複素数上の2×2×2分類を扱う。行列束を使う判定やスミス標準形は既知。integer tensor rank、integral decomposition、2×2×2 cubes、rank over PID、hyperdeterminant を調べたが、上記の係数制約を同時比較した分布と高さ2の結果については同一の記載を確認できなかった。分布の初出と一般補題の初出はいずれも未確定。[平方した場合の別問題](../dyadic-square/)と区別する。
+`python3 -E -B -S check.py` enumerates one and two ternary terms, subtracts one term to test three, and checks larger-coefficient witnesses. Four direct input products suffice. Compare [Bhargava](https://annals.math.princeton.edu/wp-content/uploads/annals-v159-n1-p03.pdf#page=6) on determinant forms and [Sumi et al.](https://arxiv.org/abs/1306.0708) on field classification. Pencil and Smith methods are known. Priority of the distribution and general lemma is unsettled. [Square comparison](../dyadic-square/)

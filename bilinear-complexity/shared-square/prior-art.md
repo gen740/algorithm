@@ -1,69 +1,26 @@
-# 共通の平方を持つ積の先行研究調査
+# Prior work on a common square
 
-2026-12-28。対象は [問題と証明](README.md) の $c_{S,m}$。数学的な証明、文献との一致、発見の経緯を分けて扱う。
+[Problem and proof](README.md) · [Scale twelve](field-audit.md#why-scale-six-fails) · [Finite fields](field-audit.md)
 
-## 判定
+Review of 28 December 2026. The rational count follows readily from interpolation. More specific questions concern an explicit schedule attaining M products and $O(h^2 2^h)$ field operations together, the necessary primes for every plan and the integer lattice obstruction beyond reductions modulo two and three. Compare [Wang](https://arxiv.org/abs/2603.07280). Priority remains unresolved.
 
-| 主張 | 調査から言えること |
-|---|---|
-| $M=(h+2)2^{h-1}$ 個の出力と有理数上の双線形ランク | 同一の写像についてこの等式を明記した先行例は確認できなかった。ただし出力数は直接数えられ、ランクの一致も既知の補間原理で短く導ける。単独では新規性の弱い候補。 |
-| $M$ 積と $O(h^2 2^h)$ 体演算を**同時に**満たす評価点と復元順 | 既知のウォルシュ変換、下方閉集合の補間、ニュートン補間を組み合わせた具体的な構成。同じ点集合と費用を確認できず。 |
-| 整数の局所化で $M$ 積を達成できる必要十分条件 | この写像で、任意の双線形アルゴリズムに対し分母に許す素数を必要十分に特定した記述は確認できず。最も詳しく追う価値がある主張。小さい体で評価点が衝突する現象自体には先行研究がある。 |
-| 2変数で整数の8積が許す共通倍率 | [12の倍数に限ることを証明](field-audit.md#なぜ6倍では足りないか)。2と3を法とする下限だけでは6倍を排除できない。[Wangの有限体での下限](https://arxiv.org/abs/2603.07280)に加え、この写像の整数の階数1行列が生成する格子に同じ制約が既知かの照合が必要。 |
-| 有限体で階数1の切片が張る次元 | [追補](field-audit.md)で全点の分類を与えた。非零の評価点上の次元計算は既存の評価符号の定理からも得られる。全ての階数1切片を尽くすことと端点の処理が本問での追加の議論。 |
+## Equivalent formulations
 
-**優先権は未確定。** これまでの実験から得た着想をもとに、同時計算という問いと証明を後から組み立てた。元の探索器の出力にこの定理や先行例調査が含まれていたわけではない。
+The inputs are independent of D. Outputs retain both symmetric difference S and intersection size m. Equivalently keep total degree $|S|+2m$ in graded XOR, convolve on the sumset of $(|I|,I)$ in $\mathbb Z\times(\mathbb Z/2)^h$, or multiply multiaffine forms keeping the common square formal. A single specialization loses information. Three values $0,\pm1$ suffice only through degree two in D.
 
-## 一致と判断する条件
+[Covanov](https://arxiv.org/pdf/1705.07728#page=4) describes the rank-one spanning formulation. Disjoint supports force M. Independent Walsh characters separate S, then distinct powers of t separate m. Thus M independent evaluation rows exist over the rationals. Efficient selection and inversion require additional work. [van der Hoeven and Lecerf](https://www.texmacs.org/joris/sparsemult/sparsemult_bis.pdf#page=15) treat known sparse support, while the group here includes order-two components. [Dyn and Floater](https://doi.org/10.1016/j.jat.2013.09.008) address lower sets (abstract consulted).
 
-入力は共通の $D$ に依存しない左右各 $2^h$ 成分。出力は全ての $I\triangle J=S,\ |I\cap J|=m$ 別の積和。左右別の線形形式の積を数え、定数倍と加減算は無料。固定された一つの $D$ での積、係数に $D$ を含めた体上のランク、行列内部を分割できるモデルとは区別する。特に $D=0,\pm1$ の3点が全係数と等価なのは次数が2以下のときに限る。
+## Union versus symmetric difference
 
-次の異なる表記も同じ写像として照合した。
+[Björklund et al.](https://arxiv.org/abs/cs/0611101) discuss ranked transforms. [adamant](https://codeforces.com/blog/entry/92153) retains union and intersection size. [AtCoder](https://info.atcoder.jp/entry/algorithm_lectures/division_free_xor_convolution) changes $x_i^2=1$ to $y_i^2=2y_i$.
 
-* $S$ と $k=|I|+|J|$ で分類する次数付き XOR 畳み込み。$k=|S|+2m$。
-* $\mathbb Z\times(\mathbb Z/2)^h$ の集合 $A=\{(|I|,I)\}$ 上に入力の台を制限し、和の集合 $A+A$ の各点で出力を返す群畳み込み。ここで $A+A$ は二つの元の和全体。
-* $x_i^2=D$ で多重一次式を掛け、$D$ の係数を保持する写像。あるいは $t^{|I|}\prod_{i\in I}\epsilon_i$ を基底とし、$\epsilon_i^2=1$ とした関数空間の積。
+Over the rationals for $h\ge2$, independent invertible changes on the three axes preserve whether projective left factors of rank-one slices contain a line. The union version contains the line through the empty and first singleton coordinates. For symmetric difference [classification](field-audit.md) leaves only one point at infinity. Normalize the affine part of a hypothetical line at the empty set. Singleton squares coincide. One nonconstant singleton forces all to vary, giving a quadratic pair coordinate. Otherwise every coordinate is constant. Both contradict a line. More general reductions remain possible.
 
-## どこまで既知の議論で届くか
+## Other comparisons
 
-### 最小積数は補間から直接出る
+- [Bodur et al., Theorem 3](https://arxiv.org/pdf/2505.10068#page=5) recover collisions on nonzero evaluation points by exponent reduction modulo $(q-1,2,\ldots,2)$. The endpoints and exhaustive rank-one classification need separate arguments.
+- [Randriambololona](https://arxiv.org/pdf/1912.06627#page=19) relates multiplication to quadratic hulls. Here input and output dimensions differ.
+- [Kaminski and Bshouty](https://doi.org/10.1145/58562.59306) (bibliography and abstract) and [Wang §1.2](https://arxiv.org/abs/2603.07280) address small-field interpolation. Univariate multiplication needs $2h+1$ evaluation points against $q+1$ available. The numerical threshold agrees for odd q while the allowed factors differ.
+- [Brand et al.](https://arxiv.org/pdf/2505.22410) consider local tensor products. Here one degree axis is shared. [Zuiddam](https://arxiv.org/abs/1504.05597) gives rank 16 for three W copies at fixed zero. Twenty products return all degrees.
 
-[Covanov, §2.2、定義5の周辺](https://arxiv.org/pdf/1705.07728#page=4)の一般的な定式化により、出力切片の空間を含むように階数1行列を選ぶ最小本数がランクとなる。本問の切片は互いに台が交わらず、次元は $M$。等号が成り立つのは切片空間自体が階数1で張れるときに限る。
-
-有理数上では、関数 $\chi_S(\epsilon)t^{|S|+2m}$ は一次独立。符号 $\epsilon\in\{\pm1\}^h$ に関してウォルシュ変換を取れば $S$ ごとに分離でき、残る $t$ の異なる次数は一次独立である。従って全ての評価行の中から独立な $M$ 本が選べる。各行は左右を同じ点で評価した1積で計算できる。これだけで最小積数が従う。評価行の選択と復元を高速に行う保証には別の構成が要る。
-
-[van der Hoeven・Lecerf, 命題17の直前](https://www.texmacs.org/joris/sparsemult/sparsemult_bis.pdf#page=15)は積の台が既知の疎多項式について一括評価、成分積、補間を行う。ここでは指数に位数2の成分があり、通常の非負整数指数への変換をそのまま仮定できない。[Dyn・Floater](https://doi.org/10.1016/j.jat.2013.09.008)は下方閉集合での多変数補間を扱う。参照した抄録の範囲では本問の行列式や必要な素数の主張は確認できない。
-
-### 交わりの大きさを残す先行例
-
-[Björklund・Husfeldt・Kaski・Koivisto, §§2.4–2.5](https://arxiv.org/pdf/cs/0611101#page=6) はランク付き変換と交わりの大きさを指定する変形に触れている。[adamant の解説](https://codeforces.com/blog/entry/92153)には $I\cup J$ と $|I\cap J|$ を残す式が明記されている。[AtCoder の除算なし XOR 畳み込み §§4.1–4.3](https://info.atcoder.jp/entry/algorithm_lectures/division_free_xor_convolution)は $x_i^2=1$ を変数変換して $y_i^2=2y_i$ にする。形式的に $x_i^2=t^2$ を $y_i^2=2t y_i$ にする変換は入力側に $t$ を持ち込むため、定数係数の基底変換ではない。
-
-**和集合版との非同値性。** 両者は同じ出力数を持つ。有理数上で $h\ge2$ とし、左右の入力と出力それぞれに独立な可逆線形変換を許す。切片空間の非零階数1行列の左因子を射影空間で見たとき、直線を含むかどうかはこの変換で保存される。
-
-* 和集合版は任意の $v=a e_\varnothing+b e_{\{1\}}$ で $vv^\mathsf{T}$ が切片空間に入る。従って直線を含む。
-* 対称差版では [分類](field-audit.md) により、$v_\varnothing=0$ にあるのは1点のみ。もし直線があれば、そのアフィン部分で $v_\varnothing=1$ として各座標が一次以下になる。単集合座標の平方は全て等しい。いずれかの傾きが非零なら全て非零となり、二元集合座標は単集合座標の積なので二次になる。全ての傾きが零なら全座標が一定となる。いずれも矛盾。
-
-これは三つのポートの基底変換による同値性だけを否定する。より一般のアルゴリズムによる相互帰着の可能性は残る。
-
-### 有限体と分母
-
-[Bodur・Hernando・Martínez-Moro・Ruano, arXiv v2 定理3](https://arxiv.org/pdf/2505.10068#page=5)は評価符号の成分積を、指数集合の和と指数の還元で記述する。本問で奇数位数 $q$ の体の非零点を考え、全軸を乗法群型にして各軸の位数を $(q-1,2,\ldots,2)$ に取る。指数集合を $(|I|\bmod(q-1),\mathbf{1}_I)$ とすると、二つの指数の和は $(|S|+2m\bmod(q-1),\mathbf{1}_S)$ となる。これが [追補](field-audit.md) の非零点での衝突そのもの。定理3だけから、他の形の階数1行列が存在しないとは言えない。
-
-[Randriambololona, 定理6.1](https://arxiv.org/pdf/1912.06627#page=19)は乗算アルゴリズムと二次関係で切り出される幾何との対応を与える。本問でも二次関係から候補を尽くす。ここでの入力と出力は次元が異なるので、同論文の代数乗算の主張を直接適用したとは扱わない。
-
-[Kaminski・Bshouty, 1989](https://doi.org/10.1145/58562.59306) は有限体での一変数多項式の積を扱う。書誌・抄録と [Wang, §1.2 の整理](https://arxiv.org/pdf/2603.07280#page=2)を参照した。次数 $h$ の一変数積では $2h+1$ 点が必要な評価法に対し射影直線上に $q+1$ 点があり、点が足りる条件 $q\ge2h$ が現れる。今回の奇数 $q$ での境界と数値は合うが、入力次元、出力次元、許される階数1行列は違う。小さい体での障害という発想を新規とはしない。
-
-### 固定した演算との境界
-
-[Brand ら, §§1–2](https://arxiv.org/pdf/2505.22410)は局所演算のテンソル積で表される畳み込みを論じる。今回は共通の次数軸を複数の桁で共有する。[Zuiddam, 定理12](https://arxiv.org/pdf/1504.05597#page=8)の W 状態の3乗は $D=0$ の3変数の場合に対応し、複素ランクは16。今回の $h=3$ の20積は全次数を返す。固定した W 状態のランクの更新を意味しない。
-
-## 調査範囲と反証条件
-
-公開ウェブ検索、arXiv 本文検索、原論文と参考文献、日英中の実装解説を照合した。検索語は下記の組み合わせと表記違いを使用した。
-
-* ranked subset convolution, symmetric difference, XOR convolution, intersection size, Hamming weight, Walsh, common square
-* bilinear complexity, sparse polynomial multiplication, sumset, restricted convolution, tensor powers of W, interpolation on lower sets
-* quadratic hull, Schur square, toric codes, exponent reduction, finite fields, small degree polynomial multiplication, denominators
-* XOR 畳み込み・共通部分・多項式、异或卷积・交集・子集卷积
-
-本文を入手できない論文、非索引の資料、異分野の別表記を含む完全な調査ではない。既出の判定は、同じ写像のランク、実効的な構成、全アルゴリズムへの分母の下限を個別に更新する。出力数が一致するだけでは判定しない。とくに同じ制限付き群畳み込みに対する一般定理とその特殊化が見つかれば、明示的な式がなくても評価を下げる。
+The review covered ranked convolution, sumsets, W powers, lower sets, Schur squares, evaluation codes and small-field multiplication in English, Japanese and Chinese. A general theorem specializing to this map would also count as prior work. Assess the rank, schedule and denominator obstruction separately.

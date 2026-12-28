@@ -1,52 +1,33 @@
-# 先行研究からどこまで同じ結果を導けるか
+# Which jet bounds follow from prior work?
 
-[数値例と結論](README.md) · [証明](proof.md) · [全分野の新規性の一覧](../../NOVELTY.md)
+[Examples](README.md) · [Proof](proof.md) · [Archive review](../../NOVELTY.md)
 
-2026-12-28 調査。**世界初と確認できた主張はない。** 特に、入力の最高次数が低い場合の補間と、複素数上の全ヘッセ行列は既存の結果から導ける。検討に値するのは、左右で異なる位置に最高次を加えた場合に何が消去後も残るか、二階の対角を一つ欠くことで下限がどう変わるかである。
+Review of 28 December 2026. The candidates for further comparison are the surviving witnesses after removing high-degree inputs and the penalty for missing a diagonal. Priority remains open.
 
-## 1　任意次数の式のどこまでが既報か
-
-| 対象 | 確認した先行研究 | 今回の式との関係 |
+| Ingredient | Source | Relation |
 |---|---|---|
-| 行列の積を微分係数の畳み込みにする | [Walter, Efficient Higher Order Derivatives of Objective Functions Composed of Matrix Operations, §7](https://arxiv.org/pdf/0911.4940#page=8) | 行列を係数とする一変数のテイラー伝播を扱う。乗算順序を保ったまま行列に移す発想には先行例がある |
-| 多変数の微分と補間 | [Griewank・Walther, Evaluating Derivatives, 第13章](https://epubs.siam.org/doi/10.1137/1.9780898717761.ch13) · [Multivariate polynomial interpolation on lower sets](https://www.sciencedirect.com/science/article/pii/S0021904513001561) | 方向微分の組合せや下方閉集合上の補間は既存の対象。格子点を使う別証明は標準的な三角化 |
-| 単項式を異なる素数の積で区別する | [Ben-Or・Tiwari, STOC 1988](https://doi.org/10.1145/62212.62241) · [評価点の説明 §3.4](https://www.cecm.sfu.ca/CAG/theses/archit.pdf#page=42) | 未知の台まで復元する疎補間の原理。ここでは台を知っているので、符号を作り逆行列を一度使えばよい |
-| 両入力の低次部分を出力数だけの積で掛ける | [van der Hoeven・Lecerf, JSC 2013, §5.2](https://www.texmacs.org/joris/sparsemult/sparsemult_bis.pdf#page=15) · [出版版](https://doi.org/10.1016/j.jsc.2012.06.004) | 積の台を含む集合 X を与えた評価写像 E で、評価後に成分ごとに掛ける。X を和の集合とすれば、式中の成分積はちょうど X の要素数。論文の総計算量評価とは区別する |
-| 任意の単項式イデアルによる打ち切り | [Schost, Multivariate Power Series Multiplication, 定理1](https://cs.uwaterloo.ca/~eschost/publications/SeriesProduct.pdf#page=3) | 商代数全体の積の上界。今回の左右非対称な入力部分空間での厳密な最小値とは仮定と結論が異なる |
-| 入力を代入して1積消す | [Landsberg・Michałek, 命題3.1](https://arxiv.org/pdf/1504.03732#page=8) · [Bläser・Mayer・Shringi, STACS 2023, 補題5](https://drops.dagstuhl.de/storage/00lipics/lipics-vol254-stacs2023/LIPIcs.STACS.2023.12/LIPIcs.STACS.2023.12.pdf#page=6) | 前者はスライスの消去、後者は代数の根基の消去。今回の証明では左右の追加入力を消し、その出力を数え続ける |
-| 有限体上での計算機による下限 | [Wang, 2026, Automated Lower Bounds for Bilinear Complexity over Finite Fields](https://arxiv.org/abs/2603.07280) | 有限体と対称性を使う自動証明。ここでの任意次数の上限は標数0での補間。有限体で素数の符号が衝突しないとは仮定できない |
+| Taylor convolution of matrix products | [Walter §7](https://arxiv.org/pdf/0911.4940#page=8) | Matrix propagation |
+| Multivariate interpolation | [Griewank and Walther, ch. 13](https://epubs.siam.org/doi/10.1137/1.9780898717761.ch13) · [Lower sets](https://www.sciencedirect.com/science/article/pii/S0021904513001561) | Basis for the evaluation construction |
+| Prime codes | [Ben-Or and Tiwari](https://doi.org/10.1145/62212.62241) · [Evaluation points §3.4](https://www.cecm.sfu.ca/CAG/theses/archit.pdf#page=42) | Here support is known, so one inverse suffices |
+| Output-size multiplication | [van der Hoeven and Lecerf §5.2](https://www.texmacs.org/joris/sparsemult/sparsemult_bis.pdf#page=15) · [Publication](https://doi.org/10.1016/j.jsc.2012.06.004) | Use the sumset for the support of the product |
+| Monomial truncation | [Schost, Theorem 1](https://cs.uwaterloo.ca/~eschost/publications/SeriesProduct.pdf#page=3) | General upper bound for a quotient algebra |
+| Slice removal | [Landsberg and Michałek](https://arxiv.org/abs/1504.03732) · [Bläser, Mayer and Shringi](https://drops.dagstuhl.de/storage/00lipics/lipics-vol254-stacs2023/LIPIcs.STACS.2023.12/LIPIcs.STACS.2023.12.pdf#page=6) | Slice and radical elimination |
+| Automated lower bounds | [Wang](https://arxiv.org/abs/2603.07280) | Finite fields versus the characteristic-zero interpolation here |
 
-**追加がないとき。** 左右の低次部分の積の台は総次数 k 以下全体。二つの単項式の積はちょうど一つの出力に現れ、全出力に少なくとも一つの対がある。従って出力の係数行列は一次独立で、出力数が下限。上の §5.2 と組み合わせるだけで最小値が分かる。これを初出とは扱わない。
+[TopPeel](../../lean/Proofs/TopPeel.lean) uses a witness outside the constant row and column for every affected output. [TopRank](../../lean/Proofs/TopRank.lean) adds multiplicative encoding. A full-mask lower bound for the same lower degrees also implies a partial-mask bound by paying one product per missing input to complete it. Prior work need not mention independent masks explicitly.
 
-**最高次の入力を追加したとき。** 通常の積をそのまま補間すると、追加した項と相手の正次数項が作る k 次超の出力まで復元することになる。一方、打ち切り後には追加項と定数項の積だけが残る。上限への加算は容易だが、追加項の費用が必ず足し算になるには根拠が要る。
+## Second order
 
-[TopPeel](../../lean/Proofs/TopPeel.lean) では、追加入力が影響するどの出力にも、定数行・定数列をともに避ける入力対があるという条件を課す。消去後の係数行列が元と異なっても、まずその対を使って影響を受けた出力の独立性を示し、残りも独立と分かる。[TopRank](../../lean/Proofs/TopRank.lean) でさらに乗法的な符号を仮定すると下限に達する。**この条件の組を明記した同じ定理は確認できなかった**。ただし、標準的な消去法と補間から短く導ける。新しい一般下限手法を必要とする結果とは評価していない。
-
-**左右の集合を選べること自体の評価。** 実は全ての許容位置に追加した場合の下限が分かれば、欠けた入力を一つ1積で補って全入力版を計算できる。この費用を引くだけで部分入力版の下限になる。従って新規性の照合では、L, R の文字が明記されていなくても、両側に全ての最高次項を持つ同じ低次制限の結果があれば十分である。
-
-## 2　二階の対角が欠けると何が変わるか
-
-[Bläser の原論文](https://doi.org/10.1007/PL00001605)と[Zuiddam, 定理4](https://arxiv.org/pdf/1504.05597#page=4)に基づき、複素数上で比較する。値、一次、指定された二階 D だけを残し、他の単項式はゼロとする商代数 A を考える。正次数部分を N とすると
+Apply [Bläser](https://doi.org/10.1007/PL00001605) via [Zuiddam, Theorem 4](https://arxiv.org/abs/1504.05597) to the complex algebra retaining the constant, linear part and D. Its positive-degree radical satisfies
 
 $$
 \dim A=1+d+|D|,\quad \dim N^2=|D|,\quad N^3=0.
 $$
 
-定理のパラメータを2に取ると $R(A)\ge\dim A-\dim N^3+2\dim N^2=1+d+3|D|$。足りない入力を上の方法で補うと、任意の左右の集合について $1+d+|D|+|L|+|R|$ が下限になる。
+At parameter two the lower bound is $1+d+3|D|$. Completing missing inputs gives $1+d+|D|+|L|+|R|$. All diagonals allow equality by polarization. With one missing diagonal, the rank-one obstruction adds one. All mixed pairs allow attainment outside characteristic two. If both families have omissions the stronger lower bound still applies but attainment is open in general.
 
-| 出力条件 | 既報から得る結論 | 今回の位置づけ |
-|---|---|---|
-| 全対角を含む。混合は任意 | この下限と、和の積から対角積を引く構成で一致 | 複素数上で既報から導ける。Leanはテイラー係数の問題として任意の体で直接証明 |
-| 全混合を含み、対角が一つ以上欠ける | 上の下限は今回の最小値より1小さい | 欠けた対角に注目した階数1行列の議論で差を埋めた。標数2以外で上限と一致。最良既知の更新とは未判定 |
-| 全混合のみで対角なし | [Liu, 定理1.2](https://hexagonmath.org/pdf/2611.01113v1#page=1) の k = 2 が、値・一次を変数とする交差項のランクを与える | 交差項に値の1積を足す上限が直ちに得られる。値も要求したときの下限は別途必要。[詳しい比較](../mixed-jets/prior-art.md) |
-| 混合と対角の両方に欠けがある | 同じ代数の下限は適用できる | 今回の1積強い下限も成立。全パターンでの達成は示していない |
+[Liu, Theorem 1.2](https://hexagonmath.org/2611.01113v1) supplies the cross terms when no diagonals are requested. The additional constant requires its own lower bound. [Detailed comparison](../mixed-jets/prior-art.md) · [Preprint disclosure](https://hexagonmath.org/2611.01113v1)
 
-Liu の資料は[公開ページ](https://hexagonmath.org/2611.01113v1)に生成過程の説明があるプレプリント。直接の先行主張として照合し、Leanの公理に含めていない。
+## Limits
 
-## 3　未解決の範囲と調査の限界
-
-[Bläser, ICALP 2001](https://doi.org/10.1007/3-540-48224-5_7) の切り詰めた多項式代数に関する結果も比較対象になる。[Zuiddam の論文3頁](https://arxiv.org/pdf/1504.05597#page=3)は、総次数の上限を固定して変数を増やしたときに、全入力の積のランクの下限が代数の次元の約3倍になることを紹介している。入力を低次部分に制限すると節約できる積数を、そのまま全入力に移すことはできない。ここでは原論文の要旨とこの引用箇所までを確認した。
-
-両側が全次数を持つ一変数では、上の Bläser の式でパラメータ1を使うと複素数上で $2k+1$ が下限。通常の一変数補間が上限になる。[FullLine](../../lean/Proofs/FullLine.lean) はこれを直接証明した。多変数・全入力でこの数をそのまま外挿する根拠はない。
-
-検索には自動微分の UTPM、Taylor propagation、sparse Hessian のほか、truncated polynomial algebra、monomial ideal、multivariate power series multiplication、sparse interpolation、tensor rank、substitution method、nilradical、square-free product を使った。公開本文での定理と証明、書誌・要旨、関連論文の引用を区別した。購読制限のある全文や未公開の結果、異なる用語で述べた同値定理を網羅していない。Leanの形式化自体の初出も未確認。
+[Bläser, ICALP 2001](https://doi.org/10.1007/3-540-48224-5_7) and [Zuiddam, p. 3](https://arxiv.org/abs/1504.05597) discuss full truncations with a lower bound approaching three times the dimension as variable count grows at fixed degree in the regime discussed there. The univariate full case reaches $2k+1$ by interpolation and the parameter-one bound. [FullLine](../../lean/Proofs/FullLine.lean) proves this directly. Multivariate full inputs remain separate. The review covered Taylor propagation, sparse Hessians, monomial ideals, power series, interpolation and tensor rank.

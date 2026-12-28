@@ -1,20 +1,15 @@
-# 畳み込みで何を残すか
+# Which convolution outputs matter?
 
-[全分野の一覧](../README.md) · [CPU実測](../benchmarks/README.md)
+[Home](../README.md) · [CPU measurements](../benchmarks/README.md)
 
-| 応用 | 結果 | どの条件が効くか |
+| Application | Result | Assumptions |
 |---|---|---|
-| [入出力別に成分を捨てるXOR](dense-xor/README.md) | 欠損合計が全長未満なら厳密な最小積数は全長。16点では各5点まで欠けても境界ランク16 | 一般の計数証明と有限検査 |
-| [XORで1成分を捨てる](punctured-xor/README.md) | 2ビット以上で、非零の1点を入出力から除いても有理数上の最小積数は同じ | 単位元は残す。除算のない6例も掲載 |
-| [端で符号が変わる3点の積](wrap-three/README.md) | 3の倍数を返すと最小4積、直接なら最小5積 | 整数係数の双線形計算。倍率は非零 |
-| [2×2の畳み込みで隅を二つまとめる](folded-patch/README.md) | 最小9積または8積 | 出力は同じ8個でも、許す分母で必要な積数が変わる |
-| [空白付きの2列をずらして照合する](typed-match/README.md) | 最大符号19→7 | 1件なら対の種類を残す。複数なら余りを残す。最小費用の復元を追加すると境界が変わる |
+| [Independent XOR masks](dense-xor/README.md) | Fewer than N total omissions preserve rank N. Five per axis at 16 preserve border rank | Dimension argument and finite checks |
+| [One XOR puncture](punctured-xor/README.md) | Rational cost unchanged in dimension ≥2 | Keep zero. Six division-free examples |
+| [Three-point negacyclic](wrap-three/README.md) | Four products at multiples of three, five otherwise | Nonzero integer scale |
+| [Fold two corners](folded-patch/README.md) | Eight or nine products for eight outputs | Depends on denominators |
+| [Typed overlap with blanks](typed-match/README.md) | Maximum code 19 → 7 | Identify one pair or recover a residue. Minimum cost needs more information |
+| [Four taps](four-tap/README.md) | 16 → 7, exact | [Polynomial weights](../matrix-multiplication/cubic-polynomial/README.md) |
+| [Four taps with two slopes](four-tap/README.md#two-first-order-perturbations) | 112 → 35, lower bound 21 | [Affine inputs](../automatic-differentiation/affine-hyper-dual/README.md) |
 
-## 4位置のフィルタ出力をまとめて求める
-
-| 計算 | 直接計算 → 共有後 | 検証範囲 |
-|---|---:|---|
-| [4タップと7枚の入力](four-tap/README.md) | 16 → 7積 | [多項式の係数表](../matrix-multiplication/cubic-polynomial/README.md)を転用。7積が最小 |
-| [同じ計算に2方向の混合微分を追加](four-tap/README.md#フィルタと信号がそれぞれ二方向の一次摂動を持つ場合) | 112 → 35積 | 入力の混合二階成分はゼロ。[5積の微分](../automatic-differentiation/affine-hyper-dual/README.md)を組み合わせた。下界は21積 |
-
-どちらも1タイルの行列積回数。長い系列で隣のタイルを再利用する方法や端の処理は含めていない。
+Filtering costs cover one tile. Adjacent-tile reuse and boundaries need separate analysis.

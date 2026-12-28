@@ -1,75 +1,42 @@
-# 同じ剰余環で観測を増やしても積を復元できない条件
+# When more observations in one quotient cannot recover a product
 
-[係数制約の一覧](../README.md) · [Leanの証明](../../lean/Proofs/Observations.lean) · [77種類の検査](check.py)
+[Index](../README.md) · [Lean example](../../lean/Proofs/Observations.lean) · [77 cases](check.py)
 
-**同じ場所で観測をいくら増やしても、二つの答えが区別できないことがある。** ここでの観測とは、未知の多項式に値を代入して、決めた多項式で割った余りを読み取ること。どの値を代入するかは自由に選べる。
+Modulo three with $X^8=1$, every element w satisfies $w^9=w$ by Frobenius. Thus $T$ and $T^9$ agree at every argument but differ in degree nine. Both arise from products of inputs of degree at most seven, including $T^4T^5$. Clearing powers of two cannot remove the difference modulo three. [collision and noDecoder](../../lean/Proofs/Observations.lean) prove this for arbitrarily many observations. Compare [polynomial functions](https://arxiv.org/abs/1910.00238).
 
-## 8乗が1になる場合の反例
+The original rational generator experiment supplied candidates. The impossibility question came later.
 
-X⁸ = 1 とし、係数を3で割った余りで考える。任意の整数係数の式 w = p(X) で w⁹ = w が成り立つ。9乗すると各項を別々に9乗でき、X⁹ = X だからである。
+## Model
 
-未知の多項式が T と T⁹ のどちらでも、全ての観測値が一致する。しかし9次の係数は0と1で異なる。復元式の分母が2のべきなら、分母を払った後もこの差は法3で消えない。[Leanの `collision` と `noDecoder`](../../lean/Proofs/Observations.lean) は任意の個数の観測について、この不一致を証明する。両方とも次数7以下の2式の積として作れる。例えば T⁹ = T⁴ × T⁵ である。
+For a monic integer P of degree $n\ge2$, let $A_R=R[X]/(P)$ and $x=X\bmod P$. Recover all coefficients of F of degree at most $2n-2$ by linear decoding from finitely many fixed observations $F(w)$ in the same algebra. Each gives n coordinates. Restricting F to products of two degree-below-n polynomials gives the same linear problem since each monomial occurs. No separate input access.
 
-[Al-Ezeh ほか](https://arxiv.org/abs/1910.00238) の剰余環上の多項式関数と同じく、異なる多項式が同じ関数を表す現象を使う。ここでは観測からの復元可能性を判定する。
+Over the rationals two observations at $x,x+1/2$ suffice and one fails by dimension. The minimal polynomials $P(T),P(T-1/2)$ are coprime since a difference of algebraic integers cannot equal 1/2. Use the Chinese remainder theorem. Over dyadics ten of 77 cases fail for any number. Existence in the other 67 leaves the count open.
 
-## 実験の由来
+## Finite-field criterion
 
-2026-12-28。先行実験の事後解析。元の実験では有理数上で第2の生成元を選んだ。今回は「どの生成元を試しても失敗する状況があるか」を検討した。探索器の出力は候補と観測記録までである。
-
-## 何が変わったか
-
-$P$ を次数 $n\ge2$ のモニック整数多項式とし、$A_R=R[X]/(P)$、$x=X\bmod P$ とする。未知の多項式 $F(T)$ の次数は $2n-2$ 以下。任意の $w\in A_R$ を選び $F(w)$ の全 $n$ 成分を得るのが1回の観測である。有限回の固定した観測から $R$ 上の線形写像で全係数を復元したい。例えば $F=fg$ で左右の次数が $n$ 未満のとき、各単項式はこの形なので線形復元の条件は同じ。観測が新しい基底を与える必要はない。入力の個別係数の参照や、別の剰余環の併用は許さない。
-
-* **$R=\mathbb Q$** なら $x$ と $x+1/2$ の2回で全ての $P$ に成功する。どちらもべき基底になる。両者の最小多項式は $P(T)$ と $P(T-1/2)$。根の差は代数的整数なので、有理数の非整数 $1/2$ にはならない。従って互いに素で、中国剰余定理で復元できる。1回では次元が足りない。この構成は一般のモニック有理多項式を対象にする場合、根の分母の調整が必要。
-* **$R=\mathbb Z[1/2]$** なら、実験の77種類中10種類では、**観測を任意に増やしても**復元できない。残る67種類については有限回の観測による線形復元が存在する。2回で足りると主張していない。$1/2$ の代入ができても、復元で奇数の除算を要することがある。
-
-## 有限体上での全観測の限界
-
-素数 $p$ を固定し、$\overline P=\prod_i g_i^{e_i}$ と相異なるモニック既約因子に分ける。$d_i=\deg g_i$。全ての $w\in A_{\mathbb F_p}$ で零になる $\mathbb F_p[T]$ の多項式は
+Factor $\overline P=\prod_i g_i^{e_i}$ over the prime field with distinct monic irreducibles of degrees $d_i$. Polynomials over the base field vanishing everywhere are multiples of
 
 $$
 H_p(T)=\operatorname{lcm}_i (T^{p^{d_i}}-T)^{e_i}
 $$
 
-の倍数に一致する。従って全観測を合わせた線形階数は $\min(2n-1,\deg H_p)$。
+Thus joint rank is $\min(2n-1,\deg H_p)$. Split into local factors. By separability, sending X to $\alpha+u$ for a root in $K=\mathbb F_{p^{d_i}}$ identifies the factor with $K[u]/(u^{e_i})$. The image of $g_i$ is u times a unit, coprime polynomials map to units and dimensions match. Evaluating at $b+u$ forces $(T-b)^{e_i}$ for each $b\in K$. Conversely that factor vanishes at any lift of b. Multiply over b and take the least common multiple across factors.
 
-**証明。** 中国剰余定理で各因子へ分ける。有限体の既約多項式は分離的である。根 $\alpha$ のある $K=\mathbb F_{p^{d_i}}$ を取り、$X$ を $\alpha+u$ に写すと $\mathbb F_p[X]/(g_i^{e_i})\simeq K[u]/(u^{e_i})$。実際、$g_i(\alpha+u)$ は $u$ と単元の積で、$g_i$ で割れない多項式の像は単元。従って核がちょうど $(g_i^{e_i})$ で次元も一致する。
+Dyadic decoding exists exactly when $\deg H_p\ge2n-1$ for every odd prime below $2n-1$. Necessity follows by reduction. Include constants 0 through $2n-2$ for all larger primes. Lift finitely many independent rows for each smaller odd prime. The stacked maximal minors have gcd a power of two. Combining adjugates with Bézout coefficients gives a left inverse, with no bound on coefficient size or observation cost.
 
-この局所環上で全ての値が零なら、特に $b+u$ へ代入すると零になる。従って全ての $b\in K$ に対して $(T-b)^{e_i}$ で割り切れる。逆にこれらを全て因子に持つと、定数項が $b$ の元を代入するとき $(T-b)^{e_i}$ が零になる。積を取れば $(T^{|K|}-T)^{e_i}$。各局所環での条件を最小公倍数でまとめると主張を得る。ここで係数は基礎体に限定している。
+## Failing lengths
 
-## この局所判定で十分な理由
+For $X^n-1$ put $N=n$, and for $X^n-X$ put $N=n-1$. Write $N=p^a m$ with $p\nmid m$. Failure at odd p occurs exactly when $m+1$ is a positive power of p, excluding $n=2$ in the first family.
 
-$R=\mathbb Z[1/2]$ で復元可能である必要十分条件は **全ての奇素数 $p<2n-1$ で $\deg H_p\ge2n-1$**。
+For $m>1$ let d be the multiplicative order of p modulo m. Primitive roots have degree d and all other root degrees divide it. Nonzero multiplicities are $p^a$ and the extra simple zero does not change the lcm. Thus $\deg H_p=p^a p^d$. Either $p^d=m+1$ or it is at least $2m+1$. Only the first can fail, except that $X^2-1$ at three reaches exactly three. For $m=1$ the degree is $p^{a+1}$ and suffices.
 
-必要性は左逆行列を法 $p$ に落とすと分かる。十分性は次の有限な観測集合で示せる。
-
-1. 定数 $0,1,\ldots,2n-2$ を含める。$p\ge 2n-1$ なら異なる点なので全階数になる。
-2. 各小さい奇素数で全階数を実現する元を選び、各座標を整数に持ち上げて加える。各素数で独立な $2n-1$ 行を取ればよく、全元の記録は要らない。
-3. 縦に連結した観測行列は全ての奇素数で全列階数を持つ。最大次数小行列式の最大公約数が2のべきなので単元。各小行列の余因子行列とベズー係数を使うと $R$ 上の左逆が作れる。
-
-これは存在証明。多数の観測にかかる演算数や左逆の係数の大きさを抑えるには追加の工夫がいる。
-
-## 失敗する長さの閉じた式
-
-奇素数 $p$ による障害を考える。$P=X^n-1$ なら $N=n$、$P=X^n-X$ なら $N=n-1$ とする。$N=p^a m$、$p\nmid m$ と書く。
-
-**前者は $n>2$ かつ $m+1$ が $p$ の正のべきのとき、後者は $m+1$ が $p$ の正のべきのときに限り、法 $p$ で失敗する。**
-
-$m>1$ とし、$d$ を $p^d\equiv1\bmod m$ となる最小の正整数とする。原始 $m$ 乗根の最小多項式が次数 $d$ を持ち、他の根の次数はそれを割る。各非零根の重複度は $p^a$。後者で追加される零根は重複度1なので $H_p$ を変えない。従って $\deg H_p=p^a p^d$。$p^d$ は $m+1$ または $2m+1$ 以上。前者の値の場合に限り必要な次元を割り込む。ただし $X^2-1$ の $p=3$ ではちょうど3で足りる。$m=1$ なら $\deg H_p=p^{a+1}$ で障害はない。
-
-| 実験の関係 | 障害のある $n$ | それぞれの奇素数 |
+| Relation | Failing n through 12 | Corresponding odd primes |
 |---|---|---|
-| $x^n=1$ | 4, 6, 8, 10, 12 | 5 / 3と7 / 3 / 11 / 13 |
-| $x^n=x$ | 3, 5, 7, 9, 11 | 3 / 5 / 3と7 / 3 / 11 |
+| $x^n=1$ | 4, 6, 8, 10, 12 | 5 / 3 and 7 / 3 / 11 / 13 |
+| $x^n=x$ | 3, 5, 7, 9, 11 | 3 / 5 / 3 and 7 / 3 / 11 |
 
-例として $x^8=1$ では法3で全ての元が $w^9=w$。どの観測も $T^9$ と $T$ を区別できない。元の入力が積の形でも $T^4T^5$ と $1\cdot T$ で同じ障害になる。
+## Replay and prior work
 
-## 追試と先行研究
+`python3 -E -B -S check.py` recomputes 539 rows from seven methods, seven relations and lengths 2–12. It checks the digest of tab-separated columns 1,2,3,6 with LF, and all half-shifts. Exhaustive monic checks cover degrees 2–4 over two elements, 2–3 over three and 2 over five. Multiplicities follow from gcd degrees against $(X^{p^d}-X)^j$. Each degree k contributes its irreducible count times $k\max_{k\mid d_i} e_i$, zero if absent. Both length formulas were checked through 24, the five other relations through 12.
 
-このディレクトリで `python3 -E -B -S check.py` を実行する。
-
-* 元の7方式、7種類の関係、長さ2〜12で539行。観測行列を直接作り、整数の消去法で求めた階数について、元表のヘッダを除く1,2,3,6列をタブ区切り・LFで連結した SHA-256 と照合。全77種類で半整数の平行移動も検査。
-* 2元体で次数2〜4、3元体で2〜3、5元体で2の全モニック多項式を取り、各剰余環の全元を直接列挙して $H_p$ の予測と比較。次数別因子の最大重複度は $\gcd(\overline P,(X^{p^d}-X)^j)$ の次数から求める。$H_p$ の次数は、次数 $k$ の既約多項式の個数に $k\max_{k\mid d_i}e_i$ を掛けて足す。該当する因子がない場合は零。
-* 二つの関係について長さ2〜24で全ての必要な奇素数を検算。実験で試した他の5関係に対する判定は長さ12まで。
-
-[Rogers・Wickham](https://bearworks.missouristate.edu/articles-cnas/1510/) は有限鎖環で零関数となる多項式のイデアルを研究している。確認範囲は著者所属機関の抄録。[Al-Ezeh・Al-Maktry・Frisch、定理3.5](https://arxiv.org/pdf/1910.00238#page=5) は双対数での零多項式を導関数で特徴付ける。局所環における消滅条件や中国剰余定理自体は既知の道具である。今回の線形復元モデルへの適用、特に二つの関係の失敗長の式について同じ記述を確認できなかった。先行研究から短く導ける可能性があり、優先権は未確認。
+[Rogers and Wickham](https://bearworks.missouristate.edu/articles-cnas/1510/) discuss null ideals over finite chain rings (abstract consulted). [Al-Ezeh et al., Theorem 3.5](https://arxiv.org/abs/1910.00238) treat dual numbers. The tools are known. Priority of the linear recovery application and failure formulas remains open.

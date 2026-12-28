@@ -1,75 +1,47 @@
-# XOR畳み込みの何成分を消しても積数が変わらないか
+# Deleting coordinates from XOR convolution
 
-[畳み込み一覧](../README.md) · [非零の1点を消す場合](../punctured-xor/README.md) · [有限検査](check.py) · [Leanによる部分証明](../../lean/Proofs/Dense.lean)
+[Convolution](../README.md) · [Single puncture](../punctured-xor/README.md) · [Finite certificates](check.py) · [Lean scope](../../lean/Proofs/Dense.lean)
 
-例えば16成分の左入力、右入力、出力から、それぞれ任意の5成分を取り除く。残るのは各11成分だが、**どんな位置を取り除いても16積が必要で、16積で足りる**。入力と出力で別々の位置を選んでよく、0も取り除ける。
+Delete any five of sixteen coordinates from each input and from the output. The three masks may differ and may remove zero. **Sixteen products are still necessary and sufficient**, even for complex border rank.
 
-$G=\mathbb F_2^d$、$N=2^d$。残す座標を $A,B,C\subseteq G$ とし、$a,b,c$ を各集合から**除いた**個数とする。求めるのは $k\in C$ について $\sum_{i\in A,j\in B,\ i\oplus j=k}x_i y_j$。各積の前後の線形変換は自由。
+Let $A,B,C$ be retained subsets of $\mathbb F_2^d$, with $a,b,c$ omissions from $N=2^d$. Compute $\sum_{i\in A,j\in B,\ i\oplus j=k}x_i y_j$ for $k\in C$ with free linear maps.
 
-| 何が分かるか | 十分条件 | 検証方法 |
+| Guarantee | Condition | Argument |
 |---|---|---|
-| 有理数・実数・複素数上で最小 N 積 | $a+b+c<N$ | 分割定理を使う下記の文書証明 |
-| 複素数上の境界ランクも N | $a+3\max(b,c)\le N$ かつ $a<N$、軸は交換可 | マトロイド和と交代行列を使う文書証明 |
-| 同じく境界ランク N | 16成分で各5個以下、8成分で各2個以下 | 文書証明と有限検査 |
+| Ordinary rank N over rationals, reals and complex numbers | $a+b+c<N$ | [Lovitz–Petrov splitting theorem](https://arxiv.org/abs/2103.15633) |
+| Complex border rank N | $a<N$ and $a+3\max(b,c)\le N$ up to axis permutation | [Skew flattening](https://arxiv.org/abs/2411.14344) and [matroid union](https://kostochk.web.illinois.edu/math583/matroids3.pdf) |
+| Complex border rank N | At most five holes per axis at 16, two at 8 | Orbit reduction and exact finite checks |
 
-境界ランクは、より少ない積の係数テンソルで任意に精密に近似できるかを問う。特定の許容誤差やデータ分布での近似コストとは異なる。各軸で25%以下なら2行目に入る。16成分の例は $5+3\cdot5=20>16$ のため、別の検査が必要になる。
+## Why the positions can vary
 
-## 厳密計算の証明
+The normalized Walsh submatrix on $m$ rows and $s$ columns has squared Frobenius norm $ms/N$ and operator norm at most one. Its rank is at least $ms/N$. Apply this to each connected part of the Walsh decomposition minus a competing sum. With $s$ Walsh terms and $r$ competing terms, the sum of factor dimensions exceeds $2s$ and is at most $s+r+1$. Thus $r\ge s$. At equality in the deletion threshold two axes restricted to one index-two subgroup need only $N/2$ products.
 
-正規化した Walsh 行列を $H$、行を群の要素、列を周波数で添字付けする。除いた場所を0で補えば全周波数を使う N 積で足りる。下限は複素数で示す。Walsh の各列をそれぞれ A, B, C の行に制限し、3本の外積を取った N 項が、全体の定数倍を除いて目的のテンソルになる。
-
-別の分解を負符号で加え、和が0の多重集合を作る。零項を除き、張る空間が直和になる限り分ける。各連結成分の和も0。ある成分に Walsh 側から $s>0$ 項、別の分解から $r$ 項が入ったとする。各軸のベクトルの張る次元を $i,j,k$ とする。
-
-- 行と列を制限した H の作用素ノルムは高々1。A の行と s 列を残すとフロベニウスノルムの二乗は $(N-a)s/N$。各特異値が高々1なので $i\ge(N-a)s/N$。他の2軸も同じ。よって $i+j+k>2s$。
-- [Lovitz・Petrov の分割定理4](https://arxiv.org/pdf/2103.15633#page=5)より、連結なら外積全体の張る次元は $i+j+k-3$ より大きい。非自明な零和関係があるため高々 $s+r-1$。従って $i+j+k\le s+r+1$。
-
-整数性から $r\ge s$。全成分で足せば少なくとも N 積。**不等号を一律に緩めることはできない。** 片側を全て残し、他の2軸で同じ指数2の部分群だけを残すと $a+b+c=N$。使われるのはその部分群の積だけで $N/2$ 積で足りる。
-
-## 近似の極限でも下限が残る証明
-
-第1軸を3成分に線形射影する。各周波数 $t$ の射影ベクトルを $x_t=(p_t,q_t,r_t)$ とする。各系列 $p,q,r$ は A の Walsh 行が張る空間から選ぶ。3成分を次の行列に置き換える。
+For limits of decompositions, project one axis onto three coordinates and replace each projected vector by
 
 $$
 K(x_t)=\begin{pmatrix}0&r_t&-q_t\\-r_t&0&p_t\\ q_t&-p_t&0\end{pmatrix}.
 $$
 
-1積が寄与する行列の階数は高々2。従ってこの変換後に階数 $2N$ が出れば、もとのテンソルには少なくとも N 積が必要。階数の上限は小行列式の消滅で書けるので極限でも保たれる。[Koszul–Young 型の行列化](https://arxiv.org/abs/2411.14344)の一例である。
-
-### どの行列を調べればよいか
-
-全 $x_t$ が非零とする。B から除いた行の転置を列とする $N\times b$ 行列を $U_B$ とする。次の行列を B と C の両方で列独立にできればよい。
+Each product contributes rank at most two. For $U_B$ the transpose of the omitted Walsh rows, full column rank of the following matrix and its C analogue, with all projected vectors nonzero, gives rank $2N$.
 
 $$
 D_B=[\operatorname{diag}(p)U_B\quad\operatorname{diag}(q)U_B\quad\operatorname{diag}(r)U_B].
 $$
 
-理由は次の通り。各 $K(x_t)$ は $u_tv_t^\top-v_tu_t^\top$ と書け、2本は $x_t$ の直交平面の基底となる。軸 B の Walsh 制限列とこの2本との外積を全て並べた $2N$ 列に従属関係があれば、各周波数での合成ベクトルは $x_t$ と直交し、3座標の各列が残した Walsh 行の核に入る。その核は $U_B$ の列空間。直交条件はちょうど $D_B$ を掛けた結果がゼロという式になる。列独立なら全係数がゼロ。C 側も同じで、行列化したテンソルは列フルランクと行フルランクの積だから階数 $2N$。
+Factor $K(x_t)=u_tv_t^\top-v_tu_t^\top$ with $u_t,v_t$ spanning the plane perpendicular to $x_t$. Tensor each retained Walsh column on B with each of these two vectors. A dependency among the resulting $2N$ columns gives a vector perpendicular to $x_t$ at each frequency. Each of the three coordinate sequences lies in the kernel of the retained Walsh rows, the column space of $U_B$. Orthogonality gives precisely the system with matrix $D_B$ on the three coefficient vectors. Full column rank forces them all to vanish. Repeat for C. The flattening factors as a full-column-rank matrix times a full-row-rank matrix and has rank $2N$. The bound persists for border rank because the rank upper bound on a sum is closed under limits.
 
-### 一般の十分条件
+### Choosing the projection
 
-$a+3b\le N$ とする。除いた A の行からなる行列の列基底1組と、除いた B の行からなる行列の列基底3組を、重複なしに取れる。実際、任意の列集合 S でそれぞれの制限階数は上のノルム評価より少なくとも $a|S|/N,b|S|/N$。[マトロイド和の階数公式・定理16](https://kostochk.web.illinois.edu/math583/matroids3.pdf#page=8)により、和の階数は少なくとも
+Suppose $a+3b\le N$. On a column set $S$ the norm estimate gives ranks at least $a|S|/N$ and $b|S|/N$ for the omitted rows on A and B. Choose one column basis for A and three for B, all disjoint. By [matroid union, Theorem 16](https://kostochk.web.illinois.edu/math583/matroids3.pdf#page=8) the union rank is at least
 
 $$
 \min_S \bigl(N-|S|+(a+3b)|S|/N\bigr)=a+3b.
 $$
 
-B の3組でそれぞれ $(p_t,q_t,r_t)$ を3つの標準基底に指定し、ほかを一度ゼロにする。A の除外基底上だけを調整すれば各系列を除外行に直交させられる。指定した行で $D_B$ に可逆なブロック対角小行列ができる。C でも別々に同じ議論が成り立つ。
+Assign $(p_t,q_t,r_t)$ the three unit vectors on the three bases for B respectively, and zero elsewhere. Adjust only the basis for A to make each sequence orthogonal to the omitted A rows. The selected rows of $D_B$ give an invertible block diagonal minor. Repeat independently for C. Each selected determinant is a nonzero polynomial on the same parameter space, as is each $p_t$ when A is nonempty. Their product is nonzero. Over an infinite field one choice satisfies every condition.
 
-ここで両方の基底を同時に選ぶ必要はない。B と C それぞれで非零となり得る小行列式が存在し、各 $p_t$ も A が空でなければ恒等的にはゼロではない。共通パラメータ上でこれらの多項式の積は非零多項式。無限体上では全条件を同時に満たす選択が存在する。
+### Five omissions at length 16
 
-### 16成分から各5個を消す場合
+Five holes of affine dimension four form an affine basis with representative 0,1,2,4,8. In dimension three the three remaining points in the eight-point space are affinely independent, giving representative 0,1,2,3,4. Lower dimensions cannot hold five points. Apply the same linear transformation on all axes and translate both inputs by the same vector to preserve XOR. All masks on the other axes are tested. Fewer omissions follow by restricting further. For each type one projection works for every one of 4,368 masks on either other axis. At length 8 there are 28 masks. `python3 -E -B -S check.py` verifies 8,764 ranks modulo 1,000,003. Nonzero minors lift to integers.
 
-[check.py](check.py) は第1軸の欠損集合を次の2代表に縮約する。
-
-- アフィン次元4なら5点はアフィン基底で、代表は 0,1,2,4,8。
-- 次元3なら8点の空間に5点ある。補集合の3点は必ずアフィン独立で、代表は 0,1,2,3,4。次元2以下では5点を置けない。
-
-線形変換は3軸に共通に施す。第1軸の平行移動と同じ移動を第2軸にも施せば XOR の関係は保存される。他の軸では全ての位置を検査するので、この正規化で場合を落とさない。
-
-代表ごとに1組の射影を固定して、他の軸の全 $\binom{16}{5}=4368$ 集合で15列の独立性を検査した。B と C は同じ射影を使うので2軸の直積列挙は不要。素数1,000,003を法とする検算で非零の小行列式は整数でも非零である。乱数は射影の候補を作るときだけ使う。8成分では2点は1軌道で28集合を検査した。欠損が少ない場合は追加で消した部分テンソルの下限が元にも適用できる。
-
-## 検証と先行研究の境界
-
-`python3 -E -B -S check.py` で合計8,764個の行列の検査を再現する。[Dense.lean](../../lean/Proofs/Dense.lean) は任意の制限に対する Walsh 上限、連結成分の次元不等式からの計数、交代行列の因数分解、片側逆行列がある場合の階数、射影後の階数から積数への下限を証明した。分割定理、ノルム評価、マトロイド和、列独立から片側逆行列を得る上記の適用、極限、軌道分類と有限検査をつなぐ全証明はLean化していない。
-
-2026-12-28 に restricted group tensor、punctured XOR convolution、Walsh、Kruskal、Koszul flattening、matroid packing で照合した。通常ランクは既存の分割定理から短く導ける。[Blomenhofer・Lovitz 2026 定理4.4](https://arxiv.org/pdf/2608.21562#page=13) は Kruskal ランクに条件を置く。欠損数だけでは任意の少数列の独立性は保証されない。今回の比較対象は、除いた位置の個数から境界ランクまで保証する条件と、16成分のその範囲外の検査。初出は未確定。
+[Dense.lean](../../lean/Proofs/Dense.lean) covers the Walsh upper bound and conditional dimension, skew factorization and rank implications. Splitting, norm estimates, matroid union, the application of one-sided inverses, limits, orbit reduction and finite tests remain outside the complete formal chain. Compare [Blomenhofer–Lovitz, Theorem 4.4](https://arxiv.org/pdf/2608.21562#page=13) on Kruskal rank. Hole counts alone need not imply independence for every short column set. Priority is open.

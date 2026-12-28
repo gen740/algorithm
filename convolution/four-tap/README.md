@@ -1,34 +1,30 @@
-# 4タップのフィルタと混合二階微分
+# Four filter taps and a mixed derivative
 
-[フィルタの一覧](../README.md) · [実装](../../benchmarks/products.py) · [全16出力の証明](../../lean/Proofs/Mixed.lean)
+[Index](../README.md) · [Implementation](../../benchmarks/products.py) · [All 16 outputs](../../lean/Proofs/Mixed.lean)
 
-フィルタを1枚ずつずらして4位置の出力を求める。最初の位置では信号0〜3、次は1〜4、最後は3〜6を使う。窓が重なるため、**4位置で16回の積を7回にまとめられる**。さらに両入力の2方向の一次微分を受け取り、混合二階微分まで出す場合は、各積を5回にまとめて計35回となる。
+Four overlapping windows use signal positions 0–3 through 3–6. Sharing reduces sixteen matrix products to seven. With two first derivatives per input the combined plan needs 35.
 
-| 計算対象 | 今回の構成 | 証明できた下限 |
+| Task | Construction | Lower bound |
 |---|---:|---:|
-| 値だけ | [7積](../../lean/Proofs/Windows.lean) | [7積](../../lean/Proofs/Rank.lean) |
-| 値・一次2方向・混合二階 | [35積](../../lean/Proofs/Mixed.lean) | [21積](../../lean/Proofs/MixedBound.lean) |
+| Values | [7](../../lean/Proofs/Windows.lean) | [7](../../lean/Proofs/Rank.lean) |
+| Values, slopes and mixed terms | [35](../../lean/Proofs/Mixed.lean) | [21](../../lean/Proofs/MixedBound.lean) |
 
-**なぜ少なくとも21積か。** 信号は7位置 × 3成分。ある位置だけを取り出したければ、その位置を含む窓を選び、対応するフィルタの値だけを1、他をすべて0にする。出力の値または一次成分から、指定した信号成分を個別に取り出せる。21成分を区別するには信号側に最低21本の線形形式が要る。21〜34積で実現できるかは未解決。
+A unit tap in a chosen window exposes any of seven signal positions and any of its three channels. Thus at least 21 independent signal forms are needed. Costs 21 through 34 remain open.
 
-## 係数表をどう使い回すか
+## Reusing the table
 
-2026-12-28。[3次多項式の7積](../../matrix-multiplication/cubic-polynomial/)を読み替えた応用。4個の $m\times k$ のフィルタ $K_i$ と7個の $k\times n$ の信号 $B_j$ を使い、4位置で $Y_s=\sum_{i=0}^3 K_i B_{s+i}$ を同時に計算する。深層学習でよく使う相互相関の向き。通常の畳み込みならフィルタを反転する。
+For filters $K_i$ of shape $m\times k$ and signals $B_j$ of shape $k\times n$ return $Y_s=\sum_{i=0}^3 K_i B_{s+i}$. Reverse the filter for convolution. [Cubic weights](../../matrix-multiplication/cubic-polynomial/) satisfy $\sum_q l_{qi}r_{qs}w_{qj}=[i+s=j]$. Multiply the filter combination with weights l by the signal combination with weights w, then reconstruct with r. This swaps axes without transposing matrices. Seven independent signal slices prove optimality of this [Winograd-type filter](https://arxiv.org/abs/1509.09308).
 
-元の係数表は $\sum_q l_{qi}r_{qs}w_{qj}=[i+s=j]$ を満たす。そこで1項ごとに $\sum_i l_{qi}K_i$ と $\sum_j w_{qj} B_j$ を掛け、$r_{qs}$ で出力を復元する。入出力の軸を交換しており、個々の行列に転置は不要。全信号の7枚の切片が独立なのでこの単位では7積が最小。手法は既知の [Winograd 型フィルタ](https://arxiv.org/abs/1509.09308)に当たる。
+## Two first-order perturbations
 
-## フィルタと信号がそれぞれ二方向の一次摂動を持つ場合
+Assume both mixed inputs vanish. Apply the [five-product specialization](../../automatic-differentiation/affine-hyper-dual/) after transforming each channel. [Measured medians](../../benchmarks/) for 768-square matrices follow.
 
-値と二つの一次成分を入力し、各位置の値・二つの一次微分・混合二階微分を全て返す。どちらの入力も混合二階成分は零とする。線形な入出力変換は成分ごとに同じなので、各積に[5積の特殊化](../../automatic-differentiation/affine-hyper-dual/)を適用できる。以下は768角の[実測](../../benchmarks/)で、単位は ms。
-
-| 方法 | 同寸の行列積に換算した回数 | 中央値 |
+| Method | Equivalent products | ms |
 |---|---:|---:|
-| 直接展開 | 112 | 284.548 |
-| 微分側だけ共有 | 80 | 210.930 |
-| フィルタ側だけ共有 | 49 | 144.548 |
-| 先に微分の式を展開し各積をフィルタで計算 | 35 | 141.238 |
-| 先にフィルタを変換し各積を倍率調整付きで微分 | 35 | 127.781 |
+| Direct | 112 | 284.548 |
+| Share derivatives | 80 | 210.930 |
+| Share filtering | 49 | 144.548 |
+| Derivatives first | 35 | 141.238 |
+| Filter first with scaling | 35 | 127.781 |
 
-35積同士では倍率調整とメモリ配置も違う。差の原因を順序だけには帰属できない。256角では49積が35積を上回った。積の組み合わせは今回の追加分析で考案した。35積の最小性や組み合わせの新規性は未確認。
-
-`python3 -E -B -S check.py` は基本形の112係数と、組み合わせた写像の $12\times21\times16=4032$ 係数を有理数で照合する。対象は1タイル。長い系列に適用した際の境界、キャッシュ、FFT やライブラリの専用実装との比較は未評価。
+Scaling and layout also differ. At 256 the 49-product version won. `python3 -E -B -S check.py` verifies 112 and 4,032 rational coefficients for one tile. Optimality of 35, priority and long-series performance remain open.

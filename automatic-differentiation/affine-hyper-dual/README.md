@@ -1,31 +1,19 @@
-# 混合二階成分を持たない入力から5積で伝播する
+# Five products for two affine inputs
 
-[微分の方式を選ぶ](../README.md) · [実装](../../benchmarks/products.py) · [Leanで5積が最小となる証明](../../lean/Proofs/Optimal.lean)
+[Differentiation](../README.md) · [Implementation](../../benchmarks/products.py) · [Lean minimum](../../lean/Proofs/Optimal.lean)
 
-**左右の行列が二つのパラメータについて一次式なら、出力の混合微分まで5回の行列積で求められる。** 標準式では値に1回、二つの一次微分に各2回、混合微分に2回の計7回かかる。
+For $A=a+bX+cY,B=e+fX+gY$ with square-zero directions, the output is $(ae,af+be,ag+ce,bg+cf)$. For $(1+2X+3Y)(4+5X+6Y)$ the mixed coefficient is 27. Recheck the zero-input assumption before chaining products.
 
-例えばスカラーで左を 1 + 2X + 3Y、右を 4 + 5X + 6Y と置く。積の XY の係数は 2×6 + 3×5 = **27**。入力に XY の項がなくても出力には生じるため、この結果を次の積に渡すときには条件を再確認する。
+Drop two zeros from the [seven-product formula](../hyper-dual/). Compute $ae$, $(b\pm c)(f\pm g)$ and $(a+b\pm c)(e+f\pm g)$. Subtract the first signed pair from the second to obtain $ae+af+be\pm(ag+ce)$. Half the difference within the first pair gives the mixed output. Nonzero directional scaling is reversible.
 
-## 5積にまとめる方法
+## Why four cannot work
 
-2026-12-28。[超双対数の7積](../hyper-dual/)の特殊化。$A=a+bX+cY$、$B=e+fX+gY$ で入力の $XY$ 係数がどちらも零のとき、出力は $(ae,af+be,ag+ce,bg+cf)$。例えば入力が二方向の摂動に対しアフィンな最初の行列積で使える。前の演算で混合成分が生じたら一般式に戻す。
-
-7積のグラフから零になる積を2個落とす。必要な積は $ae$ と、両符号について $(b\pm c)(f\pm g)$、$(a+b\pm c)(e+f\pm g)$。後者から前者を引くと $ae+af+be\pm(ag+ce)$ が残る。前者の差の半分は混合成分。各方向に非零倍率を掛けてから出力で戻せる。
-
-## 4積にできない理由
-
-**このモデルでは5積が最小**。4出力は独立なので、4積が可能なら次の切片空間が階数1の行列だけで張れるはずである。
+Four independent outputs would require four rank-one matrices spanning
 
 $$
 \begin{pmatrix}p&x&y\\x&0&z\\y&z&0\end{pmatrix}
 $$
 
-ところが三つの2次主小行列の行列式が零なら $x=y=z=0$。階数1は1方向しかない。下限は左右の線形形式を掛けて線形結合するモデルに限る。この特殊化や証明の優先権は未確認。
+Vanishing principal two-by-two minors force $x=y=z=0$, leaving only one rank-one direction. This proves minimality in the rational bilinear model. See [Park and Kim](https://doi.org/10.3390/math13243909) for hyper-dual extraction, [construction](../../lean/Proofs/Affine.lean) and [lower bound](../../lean/Proofs/Rank.lean). Priority remains uncertain.
 
-## 検査と実測
-
-[Park・Kim 2025](https://doi.org/10.3390/math13243909) は超双対数による二階微分の成分抽出を扱う。ここでは入力の混合項をゼロに限定したときの計算量を扱う。[5積の全成分](../../lean/Proofs/Affine.lean)と[4積の不可能性](../../lean/Proofs/Rank.lean)を別々に検査した。
-
-`python3 -E -B -S check.py` は3組の倍率で全36係数を検査する。[実測](../../benchmarks/)の768角では、直接の7積が16.916 ms、倍率決定を含む5積が13.956 ms。256角では直接の7積が速い。[畳み込みへの応用](../../convolution/four-tap/)も参照。
-
-[任意の方向数への一般化](../mixed-jets/README.md)では、左右で既知のゼロの位置が異なる場合も扱う。
+`python3 -E -B -S check.py` checks 36 coefficients at three scales. [Measurements](../../benchmarks/) at 768 give 16.916 → 13.956 ms including scaling. At 256 direct evaluation wins. [Convolution](../../convolution/four-tap/) · [Independent masks](../mixed-jets/README.md)

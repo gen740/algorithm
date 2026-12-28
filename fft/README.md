@@ -1,9 +1,41 @@
-# FFTの計算をどこまで省けるか
+# FFT circuits and arithmetic counts
 
-[全分野の一覧](../README.md)
+[All subjects](../README.md) · [Reflect](reflect-fft/README.md) · [Bridge](reflect-fft/BRIDGE.md) · [Paper](reflect-fft/paper/main.pdf) · [Prior work](reflect-fft/bridge/PRIOR-ART.md)
 
-| 手法 | 1,024点で追加で省けた計算 | 検証範囲 |
-|---|---|---|
-| [8点Walsh変換の中間値を次段へ渡す](partial-walsh/README.md) | 実入力16回、複素入力12回 | [局所変換の恒等式](../lean/Proofs/Walsh.lean)と[全体の演算数表](../lean/Proofs/FFT.lean)をLeanで検査 |
+At 1,024 points **Reflect uses 21,838 operations for complex input and 10,406 for real input**. The [exact checker](reflect-fft/check.py) regenerates both circuits and their Diamond predecessors and compares every coefficient with the DFT.
 
-加減算とFMAをそれぞれ1回と数える。DFT全体の正しさ、浮動小数点の精度、実行時間はこの表からは分からない。
+| Circuit at N = 1,024 | Add/subtract | FMA | Total | Real coefficients checked |
+|---|---:|---:|---:|---:|
+| [Diamond](partial-walsh/README.md), complex | 4,062 | 19,058 | 23,120 | 4,194,304 |
+| [Reflect](reflect-fft/reflect/README.md), complex | 3,238 | 18,600 | **21,838** | 4,194,304 |
+| Diamond, real | 1,636 | 9,190 | 10,826 | 1,050,624 |
+| Reflect, real | 1,488 | 8,918 | **10,406** | 1,050,624 |
+
+We use the unnormalized positive-exponent DFT in natural order. Real inputs return bins 0 through 512, including both endpoints. Each signed real addition, subtraction, multiplication or FMA costs one. Only input-independent constants are prepared in advance. With an FMA counted twice, complex Reflect costs 40,438 FLOPs, 220 more than [Bridge](reflect-fft/BRIDGE.md).
+
+## Two complementary checks
+
+**Generated programs.** The checker reads the emitted instructions, counts the gates and checks the two CSV tables. Real Diamond uses the original ABFMA format. Its C, F and Y instructions are a subset of version 3, so only the header changes. The [independent matrix checker](reflect-fft/reflect/matrix.py) uses integer arithmetic in the cyclotomic representation with $z^{512}=-1$. A coefficient bound makes the packed comparison exact. Equality on all real basis inputs proves equality for every input by linearity. This covers the four programs above before rounding.
+
+**All powers of two.** For the complex transform, [indexedDFT](reflect-fft/lean/fma/Indexed.lean) gives a finite circuit, valid addresses for every output and the exact operation count under the [scalar and root assumptions](reflect-fft/lean/fma/README.md#scalar-and-root-assumptions). For $N=2^m$ with $m\ge3$,
+
+$$
+72T_m=(168m-145)2^m+504-8(-1)^m.
+$$
+
+The leading coefficient is $7/3$, compared with $8/3$ for [Linzer–Feig](https://doi.org/10.1090/S0025-5718-1993-1159169-0). The Lean theorem constructs a circuit. The Python generator is checked separately at the stated size. Neither result proves optimality or a runtime advantage.
+
+## Reproduce
+
+From the algorithm repository root, use Python 3.13+ and Lean 4.35.0. The full matrix checks can take several minutes and substantial memory.
+
+```sh
+python3 -E -B -S fft/reflect-fft/check.py
+cd fft/reflect-fft
+python3 -B lean/fma/check.py
+python3 -B -m unittest reflect.test_reflect
+```
+
+The [implementation](reflect-fft/reflect/README.md) includes C++ emission, a [64-point wiring example](reflect-fft/reflect/README.md#trace-the-64-point-graph), [accuracy samples](reflect-fft/reflect/accuracy.csv) and [CPU measurements](reflect-fft/reflect/neon/README.md). The [arbitrary-length proof](reflect-fft/lean/README.md) uses a separate cost model.
+
+The [upstream snapshot](https://github.com/gen740/fft/tree/a5706fe9da45fa083807403189e8ec266ca56374) retains its [MIT notice](reflect-fft/LICENSE). Here we added the cross-check above and translated the arbitrary-length benchmark guide. Run commands in the imported documentation from `fft/reflect-fft/` unless stated otherwise.

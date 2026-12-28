@@ -1,69 +1,48 @@
-# 混合微分の組が森を作るときの最小積数
+# Exact product counts for mixed derivatives on forests
 
-[自動微分](../README.md) · [14件の記録](comparison.tsv) · [計算式の生成](forest.py) · [全係数検査](check.py) · [Leanの個別証明](../../lean/Proofs/ForestData.lean)
+[Differentiation](../README.md) · [14 comparisons](comparison.tsv) · [Generator](forest.py) · [Checker](check.py) · [Lean cases](../../lean/Proofs/ForestData.lean)
 
-例えば4方向で、積の値、全一次、混合二階のうち 12・23・34 だけが必要だとする。両入力がこれらの微分を全て持つ場合、直接展開は $1+8+12=21$ 積。**17積で足り、16積以下では不可能**。同じことが部分集合の分割、削除、約数の畳み込みにも現れる。
+For four directions, request the value, all first derivatives and pairs 12, 23 and 34. With full inputs direct expansion costs 21 matrix products. **Seventeen suffice and sixteen cannot work** in the whole-matrix bilinear model. The same tensors occur in subset and divisor problems.
 
-## どの条件で最小になるか
+## The rule
 
-方向を頂点、出力したい異なる方向の組を辺とする無向単純グラフを考える。頂点数を $d$、辺集合を $E$、孤立点数を $z$ とする。値と全一次も出力する。左右の入力が持つ混合二階成分をそれぞれ $L,R\subseteq E$ とし、ほかはゼロ。入力される成分は全て独立とする。
-
-グラフに閉路がないとき、標数2以外の体上で必要な積の最小数は
+Use a simple undirected graph on $d$ directions with edge set $E$ of requested pairs and $z$ isolated vertices. Present second-order inputs have independent masks $L,R\subseteq E$. Missing entries vanish. Over a field of characteristic other than two the minimum for a forest is
 
 $$
 1+d+2|E|+z+|L|+|R|.
 $$
 
-1積は左の入力の線形結合と右の入力の線形結合をこの順に掛けたもの。定数倍、加減算と積の再利用は自由。行列の中は分けない。例えば1辺を追加して孤立点が2個減る場合、左右の二階入力がゼロなら積数は増えない。
+Each product takes a linear combination on the left times one on the right. Linear maps and reuse are free. An edge joining two isolates costs nothing extra when both new second-order inputs vanish. A triangle with full masks gives 16 by this formula but [14 suffice and are optimal](../mixed-jets/README.md).
 
-**条件を外すと失敗する。** 三角形で $d=3$、全ての辺を両入力が持つ場合、上の式は16になるが、[全混合の符号方式](../mixed-jets/README.md)なら14が最小。森での最小性を一般のグラフに外挿できない。
+## Construction and proof
 
-## 作り方
-
-値は $A_0B_0$ で1積。辺 $ij$ には2積
+Compute the constant and the following two products per edge.
 
 $$
 P_{ij}^{\pm}=(A_i\pm A_j)(B_i\pm B_j)
 $$
 
-を用意する。その差の半分が $A_iB_j+A_jB_i$ である。孤立点では $P_i=A_iB_i$ を作る。これらで使ったベクトル $e_i+e_j,e_i-e_j,e_i$ は全方向を張る。ここから独立な $d$ 本を選ぶ。
+Half the difference recovers the cross terms. Add a diagonal product for each isolated vertex. Choose a basis among the directions used. For each basis vector $w$, subtract the constant and the known $A_wB_w$ from $(A_0+A_w)(B_0+B_w)$ to recover a first derivative. Invert the basis and add the available second-order inputs times the opposite constant. [ForestUpper.upper](../../lean/Proofs/ForestUpper.lean) also works for cycles.
 
-選んだ各 $w$ について $(A_0+A_w)(B_0+B_w)$ を1回計算する。値と既存の $A_wB_w$ を引けば $A_0B_w+A_wB_0$ が得られ、基底を戻せば全一次がそろう。最後に各辺の二階出力へ、存在する $A_{ij}B_0,A_0B_{ij}$ を加える。上限は閉路があっても成立する。
+[Forest.lower](../../lean/Proofs/Forest.lean) uses [slice substitution](https://arxiv.org/abs/1504.03732) over any field. Remove left edge and isolated inputs, right edge inputs, then the constant and first outputs. The remaining first-by-first block has two entries per edge. At a leaf, eliminating its row preserves its column pivot because the diagonal vanishes. Eliminate the column, discard the edge and repeat. Lean assumes a `Peel` order. The paper explains the graph argument.
 
-[ForestUpper.upper](../../lean/Proofs/ForestUpper.lean) は任意の線形形式に対し、必要な成分を全て張る共通の積のリストがこの本数以内で存在することを証明する。
+## Reinterpreting [saved tables](../../bilinear-complexity/slice-bases/tables.jsonl)
 
-## なぜこれ以上減らせないか
+Deletion maps swap the left and output axes. The checker swaps the factors back.
 
-[Forest.lower](../../lean/Proofs/Forest.lean) は任意の体で成立する。ラベル0は値。一次のラベル集合 V と、二階のラベル集合 E は互いに交わらず、0も含まない。U は左二階と孤立点の和集合。実際の入力がない座標はゼロで補う。
-
-1. 左二階と左の孤立点の入力を順に、右の値との積を目印にして消す。右二階も同様に消す。1個につき少なくとも1積が消える。[消去法の原理](https://arxiv.org/pdf/1504.03732#page=8)を使う。消去後も残る係数だけに条件を置く。
-2. 出力側で値を先に、次に一次 $d$ 個を消す。左の値と右の各一次の位置が残っている。一次×一次の部分は変わらない。
-3. 葉 $i$ とその唯一の辺 $ij$ を選ぶ。左の $i$ は右の $j$ との積、右の $i$ は左の $j$ との積を使って消す。最初の操作で後者が消えない理由は $ii$ の係数がゼロだから。他の辺には $i$ が出現せず、残る問題は同じ形である。
-4. 辺がなくなるまで繰り返すと $2|E|$ 積が下限に加わる。
-
-Lean では森の条件を、葉を順次除去できることを示す `Peel` として与える。上限と下限は別の定理である。一般のグラフ型からこの順序を生成する過程は形式化していない。
-
-## 14件の異なる入出力への適用
-
-[保存された係数表](../../bilinear-complexity/slice-bases/tables.jsonl)の開発用IDを使う。削除型は左入力軸と出力軸を交換する。線形形式の3本組は逆に入れ替えて元の写像を検証した。
-
-| ID | 読み替えた構造 | 保存最良 → 今回（各問） | 最小性の根拠 |
+| ID | Structure | Previous → new per case | Minimum |
 |---|---|---:|---|
-| 1, 34 | 三角形 | 19 → 14 | [全混合](../mixed-jets/README.md) |
-| 2, 35 | 4頂点の道 | 21 → 17 | 森 |
-| 3, 36 | 4頂点の星 | 21 → 17 | 森 |
-| 4, 37 | 独立な2辺 | 17 → 13 | 森 |
-| 5, 38 | 1辺と孤立点2個 | 13 → 11 | 森 |
-| 132 | 約数の積、対角1個と混合1個 | 12 → 10 | [全混合と一部の対角](../higher-jets/README.md) |
-| 133 | 約数の積、3頂点の道 | 15 → 12 | 森 |
-| 136 | 互いに素な約数、1辺と孤立点1個 | 11 → 9 | 森 |
-| 137 | 互いに素な約数、1辺と孤立点3個 | 15 → 13 | 森 |
-| **全14件** | **4,661係数** | **235 → 188** | **47積減、20%** |
+| 1, 34 | Triangle | 19 → 14 | [Complete pairs](../mixed-jets/README.md) |
+| 2, 35 | Four-vertex path | 21 → 17 | Forest |
+| 3, 36 | Four-vertex star | 21 → 17 | Forest |
+| 4, 37 | Two disjoint edges | 17 → 13 | Forest |
+| 5, 38 | Edge and two isolates | 13 → 11 | Forest |
+| 132 | Divisors with one diagonal and one pair | 12 → 10 | [Partial diagonal](../higher-jets/README.md) |
+| 133 | Divisors on a three-vertex path | 15 → 12 | Forest |
+| 136 | Coprime divisors, edge and isolate | 11 → 9 | Forest |
+| 137 | Coprime divisors, edge and three isolates | 15 → 13 | Forest |
+| **14** | **4,661 coefficients** | **235 → 188** | **47 fewer (20%)** |
 
-[ForestData](../../lean/Proofs/ForestData.lean) の `pOk` は全14件で元の向きの上限を、`min` は森11件で同じ表の最小性を直接証明する。ほか3件と別定理の対応は上の表による。`python3 -E -B -S check.py` で全係数を有理数比較する。
+`python3 -E -B -S check.py` verifies rational coefficients. [ForestData](../../lean/Proofs/ForestData.lean) certifies 14 upper bounds (`pOk`) and 11 matching forest minima (`min`). The other three need the correspondences above. The [baseline](comparison.tsv) records the best counts from the earlier experiment. These retrospective selections from 281 tables include axis permutations. They cannot estimate out-of-sample transfer.
 
-比較元は各実験で得た最良値。IDとハッシュを[抜粋](comparison.tsv)に保持した。281件から事後に構造を見つけた14件で、軸交換による対応例を含む。独立な14種類の発見や、同予算の比較、未知問題への転移成績ではない。
-
-## 先行研究
-
-2026-12-28 に algebra multiplication、radical cube zero、monomial ideal、graph edge products、simultaneous Waring rank、sparse Hessian の名称で照合した。[Bläser の下限を記載した Zuiddam 定理4](https://arxiv.org/pdf/1504.05597#page=4)を両入力が全て存在する道の例に適用すると、代数の次元8、根基の次元7、二乗の次元3で、パラメータ1では15、2では14。今回の17には届かない。[単項式の同時 Waring 分解](https://arxiv.org/pdf/1711.00089#page=4)は関連するが、ここでは左右に別の線形形式も許し、値と全一次も要求する。既存の消去法と偏極を使った結果であり、この森の一般式の初出や最良既知に対する改善は確定していない。
+For the full path, [Bläser's bound in Zuiddam, Theorem 4](https://arxiv.org/abs/1504.05597) gives 15 or 14 at parameters 1 and 2. [Simultaneous Waring rank](https://arxiv.org/abs/1711.00089) requires shared forms. Priority of this forest formula remains open.

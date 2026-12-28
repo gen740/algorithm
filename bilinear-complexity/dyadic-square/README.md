@@ -1,22 +1,10 @@
-# 係数の制約で最小乗算数が変わる条件
+# When dyadic coefficients increase the cost of a tensor square
 
-[係数制約の一覧](../README.md) · [原表の実験](../integer-cube/README.md) · [Leanの件数集計](../../lean/Proofs/Cubes.lean)
+[Index](../README.md) · [Original tensors](../integer-cube/README.md) · [Lean counts](../../lean/Proofs/Cubes.lean)
 
-**分母に奇数の素因数を使えないと、6,561表中1,024表で必要な積が増える。** 内訳は4→7積が384表、6→7積が640表。ここでいう平方は同じ小さな計算の係数表を二つ組み合わせる操作である。左右とも2成分から4成分になり、出力も4成分になる。
+For 1,024 of 6,561 tensors the cost rises, from four to seven in 384 cases and six to seven in 640. Group two copies of a ternary 2×2×2 tensor into a 4×4×4 map. Compare rationals with $R=\mathbb Z[1/2]$. Count isomorphic tables individually.
 
-例えば x² = y² = 0 を満たす場合は、[超双対数による二階微分](../../automatic-differentiation/hyper-dual/README.md)の7積に対応する。このページでは二乗した値を固定する。[パラメータを変数として残す問題](../shared-square/README.md)は出力が増えるため、同じ7積では全係数を返せない。
-
-[Leanの `dyadic`](../../lean/Proofs/Algebra.lean) は7積公式の恒等式を証明する。表のすべての最小性には、以下の代数の分類と下限の議論も必要になる。
-
-2026-12-28 記録。具体的な分類の新規性は未確定。代数の乗算ランクには[古典的な先行研究](https://www.sciencedirect.com/science/article/pii/0024379583901659)がある。
-
-## 対象
-
-係数が $0,1,-1$ の $2×2×2$ テンソル $T$ のクロネッカー平方を、各軸をまとめた $4×4×4$ の双線形写像として扱う。
-左と右の線形形式の積を1回とし、線形演算は無料。
-有理数と、分母が2のべき乗に限られる $R=\mathbb Z[1/2]$ で比較した。有限語長のプログラムは別の計算モデルになる。
-
-| 有理数 | R | 表の数 |
+| Rational | Dyadic | Tables |
 |---:|---:|---:|
 |0|0|1|
 |1|1|128|
@@ -26,35 +14,26 @@
 |6|7|640|
 |7|7|960|
 
-差が出るのは1,024表。同型な表を個別に数えた。今回の全表集計は40代表についての議論を拡張した。
+The [hyper-dual case](../../automatic-differentiation/hyper-dual/README.md) fixes both squares at zero. [Keeping the parameter formal](../shared-square/README.md) requires additional outputs. Lean checks the [seven-product identity](../../lean/Proofs/Algebra.lean) and counts. The classification also uses [classical algebra bounds](https://www.sciencedirect.com/science/article/pii/0024379583901659). The count extends an earlier argument for forty representatives.
 
-## 分類の根拠
+## Classification
 
-零写像を除き、いずれかの軸の展開行列が階数1なら、ベクトルと行列の積に分離できる。
-非零要素は単元なので、残る行列の階数の平方が求める値となる。
+Separate the zero map. A rank-one flattening splits off a vector using a unit entry. The remaining matrix rank squares. Otherwise choose slices A,B, swapping or adding to make $\det A$ a unit. Put $H=\operatorname{adj}(A)B$ and change slices to $I,J=2H-\operatorname{tr}(H)I$. Then $J^2=DI$ for $D=(\operatorname{tr}H)^2-4\det H$. A basis $w,Jw$ realizes quadratic algebra multiplication. `python3 -B check.py` checks unit conditions and counts for every table.
 
-他の場合は2枚の切片を $A,B$ とする。必要なら交換または加算し、$\det A$ を単元にできる。
-$H=\operatorname{adj}(A)B$ として、切片を $I,J=2H-\operatorname{tr}(H)I$ に変換する。
-$J^2=D I$ で $D=(\operatorname{tr}H)^2-4\det H$。
-ある $w$ で $w,Jw$ が基底になるので、切片の線形結合は二次代数での乗算を表す。
-`python3 -B check.py` が全6,561表で必要な単元条件と集計を確認する。下限の理論は以下の通り。
-
-平方は $A_D=R[x,y]/(x^2-D,y^2-D)$ の乗算となる。
-$u=x+y,v=x-y,z=xy$ とし、基底 $1,u,v,z$ で左右の入力を $a_i,b_i$ と書く。
-$uv=0,uz=Du,vz=-Dv$ なので7積で足りる。
+The square multiplies in $R[x,y]/(x^2-D,y^2-D)$. Use the basis $1,u=x+y,v=x-y,z=xy$. Then $uv=0,uz=Du,vz=-Dv$.
 
 $$
 p_i=a_ib_i\ (0\le i<4),\quad p_4=(a_0+a_3)(b_0+b_3),
 $$
+
 $$
 p_5=(a_0+Da_3+a_1)(b_0+Db_3+b_1),\quad
 p_6=(a_0-Da_3+a_2)(b_0-Db_3+b_2).
 $$
 
-$c=p_4-p_0-p_3$, $s=p_0+D^2p_3$ とすれば、出力は
-$(s+2D(p_1+p_2),p_5-p_1-s-Dc,p_6-p_2-s+Dc,c+2(p_1-p_2))$。
+For $c=p_4-p_0-p_3,s=p_0+D^2p_3$ return $(s+2D(p_1+p_2),p_5-p_1-s-Dc,p_6-p_2-s+Dc,c+2(p_1-p_2))$.
 
-* $D=0$ は有理数上で4次元の局所代数。Alder–Strassen 下限は $2×4-1=7$。
-* $D$ に奇素因数があればその素数を法として同じ下限を得る。2冪分母は還元可能で、積数は増えない。
-* $D$ が単元なら $y=x,-x$ で評価して二次代数2個に分離できる。逆変換には $2x$ で割れることを使う。平方ならさらに4個のスカラーに分離して4積。非平方なら各3積で合計6積。有理数上で2体の直積となり同下限は $2×4-2=6$。
-* 有理数では全ての非零の $D$ が単元となるため、最後の分類を適用できる。
+- At zero the four-dimensional local algebra needs seven by Alder–Strassen.
+- An odd prime divisor of D gives the same obstruction by reduction since dyadic coefficients survive.
+- For unit D evaluate at $y=\pm x$, using invertibility of $2x$. A square splits into four scalar products. A nonsquare gives two quadratic fields over the rationals and needs six by the same bound, attained by two triples.
+- Over the rationals every nonzero D is a unit. Priority of the distribution is open.

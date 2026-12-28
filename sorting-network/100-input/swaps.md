@@ -1,44 +1,38 @@
-# 同じ比較器数・段数で、実際に値が入れ替わる回数を減らす
+# Fewer swaps at the same size and depth
 
-[100入力の元回路と証明](README.md) · [確率と下界の検査](swaps.py) · [重み付き列挙](ternary.cc)
+[Circuits](README.md) · [Probability and bound checks](swaps.py) · [Weighted enumeration](ternary.cc)
 
-100個の異なる値を一様ランダムに並べる。比較器が2個の値を読み、左の値が右より大きいときだけ交換1回と数える。**28段版で平均約127回、26段版で約144回の交換が省ける。** 全ての比較器は引き続き実行する。分岐を使わず常に両出力を書き込む処理では、この差が速度に表れない場合がある。
+For a uniform permutation of 100 distinct values count only exchanges. Relabeling saves about 127 or 144 swaps on average. All comparisons still execute, so implementations that always write both outputs may see no benefit.
 
-| 元の回路 | 平均交換回数 | 配線変更後 | 減少率 | 配線を再現する入力ラベル |
+| Size / depth | Original mean | New mean | Reduction | Input labels |
 |---|---:|---:|---:|---|
-| 1,025個・28段 | 461.063353 | [334.159304](perm1025.json) | 27.52% | [置換](perm1025.perm) |
-| 1,029個・26段 | 476.288791 | [332.324897](perm1029.json) | 30.23% | [置換](perm1029.perm) |
+| 1,025 / 28 | 461.063353 | [334.159304](perm1025.json) | 27.52% | [Permutation](perm1025.perm) |
+| 1,029 / 26 | 476.288791 | [332.324897](perm1029.json) | 30.23% | [Permutation](perm1029.perm) |
 
-[Dobbelaere の平均交換回数表](https://bertdobbelaere.github.io/sorting_networks_avgswaps.html)にも同じ評価軸がある。[最悪時の交換回数](https://bertdobbelaere.github.io/sorting_networks_maxswaps.html)は別の量。ここで調べたのは上の各回路から入力ラベルの変更で得られる範囲での厳密な最小値である。この範囲の解法の初出は未確認。
+Compare [Dobbelaere's mean](https://bertdobbelaere.github.io/sorting_networks_avgswaps.html) and [worst case](https://bertdobbelaere.github.io/sorting_networks_maxswaps.html). Optimality here is confined to relabelings of each circuit.
 
-## 配線を変えてもなぜ整列できるか
+## Preserving order
 
-論理線に物理線番号のラベルを一つずつ与える。元の比較器が論理線 i と j を読むとき、対応する物理線どうしを番号順に比較し、ラベルも同じように昇順に並べ直す。例えばラベルが7と2なら物理線2に小さい値を置き、論理線 i のラベルを2に更新する。
+Assign physical labels to logical wires. Compare the indicated physical pair in increasing order and sort their labels as well. With labels 7 and 2, wire 2 receives the smaller value and becomes the first logical wire's label. The network sorts its labels, so final physical and logical indices agree. The checker verifies every gate, permutation, final label and depth.
 
-ラベル自身が元の回路に従って整列するため、最後には論理線番号と物理線番号が一致する。変更後のJSONはそのまま実行できる。検査器は置換・全比較器・最終ラベル・段数を照合する。
+## Avoiding 100! trials
 
-## 100! 通りを数えずに期待値を求める
+Mark each value in turn. Encode smaller values as 0, the mark as 1 and larger values as 2. Counting only (1,0) counts each exchange once. With $k$ smaller values there are $100\binom{99}{k}$ configurations. A sorted column of height $h$ with $z$ zeros carries weight $\binom hz$, multiplied by $h-z$ if marked. Count after the first twelve column pairs with local ranks, then after column sorting with global ranks. Check the total weight for each $k$.
 
-ある値に印を付け、それより小さい値を0、印を1、大きい値を2とする。比較器に (1, 0) が来たときだけ数え、どの値にも一度ずつ印を付けると、各交換が大きい側の値でちょうど1回数えられる。
+## Matching lower bound
 
-小さい値が k 個のとき、印の場所と小さい値の配置は 100 × C(99,k) 通り。整列済みの長さ h の列には、ゼロが z 個なら C(h,z) 通り、印も含めばさらに h−z 倍の元の配置が対応する。列内では最初の12組の比較後、後半では4列の整列後から数え、重みの総和が各 k の配置数と一致することを確認する。列内の計算には25入力への相対順位を使う。
+A reversed label order changes exchange probability $p$ to $1-p$. Summing the cheaper orientation gives $B$. Trace those choices backward from sorted column labels. An inverted post-comparison pair forces at least one change along its paths. Let $\delta$ be the smallest extra cost $|2p-1|$ there. Four disjoint columns contribute independently.
 
-## 最小と分かる範囲
-
-元の交換確率が p の比較器は、ラベルの順序が逆なら交換確率が 1−p になる。各比較器の安い向きを独立に選んだ合計が第一の下界 B。しかし25入力の各列の出口ではラベルも整列している必要がある。出口から安い向きを逆にたどると、比較直後のラベルが逆順になる箇所が見つかる。
-
-この矛盾を解消するには、その2本のラベルの経路上で最低1回、向きを変える必要がある。経路上の追加費用 |2p−1| の最小値を δ とする。4列は比較器を共有しないため、4回分の費用を加えられる。
-
-| 回路 | B | 矛盾する列内位置（0始まり） | δ | 達成した下界 B + 4δ |
+| Depth | B | Conflict index from zero | δ | Attained B + 4δ |
 |---|---:|---:|---:|---:|
-| 28段 | 333.756601378 | 75 | 0.100675590 | 334.159304 |
-| 26段 | 332.168217103 | 39 | 0.039169854 | 332.324897 |
+| 28 | 333.756601378 | 75 | 0.100675590 | 334.159304 |
+| 26 | 332.168217103 | 39 | 0.039169854 | 332.324897 |
 
-表は丸めて表示した。検査では有理数で下界と実現値の一致を確認する。列や合流部を自由に再設計した場合の最小値は不明。
+The checker compares exact fractions. Arbitrary redesign remains open.
 
-## 再現手順
+## Replay
 
-このディレクトリで実行する。通常のPython検査に加えて、128ビット整数を使えるClangまたはGCCが必要。両方でアサーションを有効にする。
+Use Clang or GCC with 128-bit integers and assertions enabled.
 
 ```sh
 python3 -E -B -S check.py

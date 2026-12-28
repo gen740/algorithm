@@ -1,38 +1,34 @@
-# 整列回路の21入力幅・25回路
+# Sorting networks at 21 widths
 
-[全分野の一覧](../README.md) · [全回路のCSV](best.csv) · [公開版の回路・証明一覧](https://github.com/gen740/sort/blob/e4dcf9d383fa8b8c2617cef35877a8901678762f/networks/README.md)
+[Home](../README.md) · [25 points](best.csv) · [Circuits and proofs](https://github.com/gen740/sort/blob/e4dcf9d383fa8b8c2617cef35877a8901678762f/networks/README.md)
 
-入力の値に関係なく、あらかじめ決めた2本の線を順に比較し、小さい値を番号の小さい線に送る。**比較器数**は比較の総数、**段数**は互いに独立な比較を同時に実行したときの最長の依存経路。**交換回数**は実際に値が入れ替わった回数で、入力によって変わる。
+A comparator sends the smaller value to the lower wire. Size counts all comparators, depth measures the longest dependency chain and swaps count actual exchanges.
 
-| 調べること | 結果 | 検証できる範囲 |
+| Question | Result | Evidence |
 |---|---|---|
-| [段数を固定すると何個減るか](shallow/README.md) | 35・36・49入力で8・3・1個減 | 3回路全体の論理証明。36と49では1個以上を削除すると必ず失敗する入力がある |
-| [100入力で大きさと深さをどう選ぶか](100-input/README.md) | 1,025個・28段と1,029個・26段 | 両版で全入力の整列、合流部の35状態、前半固定で最後の97個が最小 |
-| [100入力で交換の発生を減らせるか](100-input/swaps.md) | 平均27.52%・30.23%減 | 異なる値の一様順列。各回路の入力ラベルを変更する範囲での最小値 |
-| [同じ部品を大きな回路で繰り返すとどうなるか](large/README.md) | 112〜524,288入力の17幅・20回路。最大例で1,566個・3段減 | 部品の証明、到達可能な状態の列挙、合成規則に沿った再構成、配布物との照合 |
+| [Fixed depth](shallow/README.md) | Save 8, 3 and 1 at widths 35, 36 and 49 | All inputs. No proper subsequence works at 36 or 49 |
+| [Size versus depth at 100](100-input/README.md) | 1,025 / 28 and 1,029 / 26 | 35 reachable states. Minimum 97 for the fixed prefix |
+| [Expected swaps](100-input/swaps.md) | Down 27.52% and 30.23% | Exact over input relabelings for uniform distinct permutations |
+| [Repeated components](large/README.md) | 20 networks across 17 widths from 112 to 524,288 | Composition and byte comparison. Largest saves 1,566 and 3 |
 
-同じ入力数で両指標の一方を改善すると他方が悪化する場合は両方を残した。25回路は[公開版](https://github.com/gen740/sort/blob/e4dcf9d383fa8b8c2617cef35877a8901678762f/networks/best.csv)でこの条件を満たした集合。平均交換回数の2例は同じ比較器数・段数なので追加の2点には数えない。今回の比較例に対し、25点中22点は比較器数か段数を改善し、他方も維持または改善した。残る3点は段数が増えた。全世界での順位は確定していない。
+Keep both sides of a tradeoff in the [snapshot](https://github.com/gen740/sort/blob/e4dcf9d383fa8b8c2617cef35877a8901678762f/networks/best.csv). The two relabelings duplicate existing points. Of 25 points, 22 improve at least one metric without losing on the other. Three increase depth. Current worldwide standings are unknown.
 
-## 検証の読み方
+## Verification
 
-比較器は入力を並べ替えるだけなので、同じ値が複数ある場合もそれぞれの個数を保存する。仮に最後に大きい値の直後に小さい値が来たら、その小さい値以下を0、残りを1とする。しきい値で二値化する操作は最小・最大を取る操作と順序を入れ替えられる。従って元の入力を先に二値化しても同じ位置に 1, 0 が現れる。**二値入力で逆転が一つもないことを示せば、任意の全順序での整列が従う。**
+Thresholding commutes with min and max. Any adjacent inversion survives a threshold at its lower value. Binary correctness thus suffices for any linear order. Every comparator preserves multiplicities.
 
-- 35・36・49入力と100入力の2版、計5回路では、[配線から論理式を作る検査器](rup.py) が各比較器のAND・ORに6節、隣接逆転の判定に3節ずつ、最後に逆転の存在を要求する1節を生成する。LRATのうち正のヒントを使うRUP導出を検査し、空節まで到達することを確認する。
-- 大規模20回路では、部品の正しさと接続に使う補題から全体の正しさを導く。[数学的な前提と計算で検査した範囲](large/README.md#巨大な回路で全入力を扱える理由)を分けて記録した。
-- [Leanの共通証明](../lean/Proofs/Order.lean)で、35・36・49入力と100入力の両版の整列と値の保存を証明した。[各回路の定理と未証明の範囲](../lean/README.md)を参照。大規模20回路や下界の検査には別のプログラムを用いた。
+For five smaller networks the [checker](rup.py) creates six clauses per comparator, three per adjacent inversion indicator and one requiring an inversion. Positive LRAT hints derive the empty clause by RUP. For the other twenty see [composition assumptions](large/README.md#why-composition-works). [Lean](../lean/Proofs/Order.lean) verifies sorting and conservation at 35, 36, 49 and both 100-input variants. [Formal scope](../lean/README.md)
 
-## 先行研究と今回の差
+## Comparisons
 
-| 資料 | この比較で使った点 |
+| Source | Scope |
 |---|---|
-| [Van Voorhis 1974](https://doi.org/10.1145/1500175.1500347)・[Totomanov, SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) | 格子の列と行を先に整列し、残った状態を合流する構成、末端の置換、周期的な合流は先行する。100入力の1,035個・32段や192入力の2,529個・37段も比較例になる。 |
-| [Ghaffar, Young Merge v1.0.0](https://doi.org/10.5281/zenodo.25304469)・[大規模構成](https://github.com/Syed-ghaffar/young-merge/blob/49c62d67e1736aeb998a0eb6917d4d989a1a2550/series/README.md) | 行と列が整列済みの格子の合流を扱う。4×4格子の最適性が適用できるのはその入力条件の下。正方形の再帰構成は大型回路の基礎。 |
-| [Akiba, Smaller sorting networks, v1](https://hexagonmath.org/2612.05751v1)・[配布物](https://github.com/iwiwi/algorithm-proofs/tree/6d4b5eb6c1ba0f9a880652b9c4fa7b3c0e65b14e/02-Smaller-sorting-networks-for-23-input-sizes) | 表1を100入力以上の比較元とした。端の変更が影響する条件は補題3.1、再帰の結合は補題5.1に依存する。今回比較するのは具体的な配線とその個数・段数。 |
-| [Akiba, Shallower sorting networks, v1](https://hexagonmath.org/2612.05752v1)・[Pursley v1.3.0](https://doi.org/10.5281/zenodo.25575446)・[Dobbelaereの表](https://bertdobbelaere.github.io/sorting_networks_extended.html) | 35・36入力の15段、49入力の18段は既報。段数を固定した比較器数の差と、段数の制限を緩めたときの小さい回路を併記した。 |
-| [Cruz-Filipe ほか, Efficient Certified RAT Verification](https://arxiv.org/abs/1612.02353)・[Harder, 11・12入力の最小性](https://arxiv.org/abs/2012.04400) | 前者は検査可能な充足不能証明の形式。後者はより小さい回路そのものの存在を排除する研究。今回の固定部分や削除に限る下界にはその制約を明記した。 |
+| [Van Voorhis](https://doi.org/10.1145/1500175.1500347) · [SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) | Grid merging, terminal edits and periodic joins. 1,035 / 32 at 100 and 2,529 / 37 at 192 |
+| [Young Merge](https://doi.org/10.5281/zenodo.25304469) · [Large constructions](https://github.com/Syed-ghaffar/young-merge/blob/49c62d67e1736aeb998a0eb6917d4d989a1a2550/series/README.md) | Sorted rows and columns. The 4×4 minimum assumes this domain |
+| [Akiba, Smaller](https://hexagonmath.org/2612.05751v1) · [Data](https://github.com/iwiwi/algorithm-proofs/tree/6d4b5eb6c1ba0f9a880652b9c4fa7b3c0e65b14e/02-Smaller-sorting-networks-for-23-input-sizes) | Table 1 at 100 and above. Lemmas 3.1 and 5.1 underlie terminal edits and recursive composition |
+| [Akiba, Shallower](https://hexagonmath.org/2612.05752v1) · [Pursley](https://doi.org/10.5281/zenodo.25575446) · [Dobbelaere](https://bertdobbelaere.github.io/sorting_networks_extended.html) | Prior depths 15 and 18. Compare size at equal depth |
+| [Certified RAT](https://arxiv.org/abs/1612.02353) · [Harder](https://arxiv.org/abs/2012.04400) | Proof format and global minima at 11 and 12. Our lower bounds restrict prefixes or deletions |
 
-Hexagonの2本は2026年12月22日付のプレプリントで、著者がAIによる生成範囲を公開している。論文、回路の公開データ、今回の再検査はそれぞれ区別して参照した。専用探索と複数の手法による再構成を含むため、全結果を一つの探索手法に帰属させることはできない。
+Both Hexagon preprints dated 22 December 2026 disclose AI involvement. These results combine dedicated searches and reconstructions. Attribution to one method would be unwarranted.
 
-## 検査を再現する
-
-リポジトリのルートで `python3 -E -B -S check.py` を実行すると、5回路の証明と20回路の報告・表の整合性を検査する。追加の計算は [大規模20回路の証明再生](large/README.md#再現手順) と [平均交換回数の有理数検査](100-input/swaps.md#再現手順) を参照。
+Run `python3 -E -B -S check.py` at repository root for five proofs and twenty report checks. [Large proof replay](large/README.md#replay) · [Exact swap calculations](100-input/swaps.md#replay)

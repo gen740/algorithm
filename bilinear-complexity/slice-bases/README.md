@@ -1,47 +1,40 @@
-# 何を出力するかを一度変えて、積を減らす
+# Saving products by changing the output basis
 
-[改善した89問](results.md) · [置換の34→10→9積](permutations.md) · [先行研究](prior-art.md) · [検算](check.py) · [Leanの証明](../../lean/Proofs/SliceData.lean)
+[89 improvements](results.md) · [Permutations](permutations.md) · [Prior work](prior-art.md) · [Checks](check.py) · [Lean](../../lean/Proofs/SliceData.lean)
 
-例えば、二つの信号の和と差を別々に掛けてから元の座標に戻す方が、各出力を直接計算するより少ない積で済むことがある。これを281問の整数係数表で試した。比較元に対し **89問、35種類で少ない積の式が見つかり、うち28問は有理数上でそれ以上減らない**。
+Computing sums and differences before returning to the original coordinates can save products. Among 281 integer coefficient tables, 89 across 35 types improved on the saved baseline and 28 met a rational lower bound.
 
-| 例 | 保存最良 | 基底変換 | 追加の分析 |
+| ID and task | Saved | New basis | Follow-up |
 |---|---:|---:|---|
-| 6番、和集合で分類する畳み込み | 21 | **8** | 最小。8出力が一次独立 |
-| 18番、8成分の対称差畳み込み | 43 | **8** | 最小。Walsh変換と同じ積数 |
-| 19番、同じ表の1成分を除く | 29 | 14 | [ゼロを補って8積、7積は不可能](../../convolution/punctured-xor/README.md) |
-| 142番、最大公約数で積を集計 | 11 | **5** | 最小。約数の順序を使う変換に対応 |
-| 272番、3要素の置換の合成 | 34 | 10 | [4出力を一緒に扱うと最小9積](permutations.md) |
+| 6 union | 21 | 8 | Eight independent outputs |
+| 18 XOR | 43 | 8 | Walsh cost, optimal |
+| 19 puncture | 29 | 14 | [Padding gives minimum eight](../../convolution/punctured-xor/README.md) |
+| 142 gcd | 11 | 5 | Divisor order, optimal |
+| 272 permutations | 34 | 10 | [Shared block gives minimum nine](permutations.md) |
 
-## 計算条件
+## Model and sample
 
-各問題は整数係数 $T_{ijk}$ で決まる。出力 k は $\sum_{i,j}T_{ijk}x_i y_j$。左の線形結合と右の線形結合を一つずつ掛ける操作を1積と数える。線形変換と定数倍は無料。線形形式は有理係数とし、積の左右は交換しない。実行時間、加算回数、回路規模は別の評価になる。
+For output $\sum_{ij}T_{ijk}x_i y_j$ count products of rational left and right linear forms in order. Exclude linear maps, runtime and circuit size.
 
-| 訓練問題の領域 | 問題数 | 改善 | 保存最良の合計 | 改善を採用した合計 | 下限一致 |
+| Development family | Count | Improved | Saved | Best of both | Matched bound |
 |---|---:|---:|---:|---:|---:|
-| 集合 | 87 | 36 | 1,547 | 1,239 | 18 |
-| 多項式・数論 | 62 | 24 | 769 | 683 | 7 |
-| 行列 | 83 | 19 | 716 | 643 | 2 |
-| テンソル | 49 | 10 | 552 | 507 | 1 |
-| **合計** | **281** | **89** | **3,584** | **3,072** | **28** |
+| Sets | 87 | 36 | 1,547 | 1,239 | 18 |
+| Polynomials and numbers | 62 | 24 | 769 | 683 | 7 |
+| Matrices | 83 | 19 | 716 | 643 | 2 |
+| Tensors | 49 | 10 | 552 | 507 | 1 |
+| **Total** | **281** | **89** | **3,584** | **3,072** | **28** |
 
-保存最良は訓練データに記録された33操作×3系列の最小値。比較元には直接式より小さくなったものもある。他の既知アルゴリズムを網羅した値ではない。各問で両者の小さい方を採った。89問のうち43問では整数だけでその積数を達成した。系列や問題間には重複・同型もあり、各行を独立な発見や統計的試行とは数えない。
+The baseline takes the minimum of 33 operations in each of three series. Keep the cheaper option per task. Of 89 improved plans, 43 use integers alone. Related and isomorphic tasks occur. Adding [six interval plans](../../convolution/punctured-xor/README.md) and follow-ups for 19 and 272 gives 90 improvements, 3,055 products and 30 matched bounds. [Task 150](../../convolution/wrap-three/README.md) explains a saved gap without adding a win.
 
-**追加結果の扱い。** [6問の除算なし構成](../../convolution/punctured-xor/README.md)、19番の8積、272番の9積も選択肢に含めると、90問で改善し合計3,055積となる。19番と272番を加えた30問で下限が一致する。[150番の4積と5積の違い](../../convolution/wrap-three/README.md)は保存結果の理由を解明した例で、改善数には加えていない。
+## Method
 
-## なぜ座標を変えると安くなるか
+Fix an axis and form slices $M_i$. Decompose $M(v)=\sum_i v_iM_i$ of rank r into r outer products. Choose independent coefficient vectors, invert the basis and restore axis order. For lengths through six enumerate nonzero ternary vectors modulo sign. At seven through nine use nonzero binary vectors and full sign vectors. From ten use unit vectors. Sort by rank, absolute sum and lexicographic order, greedily retaining independent choices. Choose the cheapest axis. This finite dictionary and unequal search effort preclude an equal-budget learning comparison. It misses shared products across rows and embeddings into larger spaces.
 
-一つの軸を選び、その添字を固定した行列を $M_i$ とする。新しい座標 v の出力は $M(v)=\sum_i v_i M_i$ で表せる。階数 r の行列は r 枚の階数1行列の和に分解できる。従って独立な v を必要な数だけ選べば、階数の合計だけの積で全出力を再構成できる。係数表の3軸はこの計算中だけ入れ替えられる。得た三つのベクトルを元の軸に対応させれば、入力の左右を保つ式に戻る。
+## Evidence
 
-今回使った有限集合は、軸長6以下では符号反転の重複を除いた非零の 0, ±1 ベクトル。7〜9では非零の 0, 1 ベクトルと全成分が ±1 のベクトル。10以上では座標単位ベクトル。候補を階数、絶対値の和、辞書順で並べ、独立なら加えた。3軸で費用の最も小さな基底を記録した。候補数は軸長によって増え、予算や学習条件をそろえた優劣は測っていない。
+- [Tables](tables.jsonl) store cells as left, right, output and weight with omitted zeros. Integer outer products sum to `scale` times the target. `minor` gives a submatrix and inverse. Interval plans are separate.
+- [Baseline](baseline.tsv) has 27,819 entries in operation order as product count / common denominator. Rank by count only. Historical formulas are outside this extract.
+- `python3 -E -B -S check.py` recomputes basis independence and rank sums, 18,938 coefficients of improvements, 28 minors and special plans.
+- [Slice](../../lean/Proofs/Slice.lean) proves rational lifting and flattening bounds. [SliceData](../../lean/Proofs/SliceData.lean) and [SliceExtra](../../lean/Proofs/SliceExtra.lean) come from [render.py](render.py). `pOk`, `minimum` and `intervalOk` certify plans, minima and integer alternatives. [Lean scope](../../lean/README.md)
 
-**この制限の弱点**は基底ごとの計算を独立に数えること。272番では、各2積の4行列が実は一つの2×2行列積に相当した。4行列をまとめると8積から7積になる。19番では一度出力より広い空間へ埋め込むことで改善した。双方とも最初の基底選択では拾えなかった。
-
-## 証拠と再現
-
-- [tables.jsonl](tables.jsonl) は全281問の係数表、選んだ軸と基底、費用を1行1問で保存。`cells` は左・右・出力・係数で、未記載の位置はゼロ。改善した行の `products` は左・右・出力の整数ベクトルの組。外積を全て足すと `scale` 倍の係数表になる。`minor` は独立性を示す小行列とその逆。`interval` は別に作った整数構成。
-- [baseline.tsv](baseline.tsv) は比較に使った全27,819件。各欄の空白区切りの33項は操作番号順に「積数/共通分母」を表す。分数の値で順位を付けない。過去の候補の費用は記録値で、元の全候補の計算式や探索処理は含めていない。
-- `python3 -E -B -S check.py` で全281問の保存基底の独立性と階数和を再計算し、改善89問の18,938係数、28個の下限証明用の小行列、個別の構成、比較集計を検算する。
-- [Slice](../../lean/Proofs/Slice.lean) は整数係数の一致から有理数上の分解を得る定理と、どの分解でも係数表を行列に並べたときの階数以上の積が必要という定理。[SliceData](../../lean/Proofs/SliceData.lean) と [SliceExtra（20番）](../../lean/Proofs/SliceExtra.lean) は [render.py](render.py) で生成。`pOk番号` が構成、`minimum番号` が最小性、`intervalOk番号` が追加の整数構成。下限に使う軸を先頭に巡回置換した場合もある。全係数の検査はLeanカーネルが行う。
-- [Leanの再現手順](../../lean/README.md)。データの出所、元の有限回路からの係数抽出、候補の探索や最良値の集計はLeanの証明範囲外。
-
-元資料は2026-12-28の訓練データ。同一の有限回路の挙動から復元した係数表を独立な記号に拡張して検査した。元の回路の意味が任意精度の全入力で保たれるとの主張は含まない。実験者が事後に追加した解析で、学習器単独の寄与や未知問題への転移はここから判断できない。
+Development data, 28 December 2026. Coefficients extracted from finite circuits are checked on independent symbols. Original extraction, arbitrary-precision source semantics, search, learner attribution and generalization remain outside this evidence.

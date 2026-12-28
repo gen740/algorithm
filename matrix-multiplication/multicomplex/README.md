@@ -1,28 +1,20 @@
-# 多重複素数の行列積を再帰的に分ける
+# Recursive multicomplex matrix multiplication
 
-[行列積の一覧](../README.md) · [再帰のLean証明](../../lean/Proofs/Recursive.lean) · [測定条件と生データ](../../benchmarks/README.md)
+[Matrix products](../README.md) · [Lean recursion](../../lean/Proofs/Recursive.lean) · [Measurements](../../benchmarks/README.md)
 
-**虚数単位を3個使うと、1個ずつ処理する方法の27回から実行列積12回に減る。** それぞれの虚数単位を含むかどうかで、左右に8枚ずつの実行列がある。出力も同じ8成分。
+Three commuting imaginary units index eight real matrices per input and output. Splitting reduces 27 real products to 12. For $i^2=j^2=-1$, evaluate $A+jB$ at $j=\pm i$. Multiply corresponding components, then take half the sum and the difference divided by $2i$. Two splits give four complex products of three real products each.
 
-## なぜ最初の1桁だけ3積で、残りは2倍か
-
-二つの虚数単位を i、j とすると、互いに交換でき、どちらも二乗が−1になる。そこで j に i と −i を代入する。例えば A + jB は A + iB と A − iB の二つの複素行列に分かれる。両側を同じように分けて掛ければ、和の半分と差を 2i で割った値から元の2成分を取り出せる。
-
-3個ならこの分割を2回行って複素行列積を4個作り、それぞれを実行列積3回で計算できる。分割する際に係数の足し引きと2による除算が必要になる。
-
-| 正方行列の一辺 | 実27積 | 実12積 | 複素4積 |
+| Side | 27 real | 12 real | 4 complex |
 |---:|---:|---:|---:|
 | 256 | 14.233 ms | 5.855 ms | **4.643 ms** |
 | 768 | 88.905 ms | **54.052 ms** | 60.717 ms |
 
-複素4積との順位は寸法により逆転した。複素数の乗算を実装するライブラリの内部処理にも依存する。
+The ordering against complex BLAS depends on size and library.
 
-## 発見の経緯と検証範囲
+## Origin and verification
 
-2026-12-28。終端3積と2本の遷移を [state.json](state.json) に抜き出した。実験が選んだ再帰を、多重複素数として読み直して使った。[多重複素数の成分分解](https://arxiv.org/abs/2405.04683)には先行例がある。
+[State](state.json) extracts three terminal products and two transitions. The recursion was later recognized as a [known component decomposition](https://arxiv.org/abs/2405.04683).
 
-$h$ 個の可換な虚数単位の積をビット集合で添字付けする。$A_i B_j$ の出力先は $i\oplus j$、符号は $(-1)^{|i\cap j|}$。保存した1桁の写像は $(-ae+bf,af+be)$ なので、最後に成分 $k$ を $(-1)^{h-|k|}$ 倍する。
+With $h$ units, $A_iB_j$ contributes to $i\oplus j$ with sign $(-1)^{|i\cap j|}$. The saved one-bit map is $(-ae+bf,af+be)$, so correct output $k$ by $(-1)^{h-|k|}$. [grow](../../benchmarks/products.py) transforms the leading bit and appends one bit, averaging two children. The checked two-bit identity extends by linearity and yields $3\cdot2^{h-1}$ products versus $3^h$. Expanding tables first uses different memory from recursive evaluation.
 
-[展開コード](../../benchmarks/products.py) の grow は各係数ベクトルの先頭の桁を変換し、新しい桁を末尾に足す。各段で2本の子を取り合計を2で割る。2桁でこの置換と元の積の一致を全係数で確認すれば、残る桁の線形結合に同じ恒等式を適用できる。実行する実行列積は1桁の反復 $3^h$ に対し $3\cdot2^{h-1}$。この実装は比較のため先に係数表を展開する。変換を高速化する再帰実装とは使用メモリが違う。
-
-`python3 -E -B -S check.py` は1〜5桁の全係数と積数を検査する。3桁で27積から12積。[実測](../../benchmarks/)には4回の複素行列積による比較も収録した。複素行列積の1回と実行列積の1回は費用が異なる。
+`python3 -E -B -S check.py` verifies every coefficient and count for one through five units. [Timings](../../benchmarks/) include four complex products.

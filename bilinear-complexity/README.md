@@ -1,17 +1,15 @@
-# 係数の制約と乗算数
+# Bilinear complexity under coefficient restrictions
 
-[全分野の一覧](../README.md) · [新規性と先行研究の詳しい検討](../NOVELTY.md) · [Leanで証明した範囲](../lean/README.md)
+[Home](../README.md) · [Prior work](../NOVELTY.md) · [Lean scope](../lean/README.md)
 
-左右の入力を別々に足し引きし、その結果どうしを掛け、各積を複数の出力で使い回す。この**左右の値を掛ける回数**が、係数や分母を変えたときにどう変わるかを調べた。線形変換の手間はこの数に含まない。
+Count products between left and right linear forms. Each product can feed many outputs. Linear maps are free.
 
-| 問い | 結果 | 重要な条件 |
+| Question | Result | Conditions |
 |---|---|---|
-| [出力を取り直すと何積減るか](slice-bases/README.md) | 281問中89問で改善し、28問で下限に到達 | 保存済みの候補との比較。個別の追加分析を分けた |
-| [置換の積に行列積が隠れているか](slice-bases/permutations.md) | 3要素の置換を最小9積で合成 | 左右の係数が有理数。8積の不可能性も証明 |
-| [小さな整数だけで足りるか](integer-cube/README.md) | 係数の絶対値を1から2に広げると6,561表中1,040表で1積減 | 2入力ずつ、2出力の原表に対する集計 |
-| [2でしか割れないと何が起こるか](dyadic-square/README.md) | 同じ原表を平方すると1,024表で有理数より多くの積が必要 | 原表の2コピーを組み合わせた4入力ずつ、4出力 |
-| [同じ入力でパラメータを変えて計算したい](shared-square/README.md) | 2変数で全係数を8積で復元する[最小の正の共通倍率は12](shared-square/field-audit.md#なぜ6倍では足りないか) | 特定のパラメータ値だけを計算する場合と区別 |
-| [重みの配置は積数を変えるか](weighted-triangle/README.md) | 長さ4の18例のうち2例は7積、16例は8積 | 16例の厳密下界は文書で証明。Leanでの形式化は途中 |
-| [観測点を増やせば復元できるか](quotient-observations/README.md) | 分母を2のべきに限ると77種類中10種類は復元不能 | 同じ剰余環での線形復元に限る |
-
-同じ「8積」でも、8個の独立した出力がある場合と、7個では重みの制約を満たせない場合で、下限の理由が異なる。各ページの具体例から証明を追える。
+| [Change output basis](slice-bases/README.md) | 89 of 281 improve, 28 meet a lower bound | Compare saved candidates before follow-up work |
+| [Recognize a matrix block](slice-bases/permutations.md) | Permutations of three elements take nine products | Rational coefficients |
+| [Larger integer coefficients](integer-cube/README.md) | 1,040 of 6,561 save a product | Raise magnitude limit from one to two |
+| [Dyadic denominators](dyadic-square/README.md) | 1,024 require more than over the rationals | Group two copies into 4×4×4 |
+| [Shared square parameter](shared-square/README.md) | Eight products with [minimum positive scale 12](shared-square/field-audit.md#why-scale-six-fails) | Recover all coefficients in two variables |
+| [Weighted convolution](weighted-triangle/README.md) | Two length-four cases need seven, sixteen need eight | Written lower bound and partial formalization |
+| [More observations](quotient-observations/README.md) | Ten of 77 fail over dyadics | Linear recovery within the same quotient |

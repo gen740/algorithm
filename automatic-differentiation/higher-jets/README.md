@@ -1,45 +1,37 @@
-# 行列積の微分をまとめて計算するには何積必要か
+# How many products propagate a matrix jet?
 
-[自動微分の一覧](../README.md) · [証明と計算式](proof.md) · [先行研究と新規性](prior-art.md) · [有理数検算](check.py)
+[Differentiation](../README.md) · [Proofs and plans](proof.md) · [Prior work](prior-art.md) · [Rational checks](check.py)
 
-二つの行列 A, B が d 個の変数に依存する。積 AB の値と、指定した次数までの全微分をまとめて求める。例えば3変数で A が一次式、B が三階まで任意なら、**直接計算の50積を30積に減らせる。29積以下は不可能**。三階の xxx、xxy、xyz などを全て含む。
+For three variables, affine A and arbitrary cubic B, compute all derivatives of AB through order three, including xxx, xxy and xyz. **Thirty whole-matrix products suffice and 29 cannot work.** Linear maps and reuse are free. Coordinates are independent and the matrix interiors stay intact.
 
-ここで1積は、A の係数行列の線形結合と B の係数行列の線形結合を、この順で掛ける操作。結果は何出力にでも使える。加減算や定数倍は無料とし、行列内部の分割は許さない。各係数は独立とする。実行時間や通常の行列積のスカラー乗算数には別の評価が必要になる。
-
-| 入力と目的 | 直接式 | 最小 | 根拠 |
+| Inputs and outputs | Direct | Minimum | Reason |
 |---|---:|---:|---|
-| 3変数、左は一次、右は三階まで任意、積を三階まで | 50 | **30** | [任意次数の定理](../../lean/Proofs/JetsAny.lean) |
-| 2変数、左右とも二次式、積を四階まで | 36 | **15** | 同定理で追加なし |
-| 上と同じで、左右に四階を全て追加し、三階はゼロ | 46 | **25** | 四階の5成分を左右に追加 |
-| 12変数、左右とも二階まで任意、値・勾配・全ヘッセ行列 | 325 | **247** | [全二階の定理](../../lean/Proofs/Hessian.lean) |
-| 1変数、左右とも三階まで任意、積を三階まで | 10 | **7** | [条件を外した反例](../../lean/Proofs/FullLine.lean) |
+| Three variables, affine × full cubic through order three | 50 | 30 | [General order](../../lean/Proofs/JetsAny.lean) |
+| Two variables, quadratic × quadratic through order four | 36 | 15 | No extra inputs |
+| Same plus full quartics on both sides, zero cubics | 46 | 25 | Five extras per side |
+| Twelve variables, full Hessian | 325 | 247 | [Second order](../../lean/Proofs/Hessian.lean) |
+| One variable, both full cubic through order three | 10 | 7 | [Exception](../../lean/Proofs/FullLine.lean) |
 
-## 任意の次数に使える式
+## Restricted inputs at any order
 
-正整数 m, n を選び、$k=m+n$ とする。左は総次数 m まで、右は総次数 n までの全係数を持つ。さらに、左右にそれぞれ総次数 k の任意の集合 L, R を追加できる。間にある未指定の次数はゼロとする。出力は総次数 k までの全係数。標数0の体での最小積数は
+Choose positive $m,n$ with $k=m+n$. Take every coefficient through degrees $m,n$ respectively and optional degree-$k$ sets $L,R$. Intermediate gaps vanish. For all outputs through degree $k$ in characteristic zero the minimum is
 
 $$
 \boxed{\binom{d+k}{k}+|L|+|R|}.
 $$
 
-**3変数の例を追う。** 左に定数と一次の4係数、右に二階までの10係数がある。直接には4×10積。積は三階までで、定数1、一次3、二階6、三階10の計20出力になる。20点で評価し、点ごとに一度掛けて補間すれば20積で足りる。さらに右の三階入力10個は左の定数項とだけ掛ければよい。よって50積から30積に減る。
+In the example the four left and ten lower right coefficients yield twenty outputs of degrees zero through three. Twenty evaluations recover them by interpolation. Ten extra right cubics multiply only the left constant. Removing these inputs can alter the cubic outputs, yet their linear-by-quadratic entries remain independent. [Elimination](../../lean/Proofs/TopPeel.lean) · [Interpolation](../../lean/Proofs/TopRank.lean)
 
-難しいのは、追加の10積をほかの積に混ぜてさらに減らせない理由。追加の入力を一つずつ消すことで10積を取り除ける。その際、三階出力の一部は変化する。それでも一次×二次の係数は変わらず、各三階出力を区別できる。このため残りの20出力が一次独立で、少なくとも20積が必要になる。[消去の証明](../../lean/Proofs/TopPeel.lean)と[補間の証明](../../lean/Proofs/TopRank.lean)は一般の写像にも適用できる。
+When both sides have unrestricted intermediate degrees the hypotheses can fail. A full univariate cubic would predict six by extrapolation but needs [seven](../../lean/Proofs/FullLine.lean).
 
-**入力条件は必須。** 左右に二階までの全係数がある三階問題では $m+n=3$ を満たせない。例えば一変数の全入力で、式に機械的に代入すると4出力＋2積で6積だが、[真の最小は7積](../../lean/Proofs/FullLine.lean)。多変数で両入力が全次数を持つ場合の一般式は今回の対象外。
+## Partial second derivatives
 
-## 二階なら出力も一部に絞れる
-
-値と全一次に加え、二階のうち必要な成分を D とする。左右で既に与えられる二階成分をそれぞれ $L,R\subseteq D$ とする。D が全対角を含むか、異なる方向の組を全て含むなら、標数0での最小値は
+Return the value, all first derivatives and a set $D$ of second-order entries, with $L,R\subseteq D$. If D contains every diagonal or every off-diagonal pair the minimum in characteristic zero is
 
 $$
-1+d+|D|+|L|+|R|+\mathbf 1_{\text{対角に欠けがある}}.
+1+d+|D|+|L|+|R|+\mathbf 1_{\text{a diagonal is missing}}.
 $$
 
-例えば3方向で、左右とも二階入力がゼロなら、異なる方向の全3組を求めるのに8積。対角を一つずつ要求すると9、10、10積になる。**最後の対角を追加しても積数が増えない**。全対角を使えるようになると別の計算式に切り替えられるためである。[二通りの構成](proof.md)と[対角なしの計算例](../mixed-jets/README.md)を参照。
+With three affine directions and all pairs, requesting zero, one, two and three diagonals costs 8, 9, 10 and 10. The last diagonal permits a different basis. [Constructions](proof.md) · [No diagonals](../mixed-jets/README.md)
 
-## どこに新規性があるか
-
-多項式の補間、消去法、全ヘッセ行列の複素数上の最小値には既報または既報からの短い導出がある。照合を続ける対象は、**追加の位置を選べる任意次数の定理と、部分出力での1積の差**。既存手法から導ける部分を[文献別に整理した](prior-art.md)。世界初とは判定していない。
-
-このディレクトリで `python3 -E -B -S check.py` を実行すると、Python標準ライブラリだけで検算できる。[Leanの再現手順](../../lean/README.md)では上限と下限の両方を検査する。
+Interpolation, substitution and the complex full Hessian follow from prior methods. The selected highest-order inputs and one-product difference deserve separate comparison. Run `python3 -E -B -S check.py` here. [Lean audit](../../lean/README.md)

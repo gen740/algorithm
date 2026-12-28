@@ -1,14 +1,12 @@
-# 行列積を減らす三つの問題
+# Scalar products and whole matrix products
 
-[全分野の一覧](../README.md) · [CPU実測](../benchmarks/README.md)
+[Home](../README.md) · [CPU data](../benchmarks/README.md)
 
-最初の2行では、普通の行列積の中で掛ける**スカラー**の個数を数える。残り2行では、複数枚の行列を組み合わせるときに必要な**行列積**の回数を数える。
-
-| 入力と目的 | 結果 | 何で確かめたか |
+| Study | Result | Verification |
 |---|---|---|
-| [長方形の74形状](catalogue/README.md) | 派生を除いた55形状で固定した比較値を改善。うち7形状は有理数の既報値も下回る | 全回路の整数係数と演算数を照合 |
-| [2×7 と 7×13 の積](2x7x13/README.md) | 通常182乗算、既報139乗算、今回138乗算 | 上の74形状の一つ。26出力をLeanでも証明 |
-| [時刻に対し3次まで分かる行列の積](cubic-polynomial/README.md) | 4枚ずつの入力から7枚を16→7積で復元 | 7出力の恒等式と最小性、同じCPUでの時間と誤差 |
-| [複数の虚数単位を使う行列](multicomplex/README.md) | 虚数単位3個で実行列積27→12回 | 任意の桁数の再帰を証明。複素行列積4回とも比較 |
+| [74 rectangles](catalogue/README.md) | 55 direct improvements, seven below the rational comparison | Integer coefficients and counts |
+| [2×7 by 7×13](2x7x13/README.md) | 182 direct scalar multiplications, 139 prior, 138 here | One of the 74. All 26 outputs in Lean |
+| [Cubic matrix polynomials](cubic-polynomial/README.md) | Four matrices per side to seven outputs in 16 → 7 matrix products | Identity, minimum, timing and error |
+| [Multicomplex matrices](multicomplex/README.md) | Three units, 27 → 12 real matrix products | General recursion and comparison with four complex products |
 
-行列多項式の7積は[4タップのフィルタ](../convolution/four-tap/README.md)にも使える。入力と出力の役割を入れ替えると同じ係数が現れる。
+Exchanging an input and output axis of the polynomial tensor gives the [four-tap filter](../convolution/four-tap/README.md).

@@ -1,22 +1,20 @@
-# 入力と結果が分かる題名
+# Name the input and the result
 
-分野の目次、検査コード、対応する定理へのリンクをここに置く。
+Link the subject index, checker and corresponding theorems. In two or three sentences state what goes in, what comes out, the conditions for improvement and a small example.
 
-冒頭の2〜3文で、何を入力し、何を取り出し、どの条件で何が改善したかを述べる。小さな具体例を一つ入れる。
-
-| 比較する方法・公開版 | 同じ条件での値 | 何を検証したか |
+| Method and version | Comparable cost | Evidence |
 |---|---:|---|
-| 先行例の数式・表・配布物へのリンク | 実測値または上界 | 係数・入力・出力・精度などの前提 |
-| 今回の式・回路へのリンク | 同じ単位の結果 | 証明できた範囲と例外 |
+| Link to the earlier formula, table or release | Measurement or upper bound | Coefficients, inputs, outputs and precision |
+| Link to this formula or circuit | Same unit | Proven scope and exceptions |
 
-## どの計算を省けるか
+## Where the savings come from
 
-入力から途中の値を経て出力までたどる。手作業、既知の部品、探索で発見した変更を区別する。
+Trace one input through the intermediates. Credit manual design, earlier components and changes found by search separately.
 
-## 先行例との差
+## Comparison with prior work
 
-直接比較した版と日時、より新しい報告、比較から外した条件を記す。上界、下界、実行時間、優先権を個別に評価する。候補を反証する既報や入力があれば残す。
+Give versions, dates, later reports and excluded cases. Separate upper bounds, lower bounds, timings and priority. Keep disconfirming papers and counterexamples. Link our own evidence locally and add secondary sources to the bibliography.
 
-## 検証と再現
+## Verification
 
-定理名と証明ファイル、検証手順、成功時の値、未証明の範囲を記す。追加の削除試験などは補足にまとめる。出典と再配布条件を記録し、分野の目次とルートの表を更新する。
+List theorem names, source files, replay steps, expected results and open steps. Put auxiliary tests in supplements. Record provenance and redistribution terms and update both indexes.

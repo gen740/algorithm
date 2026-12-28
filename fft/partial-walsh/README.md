@@ -1,40 +1,32 @@
-# 8点 Walsh の中間値を次段で再利用する
+# Passing Walsh intermediates to the next stage
 
-[信号処理の一覧](../README.md) · [局所変換のLean証明](../../lean/Proofs/Walsh.lean) · [演算数表のLean検査](../../lean/Proofs/FFT.lean)
+[FFT](../README.md) · [Lean identities](../../lean/Proofs/Walsh.lean) · [Count checks](../../lean/Proofs/FFT.lean)
 
-**一つ前の段で作った値を捨てずに次の段へ渡す。** この変更だけで1,024点の実入力では16演算、複素入力では12演算省ける。下表の「二段結合済み」と「中間値の再利用後」がこの差に対応する。
+At length 1,024 this change alone saves 16 operations for real inputs and 12 for complex inputs. The comparison starts after two stages have already been fused.
 
-## 8個の出力をすぐに全部作らなくてよい理由
+## Two outputs can wait
 
-入力を z₀,…,z₇、通常の3段の和差演算によるWalsh変換を y とする。途中で二つの値が得られる。
+The usual three-stage sum-and-difference transform from $z_0,\ldots,z_7$ to $y$ forms
 
 ```math
 e=(z_3+z_5)+(z_0+z_6),\qquad h=(z_4-z_2)+(z_7-z_1).
 ```
 
-出力には **y₀ + y₇ = 2e** と **y₃ − y₄ = 2h** の関係がある。次段でこの組み合わせが必要なら、y₇ と y₃ を一度作ってから足し引きする手間を省ける。再利用できるかは次段が要求する対に依存する。
+Since $y_0+y_7=2e$ and $y_3-y_4=2h$, a consumer of those pairs can take the intermediates directly. Lean proves reconstruction (`correct`) and both identities (`reuse`) over commutative rings. The [full check](../reflect-fft/check.py) independently verifies every coefficient of the two generated 1,024-point Diamond programs below. See [Reflect](../README.md) for the later circuits and the all-powers complex DFT theorem.
 
-Leanの `correct` は省いた出力を戻せば8個全てが通常の変換と等しいこと、`reuse` は二つの関係式を任意の可換環で証明する。FFT全体の添字の入れ替えや回転の正しさは未証明である。
+## Arithmetic upper bounds
 
-## どの段階で何回減ったか
+Natural-order unnormalized positive-exponent DFT, real bins 0 through 512. Count one per real add, subtract or FMA with prepared constants.
 
-2026-12-28 記録。算術回数の上界。自然順・正指数・無正規化の1,024点 DFT。
-実入力は周波数0から512まで。各実数加減算とFMAを1回と数え、定数は事前準備する。
-
-| 入力 | 実験記録の Linzer–Feig 比較値 | 二段結合済み | 中間値の再利用後 | 加減算 + FMA |
+| Input | Recorded Linzer–Feig | Fused | Reused | Add/sub + FMA |
 |---|---:|---:|---:|---:|
-| 複素 | 25,488 | 23,132 | 23,120 | 4,062 + 19,058 |
-| 実 | 11,722 | 10,842 | 10,826 | 1,636 + 9,190 |
+| Complex | 25,488 | 23,132 | 23,120 | 4,062 + 19,058 |
+| Real | 11,722 | 10,842 | 10,826 | 1,636 + 9,190 |
 
-8点の出力をすべて作る前に次段が必要とする対を調べ、中心の和を次段へ直接渡す。
-この工夫単独の差は12回と16回。先行法との差には他の変形も含む。前段の向きは探索し、最後の添字変換と実入力の向きは手で決めた。
-
-`python3 -B check.py` は同梱の2表の合計を再計算する。実入力では $N=2^m$, $m\ge3$ について次の式とも照合する。
+Search chose earlier orientations. The final index map and real orientation were manual. `python3 -B check.py` adds both tables and checks this real formula at $N=2^m,m\ge3$.
 
 $$
 T_m=\frac{15m-23}{12}N+\frac{27+(-1)^m}{6}-\max(0,3m-14).
 $$
 
-比較先は [Linzer–Feig](https://doi.org/10.1090/S0025-5718-1993-1159169-0)。
-[Bergach 2026](https://arxiv.org/abs/2604.00567) は回転因子とFMAの扱いを研究している。上表の直接の比較対象はLinzer–Feigと二段結合済みの回路である。
-この検査はDFTの恒等性、数値精度、CPU時間、世界最少性を判定しない。計算量は引き続き $O(N\log N)$。
+Record of 28 December 2026. Compare [Linzer–Feig](https://doi.org/10.1090/S0025-5718-1993-1159169-0) and see [Bergach](https://arxiv.org/abs/2604.00567) for related FMA work. Complexity remains $O(N\log N)$. No speed, accuracy or global minimum follows.

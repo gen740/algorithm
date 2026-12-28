@@ -1,26 +1,16 @@
-# 2×7 と 7×13 の行列積を138乗算で計算する
+# A 2×7 by 7×13 product with 138 multiplications
 
-[74形状の比較](../catalogue/README.md) · [演算列](2x7x13.slp) · [全26出力のLean証明](../../lean/Proofs/Matrix.lean)
+[74 shapes](../catalogue/README.md) · [Program](2x7x13.slp) · [26 Lean identities](../../lean/Proofs/Matrix.lean)
 
-**26個の答えを一つずつ求めると182乗算。** 別々の出力で使える積を作ることで138乗算に減らした。有理数を使える比較例との差は1乗算。実行時間を判断するには、増えた加減算も考慮する必要がある。
+Sharing products across entries saves 44 multiplications against direct evaluation and one against the cited rational and integer bounds. Addition costs rise.
 
-| 計算法 | 乗算 | 加減算 | 合計 |
+| Method | Multiplies | Add/sub | Total |
 |---|---:|---:|---:|
-| 7項の内積を26回 | 182 | 156 | 338 |
-| 保存した回路 | 138 | 724 | 862 |
+| 26 dot products | 182 | 156 | 338 |
+| Stored circuit | 138 | 724 | 862 |
 
-例えば左上の答えは、左の1行目の7要素と右の1列目の7要素を順に掛けて足したもの。保存した回路は出力に使う積を共有するため、ここにほかの列の項も途中で入る。必要な7項が係数1で残り、他の項が消えることを各出力で確認する。
+Number registers from one, left then right in row-major order. After the dimensions, `- 1 2` stores the first difference in register 106. Each operation appends a register. The final line lists outputs in row-major order.
 
-## 演算列の読み方と検査
+`python3 -B check.py` expands all 33,124 ordered coefficients. Each output keeps exactly seven terms of weight one. Others cancel. With no division or reversal the program works over associative noncommutative rings.
 
-2026-12-28 記録。整数係数の[回路](2x7x13.slp)で138乗算・724加減算。
-元の2026-12-26の実験記録では、[比較した表](https://github.com/dronperminov/FastMatrixMultiplication/blob/441aea55ff2aad364cc2cee7e0d1d77012af6bd6/docs/ranks.md)などの整数・有理数の上界はともに139。最小性と最新の順位は未確定。
-
-先頭行は3次元。レジスタは1から始まり、左行列、右行列の順に行優先で並べる。
-最初の命令 `- 1 2` は左行列の最初の2要素の差をレジスタ106に保存する。二項演算ごとにレジスタを1個追加し、最終行で結果を行優先に読む。
-`python3 -B check.py` は順序付き単項式に展開して全26出力の33,124係数を検査する。
-左右を交換せず除算も不要なので、非可換な結合環でも使える。
-
-[Perminov 2026](https://arxiv.org/abs/2606.02480) の分解探索と[更新された比較表](https://github.com/dronperminov/FastMatrixMultiplication/blob/acc86862eef69fc63df4fdbf93be3dc3d5bf0b0c/docs/ranks.md)も参照。後者の2×7×13は三値140、整数139、有理数139。
-
-専用探索を含む。CPU時間や自動学習の寄与は未評価。
+See the [26 December baseline](https://github.com/dronperminov/FastMatrixMultiplication/blob/441aea55ff2aad364cc2cee7e0d1d77012af6bd6/docs/ranks.md), [Perminov](https://arxiv.org/abs/2606.02480) and the [updated table](https://github.com/dronperminov/FastMatrixMultiplication/blob/acc86862eef69fc63df4fdbf93be3dc3d5bf0b0c/docs/ranks.md) with 140 ternary, 139 integer and 139 rational. Recorded 28 December 2026. Dedicated search contributed. Minimum, current standing, CPU gains and learning effects remain unestablished.

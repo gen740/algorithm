@@ -80,7 +80,7 @@ def row(r):
     key = r['shape']
     title = key.replace('x', '×')
     prior = ' / '.join(r['prior_'+k] for k in ('ternary', 'integer', 'rational'))
-    label = '三値' if r['domain'] == 'ternary' else '整数'
+    label = 'ternary' if r['domain'] == 'ternary' else 'integer'
     return (f"| [{title}]({path_for(key)}) | {prior} | {label} | **{r['products']}** | "
             f"{r['total_add']} | {r['operations']} |")
 

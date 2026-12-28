@@ -1,42 +1,34 @@
-# 35・36・49入力で、段数を固定して比較器を減らす
+# Reducing size at fixed depth
 
-[整列回路の一覧](../README.md) · [検査コード](check.py) · [公開時の探索記録](https://github.com/gen740/sort/blob/e4dcf9d383fa8b8c2617cef35877a8901678762f/networks/updates/2026-12-26/README.md#small-networks-35-36-49-inputs)
+[Catalogue](../README.md) · [Checker](check.py) · [Search record](https://github.com/gen740/sort/blob/e4dcf9d383fa8b8c2617cef35877a8901678762f/networks/updates/2026-12-26/README.md#small-networks-35-36-49-inputs)
 
-一つの段では、線を共有しない比較を並列に実行できる。例えば35個の値を15段以内で整列したいとき、220比較器・16段という小さな回路は使えない。ここで比べるのは**同じ段数で何個の比較器が必要だったか**である。
+Independent gates run in parallel. With a budget of 15 layers the smaller 16-layer design at width 35 is infeasible.
 
-| 入力 | 段数 | 同じ段数の比較例 | 保存した回路 | 削減数 | 深さを緩めた比較例 |
+| Inputs | Layers | Prior size | Archived | Saved | Relaxed depth |
 |---:|---:|---|---|---:|---|
-| 35 | 15 | [234個][35] | [226個](Sort_35_226_15.json) | 8 | [220個・16段][catalog] |
-| 36 | 15 | [243個][36] | [240個](Sort_36_240_15.json) | 3 | [227個・18段][catalog] |
-| 49 | 18 | [387個][49] → [375個][p] | [374個](Sort_49_374_18.json) | 1 | [364個・21段][catalog] |
+| 35 | 15 | [234][35] | [226](Sort_35_226_15.json) | 8 | [220 / 16][catalog] |
+| 36 | 15 | [243][36] | [240](Sort_36_240_15.json) | 3 | [227 / 18][catalog] |
+| 49 | 18 | [387][49] → [375][p] | [374](Sort_49_374_18.json) | 1 | [364 / 21][catalog] |
 
-[Akiba 2026・表1](https://hexagonmath.org/pdf/2612.05752v1#page=1) は従来の段数を1段短縮した。49入力にはその後、[Pursley v1.3.0](https://doi.org/10.5281/zenodo.25575446) の18段版がある。比較元の4ファイルからも個数と依存段数を数え直した。49入力の削減数は論文から13個、Pursley版から1個である。
+[Akiba's Table 1](https://hexagonmath.org/2612.05752v1) reduced depth by one. [Pursley](https://doi.org/10.5281/zenodo.25575446) subsequently improved 49 inputs. Recounting the four files gives savings of 13 and one at 49 against those two baselines. The 35-input design followed local edits and failing inputs, 36 used joint reconstruction and 49 used a decision diagram of permissible outputs on twelve wires with SAT wiring selection.
 
-35入力は公開版の配線に局所変更を加えて失敗する入力を調べる実験で得た。36入力は同じ数値に複数の経路で到達し、ここには複数箇所をまとめて再構成した回路を収録した。49入力は12本の線の部分回路で許される出力を決定図で表し、条件を満たす配線をSATで選んだ。探索手順の優劣や最小性はこの比較では決まらない。
+## All-input correctness
 
-## 本当に全入力で整列するか
+Binary comparators compute AND and OR. The [checker](../rup.py) refutes an adjacent 1,0. See the [threshold argument](../README.md#verification).
 
-例えば入力が「大、小」の二値なら、比較器の低い側にはAND、高い側にはORが出る。それぞれを論理変数に割り当て、最後に「どこかに 1, 0 が隣り合う」という条件を加える。この条件が矛盾することを[共通検査器](../rup.py)で確かめた。[二値入力で十分な理由](../README.md#検証の読み方)は全回路に共通する。
-
-| 入力 | 逆転を否定する証明 | 再生した導出数 | 配線順を保って複数個を同時に削除できるか |
+| Inputs | Proof | Derivations | Necessity within the sequence |
 |---:|---|---:|---|
-| 35 | [LRAT](proofs/Sort_35_226_15.lrat.gz) | 6,623 | 未検証 |
-| 36 | [LRAT](proofs/Sort_36_240_15.lrat.gz) | 4,545 | [239組の重み](proofs/Sort_36_240_15.dual.gz)で240個すべて必要 |
-| 49 | [LRAT](proofs/Sort_49_374_18.lrat.gz) | 11,079 | [374組の重み](proofs/Sort_49_374_18.dual.gz)で374個すべて必要 |
+| 35 | [LRAT](proofs/Sort_35_226_15.lrat.gz) | 6,623 | Untested |
+| 36 | [LRAT](proofs/Sort_36_240_15.lrat.gz) | 4,545 | [239 weight sets](proofs/Sort_36_240_15.dual.gz) force all 240 |
+| 49 | [LRAT](proofs/Sort_49_374_18.lrat.gz) | 11,079 | [374 weight sets](proofs/Sort_49_374_18.dual.gz) force all 374 |
 
-Leanでも [35入力](../../lean/Proofs/Sort35.lean)・[36入力](../../lean/Proofs/Sort36.lean)・[49入力](../../lean/Proofs/Sort49.lean) の全入力での整列と値の保存を確認した。以下の削除の下界はPythonで検査する。
+Lean verifies sorting and value conservation at [35](../../lean/Proofs/Sort35.lean), [36](../../lean/Proofs/Sort36.lean) and [49](../../lean/Proofs/Sort49.lean).
 
-## なぜ複数個まとめて消しても失敗すると分かるのか
+## Simultaneous deletions
 
-一つずつ消す試験だけでは、二つの変更が互いの誤りを打ち消す可能性が残る。36・49入力には[削除の下界を検査するコード](necessity.py)もある。
+Single deletions can miss compensating changes. The [necessity checker](necessity.py) marks small values and assigns binary weights to wire segments. Summing marked weights gives a score whose changes telescope. For each witness, try all four incoming mark patterns per gate. The original execution attains the local maximum and optional skips cannot exceed it. Any skip strictly reducing that maximum makes the final sorted score unreachable. Fix that gate for later witnesses. This excludes proper subsequences while leaving arbitrary rewiring open.
 
-1. 小さい値の位置に印を付け、各配線区間に0か1の重みを付ける。印のある線の重みの和を得点とする。比較器ごとの得点変化を足すと、中間の項が相殺される。
-2. 一つの入力と重みの組で、各比較器に来る印の4パターンを全て試す。元の動作がその比較器で可能な最大の得点変化を達成し、まだ必要性が決まっていない比較器を省略しても上回れないことを確認する。
-3. 省略すると最大値が厳密に下がる比較器は必須になる。ほかの場所で損失を取り戻せず、整列時に必要な最終得点に届かないからである。既に必須と分かったものは次の証明で固定する。
-
-証明が扱うのは元の比較器列から選んだ部分列。新しい比較器の追加や接続先の変更を許したときの下界は未確定である。
-
-このディレクトリで `python3 -E -B -S check.py` を実行すると、JSONからサイズ・深さと論理式を作り直し、3件の整列証明と2件の削除証明を検査する。SATソルバーは不要。
+Run `python3 -E -B -S check.py` here for sizes, depths, three LRAT proofs and two deletion bounds. No SAT solver is required.
 
 [35]: https://github.com/iwiwi/algorithm-proofs/blob/4c01183b848089b93f7c161ece2653c3b793a1b8/03-Shallower-sorting-networks-for-35-36-45-and-49-inputs/data/35-15.net
 [36]: https://github.com/iwiwi/algorithm-proofs/blob/4c01183b848089b93f7c161ece2653c3b793a1b8/03-Shallower-sorting-networks-for-35-36-45-and-49-inputs/data/36-15.net

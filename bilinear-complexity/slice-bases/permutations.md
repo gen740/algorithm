@@ -1,29 +1,27 @@
-# 置換の合成表にある2×2行列積
+# A 2×2 product inside permutation composition
 
-[281問の比較](README.md) · [9積の係数](nine.json) · [Leanの最小性](../../lean/Proofs/Relabel.lean) · [文献](prior-art.md)
+[Comparison](README.md) · [Weights](nine.json) · [Lean](../../lean/Proofs/Relabel.lean) · [Literature](prior-art.md)
 
-3個のラベルを並べ替える操作は6種類。各操作の重みを x, y の二組で与え、「先に右、次に左」を実行した結果ごとに積を集める。例えば、恒等置換の重みは、各操作とその逆操作に対応する重みの積6個の和である。
+In order 012, 021, 102, 120, 201, 210, execute the right permutation first and aggregate products of weights by composite.
 
 $$
 z_k=\sum_{i\circ j=k}x_i y_j.
 $$
 
-直接には36積。訓練記録の272番では最良34積。出力の基底だけを変えると10積になり、そのうち8積をまとめて **最小9積** にできた。これは有理数上の双線形計算である。6成分は辞書順 012, 021, 102, 120, 201, 210 に並べる。
+The identity sums six inverse pairs. Direct evaluation takes 36 products. ID 272 had 34, changing basis gives ten and sharing a matrix block gives **nine, optimal over the rationals**.
 
-## 10積の中に何があったか
+## Recognizing the block
 
-出力の線形結合を表す係数ベクトルを w とする。入力対ごとに $M(w)_{ij}=w_{i\circ j}$ を並べる。全成分の和と置換の符号付きの和はそれぞれ階数1。残りを階数2の独立な4枚で埋めると、費用は $1+1+4\times2=10$。
+For weights w form $M(w)_{ij}=w_{i\circ j}$. Total and signed total have rank one. Four independent rank-two slices complete the basis at cost ten. Factor the first as $A_0B_0$. Recover $B_1$ from a shared column space and $A_1$ from a shared row space. Check the last slice is proportional to $A_1B_1$ and all six outputs independent. This follow-up test was manually designed without supplying representation matrices.
 
-次に、独立した4枚が二つずつ左右の因子を共有できるか調べた。最初の行列を $A_0B_0$ と分け、同じ列空間に入る行列から $B_1$ を、同じ行空間に入る行列から $A_1$ を逆算した。$A_1B_1$ に比例する行列が残っていることと、全部で六つの出力が独立なことを確認した。これは再解析時に人が設計した判定である。置換の表現行列の値は探索に渡していない。
-
-[実際の係数表](nine.json)の `coordinates` の最初の2行が二つのスカラー、後の4行が行列の成分。具体的に $w_r$ をこの表の0始まりの r 行目とすると
+The first two [coordinate rows](nine.json) are scalars and the rest form the block. Number rows from zero.
 
 $$
 \begin{pmatrix}w_2z&w_3z\\ w_4z&w_5z\end{pmatrix}
 =U(x)V(y).
 $$
 
-$U_{00},U_{01},U_{10},U_{11}$ と $V_{00},V_{01},V_{10},V_{11}$ の線形形式を上から並べると次の行列になる。
+Stack the forms in row-major order.
 
 $$
 U= \begin{pmatrix}1&0&1&0&-1&-1\\0&1&0&1&-1&-1\\1&1&0&-1&0&-1\\1&1&-1&0&-1&0\end{pmatrix}
@@ -31,18 +29,16 @@ U= \begin{pmatrix}1&0&1&0&-1&-1\\0&1&0&1&-1&-1\\1&1&0&-1&0&-1\\1&1&-1&0&-1&0\end
 V= \begin{pmatrix}1&0&1&0&-1&-1\\1&-1&1&-1&0&0\\0&1&-1&-1&1&0\\-1&1&0&0&1&-1\end{pmatrix}.
 $$
 
-これにStrassenの7積を適用し、二つのスカラー積と合わせて座標変換を戻す。[check.py](check.py) は4成分の共有と、元の216係数への復元を検査する。共通倍率6を使った。倍率の最小性は扱っていない。
+Apply Strassen's seven and invert coordinates. [check.py](check.py) verifies sharing and all 216 coefficients at common scale six. Minimal scale is open.
 
-## なぜ8積では足りないか
+## Why eight fail
 
-群環の分類からすでに得られる値である。[Pospelov 定理7](https://arxiv.org/pdf/1003.4679#page=9) に、複素数上の既約表現の次元 1, 1, 2 を代入すると $2+7=9$。有理数の分解は複素数でも使えるので下限9は有理数にも適用できる。上の構成は有理係数で達成する。群環の分解 $\mathbb Q[S_3]\cong\mathbb Q\oplus\mathbb Q\oplus M_2(\mathbb Q)$ は既知。探索で得た左右の座標は互いに異なり、それだけで同一の代数同型を与えるとは仮定していない。
+[Pospelov, Theorem 7](https://arxiv.org/pdf/1003.4679#page=9) gives nine over the complex numbers from degrees 1,1,2. This lower bound transfers to the rationals. The known decomposition is $\mathbb Q[S_3]\cong\mathbb Q\oplus\mathbb Q\oplus M_2(\mathbb Q)$. The extracted left and right coordinates need not give the same isomorphism.
 
-Leanは分類定理を仮定せず、次のように証明した。
+1. [Relabel](../../lean/Proofs/Relabel.lean) verifies `span` and `actX`. Project inputs and outputs to a two-dimensional representation and lift right matrix units to obtain left multiplication by X.
+2. [BlockBound](../../lean/Proofs/BlockBound.lean) chooses six independent left forms among eight using the right unit. Dual inputs leave one private and two shared terms each.
+3. [ThreeTerms](../../lean/Proofs/ThreeTerms.lean) projects each dual element to $X_i$. Its action on two columns has rank at most three, so $X_i$ is singular. If two use a shared term, cancel it in a linear combination. The same rank bound forces their determinant cross term to vanish.
+4. A projection using both shared terms pairs to zero with all others, since projections using neither vanish. The determinant pairing is nondegenerate and the projections span, forcing that projection to vanish.
+5. Each nonzero projection uses a private and one shared term. `traceTwo` derives from minors that the shared partial trace determines the projection up to scale. Two shared terms span at most two dimensions, contradicting four.
 
-1. [Relabel](../../lean/Proofs/Relabel.lean) が、合成表の6行を別の2次元表現 X へ写す。出力にもこの射影を使い、右入力を行列単位から持ち上げると、左入力 X による2×2行列の左乗算が得られる。`span` と `actX` がこの二つの条件を検証する。
-2. [BlockBound](../../lean/Proofs/BlockBound.lean) が、8積と仮定して左の8形式から独立な6形式を選ぶ。右に単位元を入れると元の左入力を復元できるため選べる。双対基底を左入力にすると、各基底に固有の1積と共通の2積だけが残る。
-3. [ThreeTerms](../../lean/Proofs/ThreeTerms.lean) で各基底を行列に射影したものを $X_i$ とする。左乗算は同じ行列を独立な2列に作用させる。3項以下で表せるため4次元で可逆にはなれず、$\det X_i=0$。二つの基底が共通の積を使うなら、線形結合でその1積を消すとやはり3項以下なので、行列式を展開した交差項もゼロになる。
-4. もし両方の共通積を使う $X_i$ があれば、その交差項は全ての $X_j$ についてゼロ。共通積を一つも使わない基底の射影はゼロだからである。$X_j$ は行列空間全体を張り、2×2行列式の交差項は非退化なので $X_i=0$。
-5. ゆえに非零の射影は固有の1積と共通の1積で表される。`traceTwo` は、この場合に共通の積の部分トレースが倍率を除き $X_i$ に一致することを2行2列の小行列式から示す。共通の積は二つしかないので、全ての $X_i$ は高々2次元に入り、4次元を張ることに矛盾する。
-
-`Relabel.minimum` が9積の係数検算とこの下限を合わせる。これは定理の別証明を記録するもので、証明手法の初出は未確認。
+`Relabel.minimum` combines the certificate with this independent lower bound. Priority of the proof is open.

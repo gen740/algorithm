@@ -1,39 +1,21 @@
-# 3方向の混合微分を16積で伝播する
+# Three square-free directions in sixteen products
 
-[微分の方式を選ぶ](../README.md) · [16積の全成分](../../lean/Proofs/Triple.lean) · [一般下界](../../lean/Proofs/Substitution.lean)
+[Differentiation](../README.md) · [Lean construction](../../lean/Proofs/Triple.lean) · [Lower bound](../../lean/Proofs/Substitution.lean)
 
-**3方向の混合三階微分と、それまでの微分をまとめて求める。** 出力は値1個、一次3個、二次3個、三次1個の計8個。同じ方向の2回微分は含まない。
+Compute value, three slopes, three pairs and one triple in order $1,X,Y,XY,Z,XZ,YZ,XYZ$ with $X^2=Y^2=Z^2=0$. For each output sum $A_iB_j$ over disjoint subsets with that union. Each direction goes left, right or unused, giving 27 direct products or 21 by repeating [seven products](../hyper-dual/).
 
-各方向を「使わない・左に置く・右に置く」の3通りに割り当てると直接展開は 3³ = 27積。例えば XYZ の項だけでも、左に3方向すべてを置く場合から右にすべてを置く場合まで8通りある。8出力で計算を共有して16積にする。
-
-| 評価の根拠 | 確認できること |
-|---|---|
-| [既報の定理12](https://arxiv.org/pdf/1504.05597#page=8) | 複素数上のランクは16 |
-| このリポジトリのLean | 16積の構成と15積以上の下限。15積の排除は既報に依存 |
-| [CPU実測](../../benchmarks/README.md) | 768角は直接式より約26%短縮、256角では逆転 |
-
-## 成分の対応と16積の内訳
-
-2026-12-28。$X^2=Y^2=Z^2=0$ とする。添字は $1,X,Y,XY,Z,XZ,YZ,XYZ$ の順。全8成分を入力し、$C_k=\sum_{i\cap j=\varnothing,\ i\cup j=k} A_iB_j$ を求める。$XYZ$ が3方向の混合三階微分に対応する。直接展開27積、[超双対数](../hyper-dual/)の3回適用で21積。
-
-出力軸を補集合で反転すると係数テンソルは W 状態の3乗となる。[Chen らの上界](https://arxiv.org/pdf/1003.3059#page=3)と [Zuiddam の定理12](https://arxiv.org/pdf/1504.05597#page=8)から複素数上のランクは16。以下の有理係数の実装で実数上でも16に達する。既知の数学を行列演算に適用した例。探索器が16積を独自に発見したという帰属はしない。
-
-反転後の対称テンソルを三次式で書くと
+Complementing the output gives the grouped third W power. [Chen et al.](https://arxiv.org/abs/1003.3059) and [Zuiddam, Theorem 12](https://arxiv.org/abs/1504.05597) establish complex rank 16. The rational construction attains it over the reals. Lean proves 16 suffice and at least 15 are necessary. Exclusion of 15 relies on the literature.
 
 $$
 3x_0^2 x_7+6x_0(x_1x_6+x_2x_5+x_4x_3)+6x_1x_2x_4.
 $$
 
-最初の単項式を3本の順序付き項で計算する。残りは $(x_1+x_2+x_4)^3/4$ と、$(u,v,w)=(1,2,4),(1,4,2),(2,4,1)$ ごとに次の4つの立方を加えたもの。$y=x_u+x_v-x_w$、$p=x_{7-u}+x_{7-v}$、$D(r,s)=(r+s)^3+(r-s)^3$ と置く。
+Use three ordered terms for the first monomial and $(x_1+x_2+x_4)^3/4$. For $(u,v,w)$ equal to $(1,2,4),(1,4,2),(2,4,1)$ set $y=x_u+x_v-x_w$, $p=x_{7-u}+x_{7-v}$ and $D(r,s)=(r+s)^3+(r-s)^3$. Add four cubes per triple.
 
 $$
 -D(y,x_0-3p/4)/6+D(y/2,x_0+3p/4)/3.
 $$
 
-立方は同じ係数を3軸に使う記法で、左右の行列を交換する操作はない。[演算グラフ](../../benchmarks/products.py) の triple は符号の異なる項の和と差を共有する。`python3 -E -B -S check.py` でグラフ自体の全512係数と積数を検査する。
+Cubes encode shared factors on three axes. Matrix order is fixed. [triple](../../benchmarks/products.py) shares signed sums and differences. `python3 -E -B -S check.py` checks all 512 coefficients and cost. [Measurements](../../benchmarks/README.md) at 768 give 68.521, 58.839 and 50.370 ms. [Raw comparison](../../benchmarks/) reverses at 256. Unequal-scale stability remains unproved.
 
-[実測](../../benchmarks/)では768角で27積が68.521 ms、21積が58.839 ms、16積が50.370 ms。256角で直接展開に負けた。入力の成分の尺度が離れたときの安定性は未保証。
-
-## 三階成分を求めない場合
-
-値と一次・混合二階までの7出力なら、全ての混合入力を使っても[最小14積](../mixed-jets/README.md)で済む。一般化のきっかけになった[別の19積の分解](../mixed-jets/proof.md#着想の由来)は三階までの8出力を返す。
+Dropping the triple gives [minimum 14](../mixed-jets/README.md) for seven outputs. The [19-product precursor](../mixed-jets/proof.md#origin) computed eight outputs.

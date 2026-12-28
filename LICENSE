@@ -1,0 +1,26 @@
+Copyright 2026 gen740 and contributors
+
+Unless a file or its accompanying notice says otherwise, the following terms
+apply to original material in this repository.
+
+* Source code, scripts, tests and Lean proofs: Apache License, Version 2.0
+  (SPDX: Apache-2.0). See LICENSES/Apache-2.0.txt.
+* Documentation, manuscripts, illustrations and original datasets, including
+  original benchmark measurements: Creative Commons Attribution 4.0
+  International (SPDX: CC-BY-4.0). See LICENSES/CC-BY-4.0.txt.
+  For attribution, identify the credited authors, link to the source and
+  license, and indicate changes. Source: https://github.com/gen740/algorithm
+
+Code examples embedded in documentation may be used under Apache-2.0.
+
+Existing grants remain in effect. The gen740 FFT snapshot also retains its
+upstream MIT permission and copyright notice in fft/reflect-fft/LICENSE.
+The two licenses above apply to gen740's contributions here, including the
+added FFT checks and documentation.
+
+Third-party material remains subject to its own terms. This includes source
+schedules, external datasets, quoted material and imported implementations.
+See in particular matrix-multiplication/catalogue/NOTICE.md,
+matrix-multiplication/catalogue/LICENSE-pappus and
+sorting-network/100-input/README.md. No rights in third-party material are
+granted beyond those available from the respective rights holders.

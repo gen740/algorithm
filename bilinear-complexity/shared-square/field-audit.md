@@ -1,91 +1,56 @@
-# 有限体の境界と補間行列の独立検算
+# Finite fields, integer scales and the interpolation determinant
 
-[問題の説明](README.md) · [2変数の形式証明](../../lean/Proofs/SmallFields.lean)
+[Problem](README.md) · [Two-variable proof](../../lean/Proofs/SmallFields.lean)
 
-## 2変数で確定した分母条件
+## Why scale six fails
 
-分母を払って、すべての出力を同じ整数 d 倍して返す8積の回路を考える。Leanで確認した論理の順序は次の通り。
+An eight-product integer plan returning d times all eight outputs exists exactly when twelve divides d. For nonzero d, divide out over the rationals. Independence leaves no extra dimension. [equalSlots](../../lean/Proofs/SmallFields.lean) forces every product matrix M to agree on entries belonging to the same output. [collapse](../../lean/Proofs/SmallFields.lean) merges x and Dx when all nonzero field elements square to one. Thus reduction modulo two or three gives `sixDivides`.
 
-| 定理 | 内容 |
-|---|---|
-| `equalSlots` | 8個の独立な出力を8積で作ると、同じ出力係数に寄与する入力位置は各積の中でも係数が等しい |
-| `collapse`、`impossible` | 非零元を二乗すると全て1になる体では、x の係数と Dx の係数を分離できない。法2・法3が該当する |
-| `sixDivides` | もし d が2または3で割り切れないなら、その素数を法として d を割り戻せてしまう。従って6が d を割る |
-| `twelve` | 具体的な8積と出力係数で d = 12 を実現。4 × 4 × 8 個の位置を検査する |
-| `denominators` | 正の整数 s について、ある d = sᵐ で実現できることと 6 が s を割ることは同値。十分性には12が s² を割ることを使う |
+In the basis $1,x,y,xy$ numbered from zero put $A=M_{01},B=M_{02},C=M_{23},E=M_{13}$ for x, y, Dx, Dy. Rank-one minors and $M_{11}=M_{22}$ imply $A^2=B^2,C^2=E^2,AC=BE$. Therefore $(A-C)^2=(B-E)^2$. Modulo two the first difference vanishes. The sum of the differences is zero or twice an even integer. Every integer combination inherits divisibility by four. For the scaled x output this sum is d. Together with three this forces twelve. Zero is immediate.
 
-## なぜ6倍では足りないか
+[twelve](../../lean/Proofs/SmallFields.lean) checks all 128 positions at scale twelve. Multiplying its output weights realizes every multiple. [exactScale](../../lean/Proofs/Scale.lean) formalizes the argument. Powers of s suffice exactly when six divides s, since then twelve divides its square. See [folded convolution](../../convolution/folded-patch/README.md). Higher-dimensional prime exponents remain separate.
 
-**結論は d が12の倍数であること。** 既存の証明は2と3で割り切れることを示していた。6と12の差を調べるには、各積の係数を整数のまま追う必要がある。[Leanの証明](../../lean/Proofs/Scale.lean)では次の順に進む。
+## All rank-one directions
 
-1. まず d が0でないとする。左右の基底を 1, x, y, xy の順に0から番号付けする。8積のうち1積を固定し、左 i 番目、右 j 番目の成分の積に掛かる整数を Mᵢⱼ と書く。これは左右の係数の外積なので階数は高々1。有理数上で出力を d で割り、既存の [`equalSlots`](../../lean/Proofs/SmallFields.lean) を使うと、同じ出力に入る位置では M の成分が等しい。8出力が独立で、8積の中間値に余分な次元がないからである。
-2. A = M₀₁、B = M₀₂、C = M₂₃、E = M₁₃ と置く。対応する係数は順に x、y、Dx、Dy。2行2列の小行列式は0で、M₁₁ と M₂₂ は同じ D に入るから A² = B²、C² = E²、AC = BE。従って (A − C)² = (B − E)²。
-3. 既存の [`collapse`](../../lean/Proofs/SmallFields.lean) を2を法として使うと A − C は偶数。整数で平方の等しい二数は同じか符号が逆なので、**(A − C) + (B − E) は0か偶数の2倍**になる。ここで4の倍数という条件が得られる。
-4. 全8積を任意の整数係数で足してもこの条件は変わらない。x の係数を d 倍で復元した出力では A = d、B = C = E = 0。従って4が d を割る。既知の3の条件と合わせると12が必要になる。d = 0 の場合も成り立つ。
-5. 逆に [`twelve`](../../lean/Proofs/SmallFields.lean) の出力係数を整数倍すれば12の全倍数を作れる。[**`exactScale`**](../../lean/Proofs/Scale.lean) はここまでを形式化した。
+For $h\ge1$, the $M=(h+2)2^{h-1}$ dimensional slice space consists of matrices constant on labels $(I\triangle J,|I\cap J|)$. Equality needs a rank-one basis. Symmetry forces proportional factors, so each direction has representative $vv^\top$ without extracting square roots.
 
-[二つの隅をまとめる畳み込み](../../convolution/folded-patch/README.md)では、同じ議論から整数だけなら9積、最後に12で割れるなら8積という違いが出る。3変数以上に必要な各素数の指数はこの証明からは決まらない。
+- Normalize $v_\varnothing=1$. From $v_Iv_J=v_{I\cap J}v_{I\cup J}$ on disjoint pairs, coordinates multiply from singletons. Their squares coincide. Thus $v_I=t^{|I|}\prod_{i\in I}\epsilon_i$ with signs, all positive in characteristic two.
+- If $v_\varnothing=0$, choose a smallest nonzero set. All sets of that size have equal squares. Two distinct ones would contradict the same relation by their smaller intersection. Only the full set survives, the infinity direction.
 
-## 一般の変数の数への拡張
+Conversely these belong to the space. Finite points give $\chi_S(\epsilon)t^{|S|+2m}$ and infinity selects only $(\varnothing,h)$. [Prior work](prior-art.md)
 
-以下では任意の変数の数について次元式を導く。この一般化は文書で証明した。
+## Span dimension over finite fields
 
-2026-12-28。[元の主張](README.md)の再検討から得た追補。[先行研究との対応](prior-art.md)も参照。ここでの「次元」は切片空間内の階数1行列が張る部分空間の次元である。小さい体での最小積数そのものとは区別する。
-
-## 1. 使える階数1行列を尽くす
-
-$h\ge1$、$M=(h+2)2^{h-1}$ とする。体 $K$ 上の出力切片の空間 $L$ は、$(I,J)$ 成分が $S=I\triangle J$ と $m=|I\cap J|$ だけで決まる行列の全体で、次元は $M$。各切片は左右を入れ替えても同じである。左右の線形形式を独立に選ぶことを許しても、ちょうど $M$ 積で計算できるなら、積に使う全ての階数1行列は $L$ の基底をなす。逆にそのような基底があれば $M$ 積で足りる。
-
-対称な非零階数1行列は定数倍を除き $vv^\mathsf{T}$ と書ける。左右の因子が比例するからであり、比例定数の平方根は要らない。
-
-1. $v_\varnothing=1$ に正規化できる場合、$v_Iv_J=v_{I\cap J}v_{I\cup J}$ を互いに素な組に適用して $v_I=\prod_{i\in I}v_{\{i\}}$。単集合座標の平方は全て同じなので、$v_I=t^{|I|}\prod_{i\in I}\epsilon_i$ と書ける。$\epsilon_i=\pm1$、標数2なら全て1。$t=0$ も含む。
-2. $v_\varnothing=0$ なら、非零でサイズが最小の集合を取る。同サイズの座標は平方が等しく全て非零。そのサイズに異なる二集合 $I,J$ があれば、$v_Iv_J=v_{I\cap J}v_{I\cup J}$ の右辺が零となり矛盾。従って全体集合だけが残る。この方向を $\infty$ と呼ぶ。
-
-逆に両者は全て $L$ に入る。有限点では $(S,m)$ 座標が $\chi_S(\epsilon)t^{|S|+2m}$、$\chi_S=\prod_{i\in S}\epsilon_i$。$\infty$ は $(\varnothing,h)$ 座標のみ1である。
-
-## 2. 全有限体での次元
-
-$K=\mathbb F_q$ で階数1行列の張る次元を $r_q$ とする。**奇数 $q$** では $d=(q-1)/2$ として
+For odd q put $d=(q-1)/2$. The dimension of the rank-one span is
 
 $$
 r_q=2+\min(d,h-1)+\sum_{s=1}^h {h\choose s}\min(d,h+1-s).
 $$
 
-まず $t=0$ と $\infty$ の2行が、それぞれ $(\varnothing,0)$ と $(\varnothing,h)$ の単位ベクトルである。両座標を除いた商を考える。各 $t\ne0$ で全符号を使うと、ウォルシュ行列が可逆なので $S$ ごとに分離できる。$t^2$ が取れる値は $d$ 通り。各 $S$ で連続する冪を評価した行列の階数は、ヴァンデルモンド行列により列数と $d$ の小さい方である。ここで空集合は $h-1$ 列、非空集合は $h+1-|S|$ 列。[Bodur らの定理3](https://arxiv.org/pdf/2505.10068#page=5)に現れる指数の還元からも非零点での衝突を導ける。
-
-**偶数 $q$** では
+Remove the two independent endpoint coordinates. Walsh inversion separates S. The remaining Vandermonde ranks count consecutive powers at d nonzero squares, with $h-1$ columns for the empty set and $h+1-|S|$ otherwise. Compare [Bodur et al.](https://arxiv.org/pdf/2505.10068#page=5). Even q gives
 
 $$
 r_q=2+\min(q-1,2h-1).
 $$
 
-端点を除くと指数は1から $2h-1$。偶数次数は空集合、奇数次数は単集合で全て現れる。符号の区別がないので、同じ次数の列は同一。非零点での連続する冪の階数を取ればよい。
+All signs coincide. After endpoints the exponents run from one to $2h-1$, even through the empty set and odd through a singleton. For $h\ge2$, M products are possible exactly for odd $q>2h-1$. Infinite fields need characteristic different from two.
 
-従って $h\ge2$ のとき、$M$ 積が可能である必要十分条件は **$q$ が奇数かつ $q>2h-1$**。奇数の場合、単集合に $h$ 列が必要であり、これが最大である。偶数の場合は $2h+1<M$。無限体なら標数2以外では十分な数の異なる非零平方を取れる。標数2では同じ次数に対応する列を分離できない。
-
-| $h$ | $q$ | 異なる階数1の方向 | $r_q$ | $M$ | $M$ 積の可否 |
+| h | q | Directions | Span | M | M possible |
 |---:|---:|---:|---:|---:|---|
-| 2 | 2 | 3 | 3 | 8 | 不可 |
-| 2 | 3 | 6 | 6 | 8 | 不可 |
-| 2 | 5 | 10 | 8 | 8 | 可 |
-| 2 | 9 | 18 | 8 | 8 | 可 |
-| 3 | 3 | 10 | 10 | 20 | 不可 |
-| 3 | 5 | 18 | 17 | 20 | 不可 |
+| 2 | 2 | 3 | 3 | 8 | No |
+| 2 | 3 | 6 | 6 | 8 | No |
+| 2 | 5 | 10 | 8 | 8 | Yes |
+| 2 | 9 | 18 | 8 | 8 | Yes |
+| 3 | 3 | 10 | 10 | 20 | No |
+| 3 | 5 | 18 | 17 | 20 | No |
 
-例えば $h=3,q=5$ の17は「20積では足りず、少なくとも21積」を意味する。差の3を20に足す下限はこの議論から出ない。$h=2$ では [整数の9積](family.py) があるので、2元体と3元体での最小値は9と確定する。
+At h=3 and q=5 this gives at least 21, without adding the entire span deficit. At h=2 the [integer nine](family.py) proves exactness at q=2,3.
 
-## 3. 整数の局所化で2の扱いも含めた結論
+## Localization and determinant
 
-$R=\mathbb Z[P^{-1}]$ は許可した素数集合 $P$ で分母を作る環とする。
+At h=1 three products always suffice by sharing the sum product. For $h\ge2$ invert every prime through $2h-1$. Omitting any such prime permits reduction to its prime field where M fails. Extension fields cannot remove that obstruction. This model restricts all linear operations to the localization.
 
-* $h=1$ はどの環でも3積。定数項、最高次項、左右それぞれの和どうしの積で足りる。下の特定の評価行列が2で割ることを要求しても、問題自体には不要。
-* $h\ge2$ は **$2h-1$ 以下の全素数を $P$ が含むとき、かつそのときに限り $M$ 積**。不足する素数 $p$ があればその素数を法として $\mathbb F_p$ に落とすことができ、上の必要条件に反する。十分性は次の整数行列の行列式からも従う。
-
-3元体と9元体の違いは矛盾ではない。局所化から3元体へ還元できる場合、9元体で式が存在しても3元体での障害は消えない。ここでの分母の条件は全ての線形結合を $R$ 内で行う制約であり、途中で正確に割り切れる整数除算を別命令として許すモデルは扱っていない。
-
-## 4. 既存アルゴリズムの評価行列式
-
-[general](family.py) の評価点を $t=0$ の1点と $1\le t\le h,\ |U|\le h+1-t$ の組に取る。$U$ は負符号の集合。列 $(S,m)$ の値が $(-1)^{|U\cap S|}t^{|S|+2m}$ の正方行列を $E$ とすると
+Use [general](family.py) at zero and $1\le t\le h, |U|\le h+1-t$. Entries of E are $(-1)^{|U\cap S|}t^{|S|+2m}$.
 
 $$
 |\det E|=
@@ -93,16 +58,6 @@ $$
 \left((2t)^s\prod_{u=[s>0]}^{t-1}(t^2-u^2)\right)^{\binom hs}.
 $$
 
-ここで $[s>0]$ は $s=0$ なら0、それ以外は1。各 $S$ に対して $D^m$ の列を、節点 $u^2$ を小さい順に取ったモニックなニュートン基底に変える。変換の行列式は1。各列が初めて非零になる $t$ で並べるとブロック下三角になる。対角ブロックは下方閉集合に制限したウォルシュ行列と、列ごとの $t^s\prod_u(t^2-u^2)$ の積。ウォルシュ部分は [包含行列の分解](README.md) により各 $S$ から絶対値 $2^s$ を得る。これで式が従う。
+Here $[s>0]$ is an indicator. Change the powers of D to monic Newton columns at successive squares. Sorting by first nonvanishing t gives block lower triangular form. Diagonal blocks multiply a restricted Walsh matrix by the column factors $t^s\prod_u(t^2-u^2)$. The [incidence factorization](README.md) contributes $2^s$ per S. At h=2,3 the determinants have magnitudes $2^{10}3^3$ and $2^{47}3^{12}5^4$. These exponents depend on the matrix.
 
-例として $h=2$ は $2^{10}3^3$、$h=3$ は $2^{47}3^{12}5^4$。この指数は特定の行列式に属する。最小の分母や必要な除算回数を表す値ではない。
-
-## 再現方法
-
-このディレクトリで `python3 -E -B -S audit.py` を実行する。標準ライブラリのみを使用する。
-
-* 上のパラメータ表示に頼らず、先頭の非零成分を1にした全ベクトルを列挙し、外積が同じ $(S,m)$ 内で一定か検査する。11組の $(h,q)$ で消去法による次元と閉じた式を比較する。9元体は $\mathbb F_3[i]/(i^2+1)$。
-* 2変数・3元体で和集合版も列挙。10方向で次元8となる。対称差版は6方向で次元6。
-* $h=1,\ldots,5$ は整数の評価行列を直接生成し、分数を生じない消去法で行列式を照合する。
-
-これらは有限範囲の検算であり、任意の $h$ については上記の証明による。
+`python3 -E -B -S audit.py` enumerates normalized vectors at eleven field settings including $\mathbb F_3[i]/(i^2+1)$. At h=2 over three elements union has ten directions spanning eight versus six spanning six here. Fraction-free elimination checks integer determinants for h=1 through 5. The arbitrary-h proof is written.

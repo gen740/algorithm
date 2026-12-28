@@ -1,19 +1,19 @@
-# 行列積を微分するとき、どの成分を同時に求めるか
+# Which derivatives of a matrix product do you need?
 
-[全分野の一覧](../README.md) · [CPU実測](../benchmarks/README.md)
+[All subjects](../README.md) · [CPU measurements](../benchmarks/README.md)
 
-例えば二つのパラメータを少しずつ変えたときに、積の値と各方向の傾き、それに一方の変化がもう一方の傾きに及ぼす影響をまとめて求めたい。最後の量が混合二階微分である。**入力に既に混合微分があるか**で使える式が変わる。
+Vary two parameters. The mixed second derivative measures the change in the slope in one direction as the other parameter changes. The choice of formula depends on whether **the inputs already carry mixed derivatives**. Each product below has the original matrix shape.
 
-| 条件と計算式 | 必要な同寸の行列積 | 証明と注意点 |
+| Requested coefficients | Products | Scope |
 |---|---|---|
-| [4方向の混合微分16成分](four/README.md) | **81 → 40** | 下限33。全ての次数で各方向は1回まで。分母8と24の2方式 |
-| [二階の必要な組に閉路がない](forest/README.md) | 1 ＋ 方向数 ＋ 辺数の2倍 ＋ 孤立点数 ＋ 二階入力数 | 最小。4方向を道に沿ってつないだ例では21→17 |
-| [任意次数 k の全微分](higher-jets/README.md) | 出力数 ＋ 左右の独立な k 次入力数 | 低次部分の次数の和が k で中間の未指定係数がゼロなら[最小](../lean/Proofs/JetsAny.lean)。[条件外の反例](../lean/Proofs/FullLine.lean)あり |
-| [二階の対角も含める](higher-jets/proof.md) | 全入力・全出力で 1 + d + 3d(d+1)/2 | [対角または混合を全て含む出力にも対応](../lean/Proofs/Hessian.lean) |
-| [任意の d 方向で異なる方向の全ての組を求める](mixed-jets/README.md) | 2 + d + 組の数 + 左右の独立な混合入力数 | [最小性を証明](../lean/Proofs/JetUpper.lean)。左右で混合入力の有無が異なってもよい。標数2を除く |
-| [両入力の混合成分がゼロ](affine-hyper-dual/README.md) | 直接7回 → **5回** | 有理数の双線形計算で最小。計算後の混合成分は一般には非零 |
-| [直前の計算から混合成分も受け取る](hyper-dual/README.md) | 直接9回 → **7回** | 同じモデルで最小。[丸め誤差の反例](hyper-dual/stability.md)あり |
-| [3方向の全8成分が必要](triple-dual/README.md) | 直接27回 → 7積の反復21回 → **16回** | 16積は既知のランク。Leanで確認した下限は15回 |
-| [4タップの相互相関と2方向の一次入力](../convolution/four-tap/README.md) | 直接112回 → **35回** | 4位置をまとめて処理。35回の最小性は未確定 |
+| [All 16 square-free coefficients in four directions](four/README.md) | **81 → 40** | [Lower bound 36](../lean/Proofs/GroupedFour.lean). Denominators 8 and 24 |
+| [Pairs forming a forest](forest/README.md) | 1 + directions + twice the edges + isolates + second-order inputs | Exact. A four-vertex path takes 17 instead of 21 |
+| [All orders through k](higher-jets/README.md) | Output count + independent order-k inputs | [Exact](../lean/Proofs/JetsAny.lean) when the two lower degrees sum to k and intermediate gaps vanish. [Counterexample](../lean/Proofs/FullLine.lean) |
+| [Full second order including diagonals](higher-jets/proof.md) | $1+d+3d(d+1)/2$ for full inputs | [Selected diagonal or mixed outputs](../lean/Proofs/Hessian.lean) |
+| [All distinct pairs in d directions](mixed-jets/README.md) | 2 + d + pairs + independent mixed inputs | [Exact](../lean/Proofs/JetUpper.lean) outside characteristic two, masks may differ |
+| [Both mixed inputs vanish](affine-hyper-dual/README.md) | **7 → 5** | Rational minimum. Mixed output can be nonzero |
+| [Independent mixed inputs](hyper-dual/README.md) | **9 → 7** | Rational minimum. [Cancellation](hyper-dual/stability.md) |
+| [All eight coefficients in three directions](triple-dual/README.md) | 27 → 21 → **16** | Known exact rank 16. Lean lower bound 15 |
+| [Four taps and two first-order perturbations](../convolution/four-tap/README.md) | **112 → 35** | Four positions together. Minimum open |
 
-この一般式の出力にはヘッセ行列の対角成分を含めない。性能の比較では出力する微分成分と入力に既知のゼロがあるかをそろえる。
+Match output masks and input zeros before comparing speeds. The distinct-pair formula excludes Hessian diagonals.

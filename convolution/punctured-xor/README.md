@@ -1,51 +1,47 @@
-# XOR畳み込みは1成分を捨てても最小積数が変わらない
+# One puncture preserves XOR convolution rank
 
-[比較表](../../bilinear-complexity/slice-bases/README.md) · [任意次元の証明](../../lean/Proofs/Puncture.lean) · [7成分の証明](../../lean/Proofs/Hole.lean) · [先行研究](../../bilinear-complexity/slice-bases/prior-art.md)
+[Comparison](../../bilinear-complexity/slice-bases/README.md) · [General proof](../../lean/Proofs/Puncture.lean) · [Seven-coordinate case](../../lean/Proofs/Hole.lean) · [Prior work](../../bilinear-complexity/slice-bases/prior-art.md)
 
-**例**　000〜111の8通りのうち111を取り除く。左右それぞれ7個の入力があり、残った出力 k に対し $i\oplus j=k$ となる全ての積 $x_i y_j$ を足す。直接は43積、保存最良は29積、基底を選び直して14積。ここであえて111をゼロで補うと **8積で達成でき、7積は不可能**。
+Delete 111 from both inputs and the output at length eight. Direct evaluation uses 43 products, the saved best 29 and a new basis 14. Padding 111 with zero yields **eight, exactly optimal**.
 
-## 任意のビット数での結論
+## Rational rank
 
-$d\ge 2$、$G=\{0,1\}^d$、$p\ne 0$、$S=G\setminus\{p\}$。入力と出力を共に S に制限した XOR 畳み込みの有理数上の双線形ランクは $2^d$。通常の全成分版でも、出力の一次独立性とWalsh変換から同じ値になる。
-
-**上限。** $\chi_t(i)=(-1)^{t\cdot i}$ として、全ての $t\in G$ に対し一度ずつ
+For $d\ge2$ remove nonzero p from $G=\{0,1\}^d$ to obtain S. Define $\chi_t(i)=(-1)^{t\cdot i}$. Use one product for each $t\in G$.
 
 $$
 P_t=\left(\sum_{i\in S}\chi_t(i)x_i\right)
     \left(\sum_{j\in S}\chi_t(j)y_j\right)
 $$
 
-を計算する。必要な各出力は $2^{-d}\sum_t\chi_t(k)P_t$。各ビットでの符号和を掛け合わせると係数が $i\oplus j=k$ のときだけ1になる。[Puncture.walsh](../../lean/Proofs/Puncture.lean) で検証した。
+Return $2^{-d}\sum_t\chi_t(k)P_t$. Bitwise orthogonality selects $i\oplus j=k$. [Puncture.walsh](../../lean/Proofs/Puncture.lean) proves the upper bound.
 
-**下限。** $a\ne0,p$ を選び、$b=a\oplus p$ とする。単位元を $e_0$ として、$e_a e_a=e_0$、$e_a e_b=0$。つまり
+Choose $a\ne0,p$ and $b=a\oplus p$. Then $e_a^2=e_0$ and $e_a e_b=0$.
 
 $$
 (e_a e_a)e_b=e_b,\qquad e_a(e_a e_b)=0.
 $$
 
-仮に出力数しか積を使わないなら、単位元を左に入れたとき恒等写像を実現する正方行列の積が得られる。従って出力変換と、左に単位元を入れた後の右入力変換は互いに逆。任意の左乗算は同じ基底で対角化でき、互いに可換になる。しかし $e_a$ と $e_b$ の左乗算は $e_a$ に作用させると、順序によりゼロと $e_b$ に分かれる。[Hole.gap](../../lean/Proofs/Hole.lean) はこの矛盾を座標ごとに証明する。これは [Strassen の交換条件](https://arxiv.org/pdf/1504.03732#page=4) からも導ける。
+With only as many terms as outputs, substituting the left unit makes the two square transformations mutually inverse. All left multiplications would be diagonal in the same basis. Acting on $e_a$ in opposite orders instead gives zero and $e_b$. [Hole.gap](../../lean/Proofs/Hole.lean) formalizes the contradiction, also implied by [Strassen commutation](https://arxiv.org/abs/1504.03732). At dimension one the unit alone needs one product.
 
-$d=1$ では残るのは0だけで最小1積。0を除いた場合や複数成分を除いた場合の一般的な最小性は主張しない。
+## Without division
 
-## 別の問い　除算を一切使えない場合
-
-集合をビットマスクで表し、部分集合を全て含む集合族 S を考える。各区間 $[s,t]$、すなわち $s\subseteq t\in S$ ごとに
+For a downward-closed mask family S form one product per interval $s\subseteq t\in S$.
 
 $$
 P_{s,t}=\left(\sum_{s\subseteq a\subseteq t}x_a\right)
         \left(\sum_{s\subseteq b\subseteq t}y_b\right)
 $$
 
-を一度作る。交差がちょうど l、和集合がちょうど u の対を集めた値は
+Collect terms with intersection l and union u by
 
 $$
 \sum_{l\subseteq s\subseteq t\subseteq u}
  (-1)^{|s|-|l|+|u|-|t|} P_{s,t}.
 $$
 
-対ごとに見ると、余分な交差の各ビットと足りない和集合の各ビットの符号が打ち消し合う。これを $l\oplus u$ の出力に加える。和集合が S に入らないのに対称差が S に残る対だけは別途必要になる。順序を無視した1対につき $(x_a+x_b)(y_a+y_b)$ を追加し、既にある2個の対角積を引く。左右の入力順序は変わらない。
+Signs cancel extra intersection and missing union bits. Add to output $l\oplus u$. For each unordered exceptional pair whose union is missing but symmetric difference remains, add $(x_a+x_b)(y_a+y_b)$ minus the two saved diagonals. At ID 19, 011 and 101 need output 110 despite union 111.
 
-| 番号 | 極大要素を十進表記 | 保存最良 | 保存分母1のみ | 区間数 | 例外対 | 今回の整数構成 |
+| ID | Maximal masks | Saved | Saved unit scale | Intervals | Exceptions | Integer plan |
 |---|---|---:|---:|---:|---:|---:|
 | 18 | 7 | 43 | 58 | 27 | 0 | 27 |
 | 19 | 3,5,6 | 29 | 38 | 19 | 3 | 22 |
@@ -53,8 +49,6 @@ $$
 | 21 | 3,5,9 | 27 | 38 | 21 | 0 | 21 |
 | 22 | 3,12 | 21 | 29 | 17 | 0 | 17 |
 | 23 | 3,4,8 | 15 | 20 | 13 | 0 | 13 |
-| 合計 | | **162** | **220** | 118 | 3 | **121** |
+| Total | | **162** | **220** | 118 | 3 | **121** |
 
-19番では例えば 011 と 101 の和集合は111で捨てられるが、対称差110は必要。この例外を無視すると誤答になる。分母1は保存された候補での報告値。整数演算そのものの最小値ではない。
-
-[SliceData](../../lean/Proofs/SliceData.lean) と [SliceExtra（20番）](../../lean/Proofs/SliceExtra.lean) の `intervalOk18`〜`intervalOk23` は保存した6式の全係数を倍率1で検査する。任意の集合族に対する包除の説明は文書証明。これら6式の整数上の最小性は未確定。19番の有理数上の最小性は別途 [Hole.minimum](../../lean/Proofs/Hole.lean) が証明する。
+[SliceData](../../lean/Proofs/SliceData.lean) and [SliceExtra](../../lean/Proofs/SliceExtra.lean) certify `intervalOk18` through `intervalOk23` at scale one. General inclusion-exclusion is a written proof. Integer minima remain open. [Hole.minimum](../../lean/Proofs/Hole.lean) certifies the rational case 19.

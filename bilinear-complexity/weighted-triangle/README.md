@@ -1,95 +1,70 @@
-# 重み付き打ち切り畳み込みの最小ランクを判定する
+# Exact minimum criterion for weighted truncated convolution
 
-[係数制約の一覧](../README.md) · [18例](stress.tsv) · [分離判定](../../lean/Proofs/Triangle.lean) · [積数の上下界](../../lean/Proofs/Interpolation.lean)
+[Index](../README.md) · [18 cases](stress.tsv) · [Separation](../../lean/Proofs/Triangle.lean) · [Bounds](../../lean/Proofs/Interpolation.lean)
 
-**重みに使う数を変えず、置く場所を変えただけで、必要な積数が7から8へ増える。** 長さ4の入力では、例えば2次の出力に a₀b₂、a₁b₁、a₂b₀ が現れる。重みの並び 112 はこの3項に順に 1、1、2 を掛けることを表す。
+Permuting the same weights can change rank. At length four, weights 121 on degree two and 1331 on degree three permit seven products. Changing 121 to 112 breaks separability. [Lean](../../lean/Proofs/Stress.lean) tests the criterion. Ruling out every other seven-product plan also needs the [written lower bound](#length-four-lower-bound).
 
-| 2次の重み | 3次の重み | 7積の公式を倍率変更で使えるか | 検証 |
-|---|---|---|---|
-| 121 | 1331 | 使える | 18例のうち合格した2例の一つ |
-| 112 | 1331 | 使えない | 係数の顔ぶれは同じだが、分離条件が崩れる |
+The experiment permuted each derivative's coefficient multiset. Two cases reused the seven-product plan. The remaining sixteen require eight by the follow-up argument below, pending independent review.
 
-[Leanの18例の検査](../../lean/Proofs/Stress.lean)は分離条件を判定する。別の7積公式も存在しないと結論するには、後述の[長さ4の下界](#核心となる長さ4の下界)が必要で、この部分は文書の証明に依存する。
+## Criterion
 
-## 実験の由来
-
-2026-12-28。[18件](stress.tsv) に対する事後解析。元の実験は、三階までの微分で各出力の係数の多重集合を保ったまま位置を入れ替えた。同じ7積を倍率変更と並べ替えで流用できたのは2件。以下では**任意の左右別の線形形式を許しても、残る16件には正確に8積必要**と示す。探索器が自力で下限を証明したという帰属はしない。証明の外部査読と優先権の確認は未了。
-
-## 命題
-
-体を有理数、実数または複素数とし、$n\ge1$、全ての $w_{ij}\ne0$ とする。求める写像は
+Over the rationals, reals or complex numbers take $n\ge1$ and nonzero weights.
 
 $$
 C_k=\sum_{i+j=k}w_{ij}a_i b_j,\qquad 0\le k<n.
 $$
 
-左右別の線形形式の積を1回と数える。テンソルランクを $R$ とする。以下は同値である。
+The following are equivalent for ordinary bilinear rank R.
 
-1. $R=2n-1$。
-2. $w_{ij}=x_i y_j z_{i+j}$ と非零倍率で分離できる。
-3. $i,j\ge1,\ i+j<n$ に対し $r_{ij}=w_{ij}w_{i-1,j-1}/(w_{i-1,j}w_{i,j-1})$ と置くと、同じ $i+j$ で $r_{ij}$ は一定。
-4. 複素数に拡大したときの境界ランクが $n$。境界ランクは任意に近付けるための積数である。
+1. $R=2n-1$.
+2. $w_{ij}=x_i y_j z_{i+j}$ with nonzero factors.
+3. For $i,j\ge1,i+j<n$, the ratios $r_{ij}=w_{ij}w_{i-1,j-1}/(w_{i-1,j}w_{i,j-1})$ depend only on $i+j$.
+4. The complex border rank is n.
 
-条件3は隣同士 $r_{ij}=r_{i+1,j-1}$ を比較すればよい。交差して掛けると共通因子が消え、六角形の交互の3係数の積を比べる式となる。検査数は $n\ge3$ で $(n-2)(n-3)/2$。
+Compare adjacent ratios along each diagonal. Cancellation gives equality of the alternating triple products around a hexagon. There are $(n-2)(n-3)/2$ tests for $n\ge3$. A single change breaking separability gives exact rank $2n$ and border rank $n+1$ by a one-term correction. This covers every failure at length four. Multiple failures need not add independent penalties. Zero weights require another analysis.
 
-* 長さ4の不合格は全て $R=8$、複素境界ランク5。
-* 任意の長さで、合格例から1係数を変え不合格にした場合は **$R=2n$、複素境界ランク $n+1$**。差が1項なので上界が従う。複数の違反を数えてもその数だけ下界が増えるとは言えない。
-* 定数倍の費用、有限精度での誤差、行列の中を分割する方法は含まない。零係数を許した場合には下の証明をそのまま使えない。
+## Separation and construction
 
-## 分離と上界
+Factorization implies the ratios. Conversely take $z_0=z_1=1$ and $z_k=r_{1,k-1}z_{k-1}^2/z_{k-2}$. Dividing by $z_{i+j}$ kills adjacent minors. Propagating the boundary gives $x_i y_j$. Length one is immediate. Interpolate ordinary products at $2n-1$ points and truncate.
 
-2なら3は代入で分かる。逆に $z_0=z_1=1$ とし、$z_k=r_{1,k-1}z_{k-1}^2/z_{k-2}$ と置く。$w_{ij}/z_{i+j}$ の全ての隣接小行列式が零になる。左端と上端の値から順に埋めると $x_i y_j$ に分離できる。長さ1は自明。分離後は通常の多項式の積を $2n-1$ 点で補間し、低次だけを残せばよい。
+## Propagating a lower bound
 
-## 下界を伝える操作
+Reverse the output so that $i+j+k=n-1$. To remove the face $k=0$, eliminate a product involving $a_{n-1}$ by substitution. Only the top output's column at $b_0$ changes. Eliminate $b_{n-1}$ using the surviving $a_0$ pivot. Dropping the top output leaves length $n-1$ intact. Thus $R_n\ge R_{n-1}+2$, giving $2n-1$ from length one.
 
-出力の添字を反転すると、非零の位置は $i+j+k=n-1$ になるので三軸を同列に扱える。以下では一つの軸の添字が0である面を取り除くたび、ランクが少なくとも2下がることを使う。
+Each violation is the six permutations of $(0,1,2)$ translated by $(u,v,w)$ with sum $n-4$. Strip the corresponding faces on each axis. A length-four lower bound of eight gives $8+2(n-4)=2n$.
 
-$k=0$ の面を除く場合を示す。任意の分解から、左入力の $a_{n-1}$ を非零係数で使う項を一つ選び、その左線形形式を零にするよう $a_{n-1}$ を他の入力で置き換える。この操作で変わるのは元の最高次出力 $C_{n-1}$ の $b_0$ を含む部分だけ。次に $b_{n-1}$ を使う項を同様に消す。$a_0b_{n-1}$ の係数は最初の操作で変わらないので必ず可能。最高次出力を捨てれば元の長さ $n-1$ の三角形がそのまま残る。従って $R_n\ge R_{n-1}+2$。長さ1の下界1から常に $2n-1$ が従う。
+## Length-four lower bound
 
-どの違反も三軸で見たとき $(0,1,2)$ の6順列に非負の固定オフセット $(u,v,w)$ を足した形。和は $u+v+w=n-4$。三軸でそれぞれ $u,v,w$ 回だけ上の操作を行えば、違反したままの長さ4に帰着する。従って長さ4の下界8が分かれば元のランクは少なくとも $8+2(n-4)=2n$ となる。
-
-## 核心となる長さ4の下界
-
-行・列・各次数の非零倍率を吸収して、上端、左端、$w_{11}$ を全て1とできる。例えば前述の $z$ を使い $k=2$ まで正規化し、$z_3$ は自由に選ぶ。残る $w_{12}=A,\ w_{21}=B$ は非零で、違反は $A\ne B$ と同値。
-
-7積以下と仮定し、上の2項消去で $a_3,b_3$ を消す。**今回は最高次出力も保持する。** 残る5積以下が張る行列空間 $V$ は、次の4枚を含む。添字は0始まり、$E_{ij}$ は行列単位。
+Normalize the first row and column and $w_{11}$ to one by scaling rows, columns and degrees. A violation is $w_{12}=A\ne B=w_{21}$. Assume seven products. Eliminate $a_3,b_3$ as above but keep the altered top output. The space V spanned by at most five rank-one matrices contains
 
 $$
 E_{00},\quad E_{01}+E_{10},\quad E_{02}+E_{11}+E_{20},\quad
 A E_{12}+B E_{21}+H.
 $$
 
-$H$ の台は0行または0列にある。右下 $2\times2$ への射影像には $E_{11}$ と $A E_{12}+B E_{21}$ の像がある。これら2枚の線形結合の行列式は後者の係数を $t$ として $-ABt^2$。この平面内で階数1以下の行列は1方向しかない。$V$ は階数1で張られ、射影も階数を増やさないので、像の次元は3以上。核に最初の2枚があるので、$\dim V=5$、像は3次元、核はちょうど最初の2枚である。
+H is supported on row or column zero. In the bottom-right 2×2 projection the last two images span a plane with determinant $-ABt^2$ for coefficient t of the fourth. Only one rank-one direction lies in this plane. A rank-one generated image therefore needs dimension at least three. The first two matrices lie in the kernel. Hence V has dimension five, image three and kernel exactly those two.
 
-**像の全てで22成分が零になる場合を除く。** そのような3次元像なら11、12、21成分が独立。任意の $M\in V$ について、$M_{02}$ と $M_{20}$ はそれぞれ $M_{11}$ に $M_{12},M_{21}$ の線形結合を加えたものである。階数1で $M_{22}=0$ のとき、2行または2列が零。2行が零なら $M_{21}=M_{20}=0$ なので $M_{11}$ は $M_{12}$ の固定倍に限られる。2列が零なら同じ理由で $M_{11}$ は $M_{21}$ の固定倍。像はこの2直線で張れる範囲に限られ、3次元に届かない。
+If every $M_{22}$ vanished, entries 11,12,21 would be independent coordinates on the image. Both $M_{02}$ and $M_{20}$ would equal $M_{11}$ plus fixed linear combinations of $M_{12},M_{21}$. For rank one either row two or column two vanishes. The former forces $M_{11}$ proportional to $M_{12}$ and $M_{21}=0$, the latter the opposite. Two lines cannot span the image.
 
-従って第5の行列 $G$ を $G_{22}=1$ とでき、3枚目を引いて $G_{11}=0$ としてよい。$V$ 内の非零階数1行列を数える。
+Choose a fifth matrix G with $G_{22}=1,G_{11}=0$ by subtracting the third. If a rank-one M has $M_{22}=0$, the bottom determinant forces $t=0$. Then $M_{02}=M_{20}=M_{11}$ and one zero row or column forces $M_{11}=0$. The kernel has only the rank-one direction $E_{00}$.
 
-* $M_{22}=0$ なら右下の行列式から $t=0$。$M_{02}=M_{20}=M_{11}$、かつ2行または2列が零なので $M_{11}=0$。核の中で階数1なのは $E_{00}$ の方向だけ。
-* $M_{22}\ne0$ なら正規化して $M=(x_0,x_1,1)^\mathsf{T}(y_0,y_1,1)$。第4の行列の係数を $t$ とすると、$V$ によって決まる定数 $P,Q,u,v,a,b,c,d$ を使って
+Otherwise normalize $M=(x_0,x_1,1)^\top(y_0,y_1,1)$. For fixed constants and fourth coefficient t we get
 
 $$
 x_1=At+P,\quad y_1=Bt+Q,\quad
 x_0=x_1y_1+ut+a,\quad y_0=x_1y_1+vt+b.
 $$
 
-最後に10成分と01成分の差から $x_1y_0-x_0y_1=ct+d$ が必要。左辺の三次係数は $AB(A-B)\ne0$。従って $t$ は高々3通りで、各 $t$ について行列は一意。結局、階数1の方向は先の1本と合わせて高々4本。5次元の $V$ を張れず矛盾する。
+Subtract positions 10 and 01 to obtain $x_1y_0-x_0y_1=ct+d$. The cubic coefficient is $AB(A-B)\ne0$. At most three t values occur, each fixing M. Including $E_{00}$ gives at most four directions in dimension five, a contradiction.
 
-上界8は $a_i b_i$ の4積に、$(i,j)=(0,1),(0,2),(0,3),(1,2)$ の各組で $(a_i+w_{ji}a_j)(b_i+w_{ij}b_j)$ を加える。対角項を引けば所望の交差項になる。これは正規化前の整数係数でも使える。
+Eight suffice by taking four diagonal products and $(a_i+w_{ji}a_j)(b_i+w_{ij}b_j)$ at pairs 01,02,03,12, subtracting known diagonal terms.
 
-## 境界ランクでの独立な判定
+## Border rank
 
-分離できる場合は $X^n=\varepsilon$ での積を取り、$\varepsilon\ne0$ で相異なる $n$ 根を使って評価する。零への極限で打ち切り積が得られ、出力の独立性から境界ランクは $n$。
+In the separable case evaluate modulo $X^n=\varepsilon$ at n distinct complex roots and let $\varepsilon$ tend to zero. Independent outputs give the lower bound. Conversely normalize the boundaries so $e_0$ is a unit. If border rank is n, approximating unit slices remain invertible nearby. Right multiplication by their inverses gives commuting simultaneously diagonalizable left slices. Commutation survives the limit. The weighted shift $L_1$ is cyclic on $e_0$. Each commuting $L_i$ takes $e_0$ to $e_i$ and must be proportional to $L_1^i$. The power basis recovers ordinary truncated multiplication, forcing separation.
 
-逆に上端と左端を1にそろえると $e_0$ が両側単位元。境界ランク $n$ なら Strassen の可換性条件により左乗算行列 $L_i$ が可換になる。実際、ランク $n$ の近似では単位元の切片が近傍で可逆であり、その逆を右から掛けると同時対角化できる。可換性は極限でも保たれる。$L_1$ は非零の重みを持つ1本のシフトなので、$e_0,L_1 e_0,\ldots,L_1^{n-1}e_0$ が基底になる。$L_i e_0=e_i$ で、$L_i$ は $L_1$ と可換だから、各 $L_i$ は $L_1^i$ の定数倍である。従ってこのべき基底では普通の打ち切り積となり、倍率分離が必要。長さ4では任意の違反を1係数の修正で直せる。
+## Prior work and verification
 
-## 先行研究と検証
+[Gharahi and Lysikov](https://arxiv.org/abs/2211.00652) cover persistent tensors and uniform triangles. [Landsberg and Michałek](https://arxiv.org/abs/1504.03732) explain commutation, which alone cannot exclude ordinary rank $2n-1$. [Josefsson](https://hexagonmath.org/2612.04416v1) treats the exterior algebra of rank eight. Our failing product is nonassociative since the two bracketings of three copies of $e_1$ give $Be_3$ and $Ae_3$. A unital isotope $f(x)g(y)$ of a finite-dimensional associative unital algebra with new unit u has invertible $f(u),g(u)$ and product $xg(u)^{-1}f(u)^{-1}y$, which is associative. Priority of the hexagon characterization is open.
 
-* [Gharahi・Lysikov, 定理1、3、7](https://arxiv.org/pdf/2211.00652#page=11) は persistent tensor の一般下界と、係数一様な $L(n,3)$ のランク・境界ランクを与える。重み付きでも先頭の切片が可逆な三角形の下界は既知の枠内。
-* [Landsberg・Michałek, §2.1](https://arxiv.org/pdf/1504.03732) に可換性条件の背景がある。この部分だけから通常のランクが $2n-1$ を超えるとは従わない。
-* [Josefsson のプレプリント、命題2.6](https://hexagonmath.org/pdf/2612.04416v1#page=4) は4次元の外積代数のランク8を扱う。ここでの違反例は正規化後 $(e_1e_1)e_1=B e_3$ と $e_1(e_1e_1)=A e_3$ が異なる。結合代数の積に可逆な三軸変換を施して両側単位元が残るなら結合的になる。実際、出力を元の代数に移した積が $f(x)g(y)$ なら単位元 $u$ に対して $f(u),g(u)$ は可逆であり、積は $x g(u)^{-1} f(u)^{-1} y$ になる。従って外積代数の例と同値ではない。
-* weighted truncated convolution、tight tensors、minimal persistent tensors、non-associative algebra、4×4×4 rank eight、substitution を調査。全非零の三角形で等号を六項条件で分類する同一の証明は未確認。世界初の断定はしない。
-
-このディレクトリで `python3 -E -B -S check.py`。元データは [stress.tsv](stress.tsv)。accepted は既存手法の適合数で、ランク判定値ではない。全18件の順序基底対で上界を検算し、長さ4〜6の端を正規化した符号例を全列挙する。下限は上の証明による。
-
-別検査として3元体の $A=1,B=2$ に対し、境界補正を最初の3切片で割った27通りと、その4次元空間を含む全5次元空間121通りの組、計3,267件を調べた。全169本の射影的な階数1行列を各空間に振り分け、張る次元は最大4と確認した。うち27件では7本あっても次元は3にしかならない。方向の本数だけで判定すると誤る。これは有限体上での証明の点検で、元の18例を法3で判定したものではない。
+`python3 -E -B -S check.py` verifies ordered basis upper bounds for the eighteen tables from [stress.tsv](stress.tsv) and enumerates normalized sign examples of lengths 4–6. The accepted count records reuse only. A separate check at $A=1,B=2$ over three elements inspects 27 boundary corrections times 121 extensions to dimension five. The 169 projective rank-one matrices span at most four dimensions per case. In 27 cases seven directions span only three. These checks support the written proof without replacing it.

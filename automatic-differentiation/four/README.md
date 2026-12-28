@@ -1,87 +1,57 @@
-# 4方向の微分をまとめて81積から40積へ
+# Four square-free directions in 40 products
 
-[自動微分の目次](../README.md) · [二つの計算手順](four.py) · [独立検算と丸め誤差の反例](check.py) · [下限](../../lean/Proofs/FourBound.lean)
+[Differentiation](../README.md) · [Both plans](four.py) · [Exact checks and cancellation](check.py) · [Lower bound](../../lean/Proofs/FourBound.lean)
 
-行列積 $C=AB$ について、値、一次4個、異なる方向の二階6個、三階4個、四階1個の全16成分を求める。例えば四階の出力だけでも、4方向を左右に振り分ける16項がある。左右の16成分は独立とする。4回同じ変数で微分する問題は含まない。
-
-| 計算方法 | 行列積 | 根拠 |
-|---|---:|---|
-| 各出力を個別に展開 | 81 | 各方向を左、右、未使用のどれかに割り当てる |
-| 3方向と残る1方向に分ける | 48 | [3方向の16積](../triple-dual/README.md)を3回 |
-| 4方向を同時に扱う | **40** | [対称式](../../lean/Proofs/Four.lean)と[共通分母8の式](../../lean/Proofs/FourOrdered.lean) |
-| 証明した下限 | **33** | [Zuiddam 表2](https://arxiv.org/pdf/1504.05597#page=7) と独立な消去法の形式化 |
-
-1積は左の線形結合と右の線形結合の積。加減算・定数倍は数えず、行列の内部を分割しない。有理数・実数・複素数で **33〜40積**。この区間での最小値は未決定。特定のCPUでの速度向上も未測定。
-
-## 16成分を指定する方法
-
-方向を 1, 2, 4, 8 とし、ビットの集合 $S$ で入力を指定する。例えば $A_5$ は第1方向と第3方向の混合微分。定数項は $A_0$。出力は
+Compute the value of $AB$ and all four first, six pair, four triple and one fourth derivatives, with independent inputs and no repeated direction. A subset mask uses bits 1, 2, 4 and 8. For example $A_5$ mixes directions one and three.
 
 $$
 C_S=\sum_{I\subseteq S} A_I B_{S\setminus I}.
 $$
 
-出力軸を補集合で読み替えると、係数テンソルは3つの集合が4方向を重複なく分割するときだけ1。この条件が、量子情報の3者の W 状態 $W_3=100+010+001$ を4組取り、同じ当事者の添字を束ねた $W_3^{\boxtimes4}$ と一致する。各桁は基底ベクトルのラベルで、正規化は省いた。12軸を独立のまま扱うと許される分解が変わる。
+| Method | Whole matrix products | Evidence |
+|---|---:|---|
+| Expand separately | 81 | Assign each direction to left, right or neither |
+| Split off one direction | 48 | Three [16-product plans](../triple-dual/README.md) |
+| Group four directions | **40** | [Symmetric](../../lean/Proofs/Four.lean) or [ordered](../../lean/Proofs/FourOrdered.lean) |
+| Earlier lower bound | 33 | [Zuiddam, Table 2](https://arxiv.org/abs/1504.05597) and independent [substitution](../../lean/Proofs/FourBound.lean) |
+| Lower bound over any field | **36** | [Grouped fourth power of W](../../lean/Proofs/GroupedFour.lean) |
 
-## 40積の作り方
+The lower bound uses $W=|100\rangle+|010\rangle+|001\rangle$. Group the four copies by party, complementing the output mask. Each factor may use arbitrary linear forms on all 16 coordinates. See `W4Review.grouped_four_lower` in [GroupedFour](../../lean/Proofs/GroupedFour.lean).
 
-16個の形式変数 $x_I$ を置く。$a=x_0$、$t=x_{15}$、$u_i=x_i$、$z_i=x_{15-i}$、$v_{ij}=x_{15-i-j}$ と書く。ここで $i,j$ は方向を表す1ビット。次の三次式が目標の対称テンソルである。
+## The missing sign block
+
+Complement the output index. The three indices partition the four directions, so this is the grouped W tensor with three axes of length 16. Put $a=x_0,t=x_{15},u_i=x_i,z_i=x_{15-i},v_{ij}=x_{15-i-j}$ for one-bit labels. Its cubic is
 
 $$
 3a^2t+6a\sum_i u_i z_i+
 6a\sum_{\{ij,kl\}} v_{ij}v_{kl}+6\sum_{i<j}u_i u_jv_{ij}.
 $$
 
-第3項は4方向のペア分割3通り。線形形式 $w$ の立方に係数 $c$ を付けた項は、左右の行列から $w(A)w(B)$ を一度計算し、出力 $S$ に $c\,w_{15-S}$ 倍を足すことを表す。行列自体を立方する必要はない。
-
-**21積。** $s_1=1$ として残り3符号を自由に選び、全て正の組だけを省く。$p=\prod_i s_i$ と置き、
+Use one product $w(A)w(B)$ for a term $c w^3$ and distribute it with weight $c w_{15-S}$ to each output. Fix $s_1=1$, vary the other signs, let $p$ be their product and omit the all-positive vector.
 
 $$
 L_s=\sum_i s_i u_i,\qquad M_s=\sum_{i<j}\frac{s_i s_j-p}{2}v_{ij}
 $$
 
-から、7組それぞれで次の3項を足す。
+Each of seven vectors contributes three cubes.
 
 $$
 \frac{(M_s+L_s)^3+(M_s-L_s)^3}{8}
 -\frac{(M_s-2pa)^3}{4}.
 $$
 
-要点は $-p$ を使って符号1組の $M_s$ をゼロにすること。全8組の符号和では $\sum p L_s^2=0$、$\sum M_s=0$。展開すると目標の第3・第4項が得られ、余分に $-2a^3$ が残る。
-
-**16積。** 各方向で $\alpha,\beta=\pm1$ の4組を取り、$\alpha\beta(a+\alpha u_i+\beta z_i)^3/4$ を足す。これで第2項が得られる。
-
-**最後の3積。** $3a^2t+2a^3$ を加えれば完成。対称版では
+The omitted block has $M_s=0$. The 21 remaining terms give the last two sums minus $2a^3$. Add four cubes per direction, $\alpha\beta(a+\alpha u_i+\beta z_i)^3/4$ for both signs of each parameter, then three more for $3a^2t+2a^3$.
 
 $$
 (t-a)^3/6-(t+a)^3/2+(t+2a)^3/3
 $$
 
-を使う。これで40個全てに同じ形式を3軸で使える。もう一方は $A_0B_0$ を定数項として取り出し、四階に $2A_0B_0+A_0B_{15}+A_{15}B_0$ を加える。最後の3積をこう書き換えると共通分母は8で足りる。分母の最小性は未証明。
+This gives denominator 24. Replacing the last three by $A_0B_0,A_0B_{15},A_{15}B_0$ and adding twice the first to the top output gives denominator 8. These plans give an upper bound of 40 over the rationals, reals and complex numbers. The minimum denominator is a separate question.
 
-## なぜ少なくとも33積必要か
+## Verification and scope
 
-[FourBound.lower](../../lean/Proofs/FourBound.lean) は非零項の位置だけを使う。零でない係数を変更しても同じ下限が成立する。
+[FourBound.lower](../../lean/Proofs/FourBound.lean) eliminates 11 left slices, then the right top slice before 10 others, followed by five outputs. Six disjoint pair witnesses remain. This uses only the nonzero pattern. Both upper identities hold after clearing denominators in noncommutative rings.
 
-1. 左の二階以上11成分を、右の定数との積を目印に消去する。
-2. 右の四階1成分を先に消す。残る右の二階・三階10成分を消す。二階以上どうしの積は四階にしか残らないため、この順なら10個の目印は壊れない。
-3. 値と一次4個の出力を消す。二階出力の一次×一次の部分は保たれる。
-4. 残った6組には別々の一次入力対が必要。計 $11+1+10+5+6=33$。
+`four.multiply(left, right, mm)` uses denominator 8 by default. Set `symmetric=True` for 24. `python3 -E -B -S check.py` checks 4,096 coefficients per plan and twelve rectangular products. With both constants 1, both top entries $2^{30}$ and other entries zero, binary64 gives constant 0 in the symmetric plan. The ordered plan preserves 1 but moving the large entry to the first direction can corrupt $C_3$. No CPU speedup was measured.
 
-消去は[森の証明と共用](../../lean/Proofs/Forest.lean)している。上限は別に、分母を払った非可換環の恒等式として全出力を証明した。
-
-## 実装上の注意
-
-`four.multiply(left, right, mm)` は長さ16の配列と行列積関数を受け取る。標準は分母8。`symmetric=True` で対称版。厳密計算には有理数など正確な除算ができる型を使う。`python3 -E -B -S check.py` は両式の各4,096係数と、2×3行列と3×2行列の積12例、各呼び出しの積数を検査する。
-
-binary64 で左右とも定数1、四階 $2^{30}$、ほかをゼロとすると、対称版の定数出力は0になる。分母8版は1を保つ。一方、四階をゼロに戻し第1方向に $2^{30}$ を入れると、分母8版でも本来ゼロの $C_3$ に誤差が出る。丸め誤差が重要な場合の採用判断には実データでの評価が必要である。
-
-## 先行研究と新規性
-
-2026-12-28 に3者の W 状態の4コピー、クロネッカー冪、平方がゼロの変数の多項式代数、部分集合畳み込み、高階自動微分の用語で調査した。
-
-- [Chen ほか、3コピーの上限16](https://arxiv.org/pdf/1003.3059#page=3) と [Zuiddam、定理12](https://arxiv.org/pdf/1504.05597#page=8) から、4コピーの上限48を得る。表2の33は下限である。
-- [Canino・Casarotti・Santarsiero](https://arxiv.org/abs/2512.05828) の部分対称分解の式に4個の次数3を代入すると48。軸を束ねた後もその構成を使える。今回の40項の線形形式は方向間を混ぜるため、同論文の部分対称性の制限を保つとはいえない。
-- [公開問題の記載](https://opengoat.com/c/pnp/t/7e5d803cb76a21ec91cd26b0b002f66259bf8d5da1cabec7666bf93f0b9b53b8) は正確なランクを問う。40という上限だけでは解決しない。問題の掲載は最新上限の根拠にもならない。
-
-比較した範囲で、束ねた3軸の同じテンソルについて40以下の明示分解は未確認。世界初、記録更新、最小とは判定しない。3方向の既知の構成と混合二階の符号評価を参照して追加分析で設計した。学習済みの探索器が40積を直接出力したという帰属はしない。
+[Chen et al.](https://arxiv.org/abs/1003.3059) and [Zuiddam, Theorem 12](https://arxiv.org/abs/1504.05597) give the three-copy route. [Canino et al.](https://arxiv.org/abs/2512.05828) give 48 under a different grouping constraint. The [open question](https://opengoat.com/c/pnp/t/7e5d803cb76a21ec91cd26b0b002f66259bf8d5da1cabec7666bf93f0b9b53b8) asks for exact rank. The present upper bound arose from follow-up analysis of signs and the three-copy plan. The literature comparison establishes no priority or automated discovery of these forty forms.

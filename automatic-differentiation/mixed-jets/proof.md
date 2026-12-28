@@ -1,10 +1,8 @@
-# 積数の上限と下限が一致する理由
+# Matching upper and lower bounds for mixed jets
 
-[問題と例](README.md) · [先行研究](prior-art.md) · [Leanの仕様](../../lean/Proofs/Jet.lean) · [下限](../../lean/Proofs/JetLower.lean) · [構成と最小性](../../lean/Proofs/JetUpper.lean)
+[Examples](README.md) · [Prior work](prior-art.md) · [Specification](../../lean/Proofs/Jet.lean) · [Lower bound](../../lean/Proofs/JetLower.lean) · [Construction](../../lean/Proofs/JetUpper.lean)
 
-## 定理
-
-方向数を $d\ge1$、異なる方向の組を $E=\{(i,j):0\le i<j<d\}$、その個数を $q=\binom d2$ とする。$L,R\subseteq E$ を独立に選ぶ。値を添字 $\emptyset$ で表し、一次成分は全方向、二階成分は左に L、右に R の座標だけを独立な変数として持つ。残りの二階成分はゼロである。
+Let $d\ge1$, $E=\{(i,j):0\le i<j<d\}$ and $q=\binom d2$. Use independent mixed masks $L,R\subseteq E$. Other mixed inputs vanish. The empty index denotes the constant.
 
 $$
 \begin{aligned}
@@ -15,26 +13,24 @@ C_{ij} &= M_{ij}+A_{ij}B_{\emptyset}+A_{\emptyset}B_{ij}.
 \end{aligned}
 $$
 
-この全出力の双線形ランクは、標数2以外で $2+d+q+|L|+|R|$。下限は標数2でも成立する。方向が0個のときは値の1積だけで済むため定理から除いた。
-
-[`spec` と `Plan`](../../lean/Proofs/Jet.lean) は入力の順序付き基底対と出力の全係数を指定する。計算に使う積の集合 T は任意の有限型。各積 t には、左右の係数 a、b と各出力に掛ける係数 c を与える。全ての入力位置 x、y と出力 k で
+The rank is $2+d+q+|L|+|R|$ outside characteristic two. The lower bound holds in every characteristic. Zero directions require only one product. [spec and Plan](../../lean/Proofs/Jet.lean) require the following for each ordered input pair and output in a finite plan.
 
 $$
 \sum_{t\in T}a_{tx}b_{ty}c_{tk}=\operatorname{spec}(x,y,k)
 $$
 
-となる最小の積数を求める。存在しない入力座標にもゼロの切片を置いている。その座標を無視する回路を使え、逆にその入力をゼロに制限できるので、この埋め込みで最小積数は変わらない。
+Padding absent inputs by zero preserves rank by restriction and extension.
 
-## 上限を与える式
+## Construction
 
-方向 i が S に入れば $s_i=-1$、それ以外なら $s_i=1$ とする。左右の積の順序を保って
+Set $s_i=-1$ on S and 1 elsewhere. Compute
 
 $$
 P_S=\left(A_{\emptyset}+\sum_i s_i A_i\right)
     \left(B_{\emptyset}+\sum_i s_i B_i\right)
 $$
 
-を計算する。空集合、単集合、2要素集合の $1+d+q$ 積で足りる。S が単集合や対のときは添字の括弧を省略する。
+Only empty, singleton and pair sets occur. Abbreviate subscripts for these sets.
 
 $$
 \begin{aligned}
@@ -43,50 +39,24 @@ C_i &= (P_\emptyset-P_i)/2-\sum_{j\ne i}M_{ij}.
 \end{aligned}
 $$
 
-1行目では i と j の両方で符号が変わる項だけが残る。2行目の差を取ると、方向 i を含む一次成分と交差項の総和が出る。求めた交差項を引けば一次成分を分離できる。あとは値の1積と既存の二階成分を使う $|L|+|R|$ 積を加える。[`mixed`、`first`、`ready`、`upper`](../../lean/Proofs/JetUpper.lean) がこの構成を証明する。
+The alternating difference preserves terms changing sign in both positions. The single difference contains the slope and its incident pairs. Subtract these and add the separate constant and present mixed inputs times the opposite constant. [mixed, first, ready and upper](../../lean/Proofs/JetUpper.lean) verify this construction.
 
-## 下限の第一段階　独立な入力を一つずつ消す
+## Elimination
 
-任意の正しい回路から始める。左の混合成分 e は、値を表す右入力と掛けると出力 e に係数1を与える。従ってこの左入力に非零係数を持つ積 p が存在する。p の左側の線形形式がゼロになるよう、その座標を残りの座標の線形結合で置き換える。各積 t の左係数を
+A left mixed coordinate e has a nonzero coefficient against the right constant. Choose a product p using it. Set its left factor to zero by substitution, changing every factor to
 
 $$
 a'_{tx}=a_{tx}-\frac{a_{px}}{a_{pe}}a_{te}
 $$
 
-に替えると、p は不要になる。このとき各出力の係数表から引かれるのは、行 e の倍数だけである。
+This removes p. Mixed output constant rows and columns can change. The value and slope outputs, the linear-by-linear blocks and the remaining mixed pivots survive. Only the right constant column changes, preserving right mixed inputs. Swap sides and repeat. [Rows, elim and peel](../../lean/Proofs/JetLower.lean) remove $|L|+|R|$ terms.
 
-重要なのは、**消去後に残った計算は一般には元のアフィン入力の問題と一致しない**こと。混合出力の値の行または列が変わり得る。一方で次の条件は保存される。
+## One more than the output dimension
 
-1. 値と一次出力の値の行・列は不変。
-2. 全出力の一次入力同士の部分は不変。
-3. 未消去の左混合成分には、残った混合出力上で単位行列が残る。消去による変更は右の値の列に限られるので、右混合成分の列には影響しない。
+The $D=1+d+q$ remaining output matrices are independent. Read pairs at linear-by-linear positions, then value and slopes on the constant row. Equality would give a rank-one basis of their span. Each linear block is symmetric with zero diagonal. Its principal two-by-two minors force all off-diagonal entries to vanish in rank one. Thus all mixed weights vanish. The same minors involving the constant force slopes to vanish. Only the constant direction remains, insufficient for $d\ge1$.
 
-従って左を全て消した後で左右を交換し、右も同様に消せる。出発時の積数から $|L|+|R|$ 個を確実に取り除けた。[`Rows`、`elim`、`peel`](../../lean/Proofs/JetLower.lean) がこの操作を実装する。
+[noOne and coreBound](../../lean/Proofs/JetLower.lean) express this as injectivity after removing one product contributing to a slope. See [edgeCard](../../lean/Proofs/Jet.lean), [JetLower.bound](../../lean/Proofs/JetLower.lean) and [JetUpper.minimum, affine and full](../../lean/Proofs/JetUpper.lean). Left and right coefficients may differ.
 
-## 下限の第二段階　なぜ出力数より1積多いのか
+## Origin
 
-消去後の出力ごとに、値と一次入力に関する係数を行列に並べる。行は左の座標、列は右の座標。これら $D=1+d+q$ 枚の行列は一次独立である。混合出力を一次同士の座標から読み、残った値と一次出力を値の行から読めるためである。
-
-もし D 積しか使えなければ、各積の係数行列は左右の線形形式の外積なので階数1であり、これらが出力の張る空間の基底になるはずである。ところがこの空間の階数1行列は値の出力の定数倍しかない。
-
-* 一次入力同士の部分行列は対称で対角がゼロ。階数が1以下なら、各2行2列の主小行列式がゼロなので全ての非対角項もゼロになる。これで混合出力の係数が全て消える。
-* すると行列には値と一次出力しか残らない。値の座標と各方向の座標に同じ小行列式の議論を適用すると、一次出力の係数も全てゼロになる。
-
-方向が一つ以上あれば、この1次元だけでは全出力を張れない。従って少なくとも $D+1$ 積が必要である。第一段階で消した積を戻すと上限と一致する。
-
-Leanでは同じ障害を線形写像の単射性で表した。[`noOne` と `coreBound`](../../lean/Proofs/JetLower.lean) は一次成分に寄与する積を一つ指定し、その積以外の出力係数への写像が単射であることを示す。左右の線形形式が同じという仮定や、候補係数の有限列挙はない。
-
-## 形式化の入口
-
-| 読みたい主張 | Leanの名前 |
-|---|---|
-| 方向の組がちょうど d choose 2 個 | [`Archive.Jet.edgeCard`](../../lean/Proofs/Jet.lean) |
-| 任意の体、任意の候補に対する下限 | [`Archive.JetLower.bound`](../../lean/Proofs/JetLower.lean) |
-| 標数2以外での構成と最小性 | [`Archive.JetUpper.minimum`](../../lean/Proofs/JetUpper.lean) |
-| 混合入力なし、全混合入力ありの両端 | [`affine` と `full`](../../lean/Proofs/JetUpper.lean) |
-
-## 着想の由来
-
-3方向の混合微分の実験が出発点。人が設計した3軸の交換と探索範囲の下で、探索器が三階まで含む27項を3項の組1個と6項の組4個に分け、3 + 4 × 4 = 19積で組み直した。以前の探索結果は21積で、[全8出力の既知の最小値](../triple-dual/README.md)は16積。
-
-その中の6項は3個の入力位置から異なる二つを選び、左右の順番を保った2項を足す計算を3組分集めたもの。4通りの符号で3組を分離できる。今回、この部品を手がかりに問題を作り直し、符号を変える位置の数を2以下に抑える構成と下限を導いた。探索器が一般式や最小性の証明まで出力したという帰属はしない。
+The three-direction example came from a search over human-chosen axis permutations. It split 27 terms into one triple and four groups of six, giving $3+4\cdot4=19$ products after an earlier 21. [The eight-output minimum](../triple-dual/README.md) is 16. Four signs separate three unordered pairs in each group. The sign construction for arbitrary d and its proof came from subsequent analysis.

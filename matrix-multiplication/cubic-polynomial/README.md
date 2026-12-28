@@ -1,14 +1,12 @@
-# 3次の行列多項式を、行列積7回で掛ける
+# Multiplying cubic matrix polynomials with seven matrix products
 
-[行列積の一覧](../README.md) · [7組の係数](products.json) · [実装](../../benchmarks/products.py) · [Leanの証明](../../lean/Proofs/Cubic.lean) · [CPU実測](../../benchmarks/README.md)
+[Matrix products](../README.md) · [Seven rows](products.json) · [Implementation](../../benchmarks/products.py) · [Lean](../../lean/Proofs/Cubic.lean) · [Timings](../../benchmarks/README.md)
 
-**入力は左右に4枚ずつの行列、出力は7枚の行列。** 左右の全ペアを掛けると行列積が16回必要になる。先に行列を足し引きして7組にまとめると、7回の行列積で同じ結果を復元できる。
+Each side contains four matrices. We want the seven coefficient matrices of their product, for example when both inputs vary with time. Direct expansion multiplies all sixteen pairs. Interpolation recovers the same outputs from seven products.
 
-例えば、時刻の変化に伴って2つの行列がどう変わるかを3次まで記録したとする。その積の変化を求めたいときに使える。片側が1枚ずつの普通の行列積を高速化する話とは、入力も出力も違う。
+## What is being multiplied?
 
-## 何を計算するのか
-
-「3次」は変数 `t` の最高次数を指す。行列の大きさは自由で、左の4枚はすべて m 行 k 列、右の4枚はすべて k 行 n 列とする。出力はどれも m 行 n 列になる。
+Cubic refers to the highest power of $t$. The left coefficients have shape $m\times k$, the right $k\times n$ and every output $m\times n$.
 
 ```math
 \begin{aligned}
@@ -18,9 +16,7 @@ A(t)B(t)&=C_0+C_1t+\cdots+C_6t^6.
 \end{aligned}
 ```
 
-直接計算すると、各ペアは下表の係数に入る。例えば斜めに並ぶ4個の **C₃** は、同じ出力に足す4個の行列積を表す。
-
-| 左 ＼ 右 | B₀ | B₁ | B₂ | B₃ |
+| Left / right | B₀ | B₁ | B₂ | B₃ |
 |---|---|---|---|---|
 | A₀ | C₀ | C₁ | C₂ | **C₃** |
 | A₁ | C₁ | C₂ | **C₃** | C₄ |
@@ -31,17 +27,13 @@ A(t)B(t)&=C_0+C_1t+\cdots+C_6t^6.
 C_3=A_0B_3+A_1B_2+A_2B_1+A_3B_0.
 ```
 
-全係数を求めるには 1 + 2 + 3 + 4 + 3 + 2 + 1 = **16回**。必要なのは各斜めの和なので、16個の積を個別に求める手間を省ける。
+The four bold positions contribute to $C_3$. Across all diagonals the counts sum to $1+2+3+4+3+2+1=16$. Only the diagonal sums matter.
 
-## なぜ7回で足りるのか
+## Evaluation and interpolation
 
-積の次数は高くても6。各成分を見れば、6次以下の多項式は異なる7点の値で一意に決まる。ここでは1点を最高次係数で置き換える。最高次が分かれば、その項を引いた残りは5次以下なので6点で十分である。
+The degree is at most six. Take the leading coefficient separately and subtract its contribution. Six distinct evaluations determine the remaining degree-five polynomial entry by entry. Combine the left and right inputs with the same weights, multiply in order and reuse each product across the outputs.
 
-1. 左右それぞれの4枚を、下表の重みで足して1枚にする。
-2. 左でできた行列を右でできた行列に掛ける。これを7行分行う。行列の順序は変えない。
-3. 得た7枚を、出力ごとに異なる重みで足し合わせて C₀〜C₆ を復元する。これが補間である。
-
-| [係数表](products.json)の順 | 評価点 | 左の行列を作る式 | 得られる行列積 |
+| [Row](products.json) | Point | Left combination | Product |
 |---|---:|---|---|
 | P₁ | 1 | A₀ + A₁ + A₂ + A₃ | C₀ + C₁ + … + C₆ |
 | P₂ | 0 | A₀ | C₀ |
@@ -51,21 +43,21 @@ C_3=A_0B_3+A_1B_2+A_2B_1+A_3B_0.
 | P₆ | −1/2 | −8A₀ + 4A₁ − 2A₂ + A₃ | 64 C(−1/2) |
 | P₇ | 2 | A₀ + 2A₁ + 4A₂ + 8A₃ | C(2) |
 
-ここで C(t) は積 A(t)B(t)。右の行列にも同じ重みを使う。∞ は最高次係数だけを取り出す記号。P₆ は左右をそれぞれ −8 倍して入力側の分数を消し、積に掛かった64倍を復元時に戻す。
+Here $C(t)=A(t)B(t)$. Infinity selects the leading term. Row six scales each input by −8 to clear fractions. Reconstruction compensates for the factor 64.
 
-### 例として C₃ を復元する
+## Recovering the middle coefficient
 
-[products.json](products.json) の各行は `[左の重み4個, 右の重み4個, 出力の重み7個]`。最後の配列の**先頭から4個目**を7行分読むと、次の式が得られる。
+Each [row](products.json) stores four left, four right and seven output weights. The fourth output weight from each row gives
 
 ```math
 C_3=\frac{7P_1-45P_2-45P_3-27P_4+P_5+P_6}{18}.
 ```
 
-P₇ の重みは0なので、C₃ の式には現れない。この式を展開すると、先ほどの太字4か所だけが係数1で残る。ほかの12か所は係数0になる。残る6枚の出力にも 同じ7枚の積を使い回す ため、出力が増えても行列積を追加する必要はない。
+The seventh weight is zero. Expanding leaves four terms of weight one and twelve zeros. The other outputs reuse the same seven products.
 
-## 小さな例で試す
+## A scalar example
 
-行列を1×1にすると、手で確かめられる。このディレクトリで次の例を実行する。Python標準ライブラリだけで、保存された係数表を有理数のまま使える。
+Run this exact standard-library example here.
 
 ```python
 import sys
@@ -81,52 +73,46 @@ assert c[3] == 1*8 + 2*7 + 3*6 + 4*5 == 60
 assert schedule(cubic(), outputs=4)(a, b) == c[:4]
 ```
 
-例えば P₁ は (1 + 2 + 3 + 4) × (5 + 6 + 7 + 8) = 260。同じように計算すると、P₁〜P₇ は順に **260、5、32、4、989、44、5,341** となる。上の式で C₃ を復元すると、直接計算と一致する。
+The first evaluation gives $(1+2+3+4)(5+6+7+8)=260$. The products are 260, 5, 32, 4, 989, 44 and 5,341.
 
 ```math
 C_3=\frac{7\cdot260-45\cdot5-45\cdot32-27\cdot4+989+44}{18}
    =\frac{1080}{18}=60.
 ```
 
-行列での実行例は [measure.py](../../benchmarks/measure.py) の `table7` を参照。
+See `table7` in [measure.py](../../benchmarks/measure.py) for matrices.
 
-## どんな場面で使えるか
+## Applications
 
-| 求めるもの | 直接計算 | この方法 |
+| Output | Direct | Interpolation |
 |---|---:|---:|
-| 積の全係数 C₀〜C₆ | 16積 | 7積 |
-| 1方向の3階微分までに使う C₀〜C₃ | 10積 | 7積 |
-| [4タップフィルタの連続4位置](../../convolution/four-tap/README.md) | 16積 | 7積 |
+| All seven | 16 | 7 |
+| Through order three | 10 | 7 |
+| [Four filter positions](../../convolution/four-tap/README.md) | 16 | 7 |
 
-**自動微分。** 左右に関数値、一次導関数、二次導関数の半分、三次導関数の6分の1を入れる。積の一次・二次・三次導関数は C₁、2C₂、6C₃ になる。高次の C₄〜C₆ は復元しなくてよい。入力が3次で打ち切られているため、4階以上の導関数まで正しく求まるとは限らない。
+For derivatives divide input derivatives by factorials. Recover the first three as $C_1,2C_2,6C_3$. Higher coefficients need additional input data for general functions. For filtering swap right and output weights to map four filter and seven signal matrices to four positions without transposing matrices.
 
-**フィルタ。** 右入力と出力の重みを交換すると、4枚のフィルタと7枚の信号から4位置の出力を一度に求められる。行列自体の転置は不要。
+## Timing and accuracy
 
-## 実際に速くなるか
+[Measurements](../../benchmarks/README.md) from [raw data](../../benchmarks/cpu.csv) use macOS arm64, float64 and the same BLAS. Medians cover three inputs and three runs each, including linear maps.
 
-保存済みの [CPU測定](../../benchmarks/README.md) を[生データ](../../benchmarks/cpu.csv)から集計した。macOS arm64、float64、同じBLASを使用。各条件は3組の入力を各3回測った中央値。入力の線形結合と出力の復元も時間に含む。
-
-| 正方行列の一辺 | 全係数・直接16積 | 全係数・7積 | 7積が速かった回数 | 0〜3次だけ・直接10積 → 7積 |
+| Side | Direct 16 | Seven | Wins | Truncated 10 → 7 |
 |---:|---:|---:|---:|---:|
 | 256 | **1.576 ms** | 1.661 ms | 2 / 9 | 0.959 → 1.435 ms |
 | 512 | 13.559 ms | **9.515 ms** | 9 / 9 | 8.151 → 8.431 ms |
 | 768 | 38.877 ms | **24.232 ms** | 9 / 9 | 24.589 → 22.556 ms |
 
-768角で全係数を求めると約1.60倍。512角では、全係数なら速くなり、0〜3次だけなら少し遅くなった。直接計算で省ける積が多いほど、補間の負担が相対的に大きい。行列サイズに対する計算量の指数は変わらない。
+At 768, all outputs speed up by about 1.60×. At 512 the full calculation benefits while the truncated one slows slightly. The exponent in matrix size is unchanged.
 
-**精度に注意。** [桁落ちの反例](../../benchmarks/cancellation.py)では、左が 1 + 2⁻⁷⁰ t、右が 1 のとき、一次係数の正解は約 8.47 × 10⁻²²。倍精度の7積版では約 −5.90 × 10⁻¹⁷ になり、符号まで変わる。小さい係数が重要な場合は直接計算や高精度演算でも照合する。
+[Cancellation example](../../benchmarks/cancellation.py) for $1+2^{-70}t$ times 1 gives a first coefficient near $-5.90\cdot10^{-17}$ in binary64 instead of $8.47\cdot10^{-22}$. Check small coefficients directly or at higher precision.
 
-## 新規性と検証範囲
+## Prior work and verification
 
-**既知の手法。** 評価と補間は Toom–Cook 型の方法で、行列多項式への利用も [Hyun・Neiger・Schost（2019年、2ページ）](https://arxiv.org/pdf/1905.04356#page=2) に記載がある。[Nanniyur・Jayanti（2026年）](https://arxiv.org/abs/2603.14038) は整数の評価点を使う Toom–Cook の正しさを形式化している。
+[Hyun, Neiger and Schost](https://arxiv.org/pdf/1905.04356#page=2) describe polynomial matrix interpolation. [Nanniyur and Jayanti](https://arxiv.org/abs/2603.14038) formalize integer-point Toom–Cook. A shared-product search supplied the rational rows. Identifying the points and applying them to matrices, derivatives and filtering came later. The seven-product principle is known.
 
-**この記録で得たもの。** 複数の計算で共有できる積を探した結果が、上の7組の有理係数だった。後から評価点と倍率を読み解き、行列積、微分、フィルタに適用した。7積そのものを新しい発見とは数えない。
+The seven nonempty disjoint diagonals give seven independent outputs in the whole-matrix bilinear model. Truncation needs a [different lower bound](../../bilinear-complexity/weighted-triangle/README.md). [check.py](check.py) checks 112 full and 64 truncated coefficients. Lean verifies the [cleared identities](../../lean/Proofs/Cubic.lean) and [lower bound](../../lean/Proofs/Rank.lean).
 
-**最小性。** 左右の行列の線形結合どうしを掛け、結果を線形結合するモデルを考える。表の7本の斜めはそれぞれ少なくとも1個の項を持ち、項を共有しない。よって7個の出力は独立で、6個以下の積の線形結合では全てを表せない。これは全7出力の下限である。0〜3次だけを残す場合の下限には、[打ち切り畳み込みの別の証明](../../bilinear-complexity/weighted-triangle/README.md)が必要となる。行列内部の分割や実行時間の下限は扱わない。
-
-- [check.py](check.py) は16個の入力ペアについて全7出力の112係数と、打ち切り時の64係数を有理数で照合する。
-- Leanでは[分母を払った全7出力の恒等式](../../lean/Proofs/Cubic.lean)と[7積の下限](../../lean/Proofs/Rank.lean)を検証した。積の左右を交換する必要はない。
-- [7組の有理係数](products.json) を使用した。
+The [seven pairs of linear forms](products.json) were recorded on 28 December 2026.
 
 ```sh
 python3 -E -B -S check.py
@@ -134,6 +120,4 @@ python3 -E -B -S ../../benchmarks/summary.py
 python3 -E -B -S ../../benchmarks/cancellation.py
 ```
 
-## 同じ7積を印の照合に使う
-
-[空白を含む2列の照合](../../convolution/typed-match/README.md)では各印を整数に置き換え、この係数表から7位置の積和を一度に求める。重なりが1件だけならその種類も判別できる。長さ4の入力を全65,536組で検査した。
+[Typed overlap](../../convolution/typed-match/README.md) uses the same table to identify a unique match. All 65,536 pairs of length-four inputs were checked.

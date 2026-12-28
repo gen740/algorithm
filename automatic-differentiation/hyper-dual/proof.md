@@ -1,17 +1,16 @@
-# 7積で何が減るか
+# Arithmetic savings of the seven-product plan
 
-入力は $m\times k$ の行列4枚 $(a,b,c,d)$ と $k\times n$ の4枚 $(e,f,g,h)$。
-$X^2=Y^2=0$ で $X,Y$ は係数と可換な変数とする。たとえば $a$ は関数値、$b,c$ は異なる方向の微分、$d$ は混合二階微分である。両辺が既に微分された中間結果でも使える。
+The left matrices $(a,b,c,d)$ have shape $m\times k$, the right $(e,f,g,h)$ shape $k\times n$. Variables commute with coefficients and satisfy $X^2=Y^2=0$. Both inputs can carry mixed derivatives.
 
-## 恒等式
+## Identity
 
-$(a+bX+cY+dXY)(e+fX+gY+hXY)$ の4成分は
+The four components of $(a+bX+cY+dXY)(e+fX+gY+hXY)$ are
 
 $$
 P=ae,\quad L=be+af,\quad M=ce+ag,\quad H=ah+de+bg+cf.
 $$
 
-任意の非零の倍率 $s,t$ で次の7積を計算する。
+For any nonzero scales $s,t$ use
 
 $$
 P,\quad ah,\quad de,\quad
@@ -19,56 +18,39 @@ U_\pm=(sb\pm tc)(sf\pm tg),\quad
 W_\pm=(a+sb\pm tc)(e+sf\pm tg).
 $$
 
-展開すると $U_+-U_-=2st(bg+cf)$、
-$V_\pm=W_\pm-U_\pm=P+sL\pm tM$。従って
+Expansion gives $U_+-U_-=2st(bg+cf)$ and $V_\pm=W_\pm-U_\pm=P+sL\pm tM$. Thus
 
 $$
 L=(V_++V_--2P)/(2s),\quad M=(V_+-V_-)/(2t),\quad
 H=ah+de+(U_+-U_-)/(2st).
 $$
 
-積の左右を交換していない。倍率を入力から決めても、この恒等式は各入力で成立する。
-二つの $V$ を先に $W_\pm-(U_\pm+P)$ に変更すれば、$L$ の式から $2P$ を省ける。これが centered 版である。
-この議論は厳密算術のもので、浮動小数点の加算順序が結果に影響する。
+Order is preserved even with input-dependent scales. Centering instead uses $W_\pm-(U_\pm+P)$ and omits $2P$ when recovering $L$. Floating-point addition order matters.
 
-## 古典的な密行列積の演算数
+## Classical dense cost
 
-各長さ $k$ の内積に $k$ 乗算と $k-1$ 加算を課す。減算は加算1回、FMAは乗算1回と加算1回に分ける。
-入力と出力を通常基底で受け渡しする。$V=mkn,\ S=mk+kn,\ C=mn$ とする。
+Charge $k$ multiplies and $k-1$ adds per dot. Split FMAs. Write $V=mkn,S=mk+kn,C=mn$.
 
-| 対象 | 双線形部分の乗算 | 定数乗算 | 加減算 |
+| Method | Bilinear multiplies | Scales | Add/sub |
 |---|---:|---:|---:|
-| 標準則 | $9V$ | $0$ | $9V-4C$ |
-| 7積 | $7V$ | $4S+6C$ | $7V+4S+C$ |
-| 7積 centered | $7V$ | $4S+6C$ | $7V+4S+2C$ |
+| Direct | $9V$ | $0$ | $9V-4C$ |
+| Seven | $7V$ | $4S+6C$ | $7V+4S+C$ |
+| Seven centered | $7V$ | $4S+6C$ | $7V+4S+2C$ |
 
-標準則の内積の外に $5C$ 回の加算がある。7積では入力の正負2組を各要素2定数倍と1加算で作り、さらに $a,e$ を足すので $4S$ 定数倍と $4S$ 加算。
-出力では3組の線形結合で $6C$ 定数倍と $3C$ 加算、$V$ の減算2回、$V$ 同士の加算1回、$H$ への加算2回で追加 $5C$ 加算となる。centered 版は $C$ 回増える。
-係数が1の場合も同じ単価を課す。
-
-したがって **双線形部分の乗算が $2V$ 減少**する。加減算と定数乗算を含む削減数は
+Direct reconstruction adds $5C$. Seven uses $4S$ each of scaling and addition on input. Reconstruction takes $6C$ scales and $8C$ additions, one more per entry if centered. Count even unit scales. Bilinear multiplications fall by $2V$. Total savings are
 
 $$
 (18V-4C)-(14V+8S+7C)=4V-8S-11C .
 $$
 
-一辺 $N$ の正方行列では $N^2(4N-27)$。この算術モデルでは $N\ge7$ で正になる。
-$N=1024$ のとき双線形乗算は 9,663,676,416 → 7,516,192,768、合計は 19,323,158,528 → 15,056,502,784。
-**どちらも $\Theta(N^3)$** で、改善するのは先頭係数である。
+At 1,024, multiplications fall from 9,663,676,416 to 7,516,192,768 and total operations from 19,323,158,528 to 15,056,502,784. Both remain cubic. Timings include scale selection scanning $3S$ entries, comparisons, exponent handling and copies outside these totals.
 
-この式では倍率を選ぶための絶対値、最大値比較、指数処理、スカラー係数の準備、コピーを数えていない。単一タイルの最大値取得は $3S$ 要素の走査で、各配列の最大値が分かれば係数の準備は定数時間。実測では全て含めた。CPUの命令数、任意のAD実装の下限、特殊なゼロ入力での最良手順を述べるものではない。
+## Tiling
 
-## 分割したとき
-
-行・列・内積軸をそれぞれ $I,J,R$ 区間に分割する。各ブロックの体積の合計は
-$\sum_{i,j,r}m_i k_r n_j=mkn$。呼び出しは $7IJR$ 回になっても、双線形乗算はちょうど $7V$ 回である。
-部分出力の和に $4(R-1)C$ 加算を使うので、標準則に対する総乗加算の削減は
+With $I,J,R$ row, column and contraction intervals the volumes still sum to $mkn$. The $7IJR$ calls cost $7V$ bilinear multiplications. Partial sums add $4(R-1)C$, leaving savings of
 
 $$
 4V-8(Jmk+Ikn)-11RC .
 $$
 
-区間数が増えすぎれば負になる。centered 版は右辺からさらに $RC$ を引く。
-任意精度整数版は同じ7積を使うが、ビット単位の費用はこのモデルの外である。
-
-[check.py](check.py) は実装と共有する [計算手順](formulas.py) を、順序付き基底対および演算を数える仮想行列で実行する。一般の寸法については上の式で証明し、125通りの寸法で実装との一致を検査する。
+Subtract another $RC$ for centering. Excess splitting can erase the gain. Integer bit complexity is outside this model. [Checker](check.py) tests the [same schedule](formulas.py) on ordered bases and counting matrices at 125 shapes.

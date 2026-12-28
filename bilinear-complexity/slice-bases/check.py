@@ -102,16 +102,16 @@ def wrap():
 
 
 def index(rows):
-    lines = ["# 低階数の基底で改善した89問", "",
-             "[比較条件](README.md) · [保存した係数表](tables.jsonl) · [形式証明](../../lean/Proofs/SliceData.lean)", "",
-             "番号はデータの index。形状は左・右・出力の長さ。倍率は整数係数表が返す答えの倍率で、最小の倍率とは限らない。"
-             "最小性はこの表の構成と同数の独立な行を証明できた場合に記した。"
-             "追加分析の [19番](../../convolution/punctured-xor/README.md) と [272番](permutations.md) は別に集計する。", "",
-             "| 番号 | 課題 | 形状 | 保存最良 | 基底変換後 | 倍率 | 最小性 |",
+    lines = ["# 89 improvements from low-rank bases", "",
+             "[Comparison](README.md) · [Tables](tables.jsonl) · [Proofs](../../lean/Proofs/SliceData.lean)", "",
+             "IDs index the data. Shapes give the left, right and output lengths. The scale is the factor returned by the integer plan and may exceed the minimum. "
+             "A matching number of independent rows certifies optimality. "
+             "The later analyses of [19](../../convolution/punctured-xor/README.md) and [272](permutations.md) are separate.", "",
+             "| ID | Problem | Shape | Previous best | New basis | Scale | Minimum |",
              "|---:|---|---|---:|---:|---:|---|"]
     for r in rows:
         if "products" in r:
-            label = "一致" if r['minor'] else "未判定"
+            label = "proved" if r['minor'] else "open"
             shape = "×".join(map(str,r["shape"]))
             lines.append(f"| {r['index']} | {r['topic']} | {shape} | {r['base']} | {r['cost']} | {r['scale']} | {label} |")
     return "\n".join(lines)+"\n"

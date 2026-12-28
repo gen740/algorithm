@@ -1,53 +1,43 @@
-# 重なりが1か所だけなら、どの種類の対かまで読む
+# Identifying a unique typed overlap with one convolution
 
-[全分野の一覧](../../README.md) · [元の67判定](joint.tsv) · [再現](check.py) · [Lean](../../lean/Proofs/TypedMatch.lean)
+[Home](../../README.md) · [67 predicates](joint.tsv) · [Checks](check.py) · [Lean](../../lean/Proofs/TypedMatch.lean)
 
-3種類の印と空白からなる2列をずらして重ねる。印のある位置同士が重なるたびに、その種類の対を1件と数える。**一致が0件か、1件ならどの対か、複数なら集計値の余り**を全てのずれで知りたい。左右の順序を区別しないので、対は6種類。印が異なることも1件に数える。
+Shift two strings with three marks and a blank. Any two marks count, even different ones. Encode A, B, C as **7, 5, 6**, blanks as zero. Reverse the right string and convolve once over integers.
 
-印 A、B、C を **7、5、6**、空白を0に変える。右の列を反転して整数の畳み込みを1回計算する。各位置の答えは次の表だけで読める。
-
-| 出力の整数 | 読み方 |
+| Sum | Meaning |
 |---|---|
-| 0 | 重なりなし |
-| 49、42、35、36、30、25 | 順に AA、AC、AB、CC、CB、BB が1件だけ |
-| 50以上 | 2件以上。整数を6で割った余りも保持する |
+| 0 | Empty |
+| 49, 42, 35, 36, 30, 25 | Exactly one AA, AC, AB, CC, CB or BB respectively |
+| ≥50 | Multiple. Retain residue modulo six |
 
-例えば `A・B・` と `・CB・` をそのまま重ねると、3文字目の BB だけなので25。右列を1文字左にずらすと AC だけで42。`A・B・` と `C・A・` なら 42 + 35 = 77 で複数と分かる。2件なら最小でも 25 + 25 = 50。**配列がどれほど長くても1件との取り違えがない。** 位置や複数件の内訳は復元しない。
+`A.B.` against `.CB.` gives BB and 25. Shifting the right string left gives AC and 42. Against `C.A.` the sum is 77. Two events cost at least 50 at any length. The sum need not recover positions or multiplicities.
 
-## 元の探索から何を引き継いだか
+## Origin
 
-開発時の問題は費用 A = 0、B = 1、C = 2 の経路を結合し、合計費用が最小の経路の費用と本数を答えるものだった。探索器は4本までの答えから **19、5、18** という符号を選んだ。その後、同じ積和から本数を制限せずに答えられる状態機械を列挙して得たのが [67行の表](joint.tsv)。今回、表を固定し、必要な情報を読み直して符号を小さくした。配列照合への解釈と以下の最小値の検討は追試である。
+For paths with costs 0,1,2 the original search chose (19,5,18) to recover the minimum and tie count through four paths. Later enumeration produced [67 predicates](joint.tsv) for unlimited length. The smaller code preserves them. There are 63 nonempty subsets of pair types to test for unique membership, plus presence, parity, residue modulo three and parity distinguishing empty. The old and new codes agree modulo six.
 
-* 63行は6種から空でない部分集合を選び「重なりがただ1件で、かつその集合の中か」を調べる。空のときも区別する。例えば異種同士だけを許す判定なら AC、AB、CB を選ぶ。
-* 残る4行は有無、積和の偶奇、3で割った余り、空を区別する偶奇。元の19、5、18と新しい7、5、6は対応する値が6を法として等しい。積和の偶奇と3で割った余りも保たれる。
+Exactly thirteen joint outputs occur, one empty, six singleton and six multiple residues. Two through seven BB events realize every multiple residue. [Checker](check.py) verifies all 78 transitions on six inputs. Blanks are ignored. These predicates share one state machine.
 
-全出力の組は、空1通り、1件の6通り、複数の余り6通りで**ちょうど13通り**。複数のどの余りも BB を2～7回重ねれば現れる。13通りの出力が異なるので同時に答える状態機械には13状態が必要である。[検査](check.py)は初期状態から表の全行を同時に動かし、13状態 × 6入力の全78遷移でこの説明と一致することを確かめる。空白は無視する。67件の独立した発見とは数えない。
+## Also recovering minimum cost and ties
 
-## 追加で最小費用と本数を要求するとどうなるか
+Use identical positive integer codes on both sides and decode only the sum. Always require all predicates at arbitrary length.
 
-左右で同じ正の整数符号を使い、空白を0とする。復号に使えるのは積和1個だけ。67判定は常に任意本数で要求し、さらに元の費用の問題も表の本数まで正しく解く。各行は独立に最小化した。
-
-| 費用も答える範囲 | 最小の最大符号 | 達成例 (A, B, C) | 最大の単一積 |
+| Additional cost range | Minimum maximum | A, B, C | Largest single |
 |---|---:|---|---:|
-| 1本まで | 7 | (7, 5, 6) | 49 |
-| 2本まで | 12 | (7, 11, 12) | 144 |
-| 3本まで | 18 | (11, 13, 18) | 324 |
-| 4本まで | 19 | (19, 5, 18) | 361 |
+| 1 | 7 | 7,5,6 | 49 |
+| 2 | 12 | 7,11,12 | 144 |
+| 3 | 18 | 11,13,18 | 324 |
+| 4 | 19 | 19,5,18 | 361 |
 
-**境界の反例。** (7, 5, 6) では AA と AB の和も、AC が2本の和も84になる。前者の最小費用は0で1本、後者は2で2本。元の符号を置き換えてよいかは、後段が何を読むかで決まる。
+With (7,5,6), AA + AB and two AC events both yield 84. Their minima and tie counts differ.
 
-<details>
-<summary>任意本数の保証と、最大値19までの全探索を再現する</summary>
+## Verification
 
-1. 6個の単一積が異なり、いずれも2個以上の積の和で書けないことを検査する。正の値しか足さないので最大の単一積まで到達可能な和を作れば判定が完了する。最大符号6以下の正整数3種は、昇順に並べた全20組で、1件と別の1～3件が衝突する。[Lean の `smaller` と `noSmall`](../../lean/Proofs/TypedMatch.lean) がこの衝突と復号不能を証明する。並べ替えは6種類の対の名前を置換するだけで、同じ値を2種に付ければ1件同士で衝突する。
-2. 候補の6積を最大公約数で割ったものを w、元の6積を v とする。任意の本数で元の余りが決まる必要十分条件は、ある整数 k について全成分で k w ≡ v (mod 6) となること。十分性は和を取れば分かる。必要性は w との内積が0になる整数ベクトルを正負に分けると、同じ積和を与える2列ができるため。従ってそのベクトルと v の内積は6の倍数。ベズーの等式から w との内積が1の整数ベクトル u を取る。各単位ベクトルから対応する w の値の u 倍を引くと、先の性質から k = u と v の内積でよい。
-3. 1～19から異なる正整数を順序付きで選んだ5,814組を調べる。上の2条件を通った候補に、4本までの全多重集合を順に加えて復号の衝突を探す。19で全条件を満たす例があるので、より良い解はこの範囲に入る。2～4本の行はPython全列挙による結果。
-4. [`recover`](../../lean/Proofs/TypedMatch.lean) は (7, 5, 6) で任意の対の列から13状態の番号を復元できることを証明する。67行との対応付けはPythonで検査する。さらに長さ4なら空白を含む全65,536組について、[既存の7積](../../matrix-multiplication/cubic-polynomial/README.md)で復元した7位置の積和と状態を直接計算と比較する。
+1. Require distinct single products unreachable by sums of two or more. Positivity bounds the reachable-sum test by the largest singleton. [smaller and noSmall](../../lean/Proofs/TypedMatch.lean) prove collisions for the twenty sorted triples bounded by six. Equal codes already collide.
+2. Divide the six candidate products by their gcd to get w. Let v be the six original products. Recovering residues for arbitrary lengths is equivalent to $kw\equiv v\pmod6$ for some integer k. Sufficiency follows by summing. Split any integer relation on w into positive and negative parts. Their equal sums force the same residue for v. Take $u\cdot w=1$ by Bézout and apply this to $e_i-w_i u$ to obtain $k=u\cdot v$.
+3. Enumerate 5,814 ordered distinct triples up to 19, then test all multisets through four events. A feasible maximum of 19 bounds the search. Python establishes the last three rows.
+4. [recover](../../lean/Proofs/TypedMatch.lean) proves decoding for arbitrary lists. Python checks the 67 rows and all 65,536 length-four pairs against [seven products](../../matrix-multiplication/cubic-polynomial/README.md).
 
-`python3 -E -B -S convolution/typed-match/check.py` をルートで実行する。元表は [joint.tsv](joint.tsv)。列の順は AA、AC、AB、CC、CB、BB。各行の初期状態は0で、`operation` の現在状態の行と `labels` が指定する列を読む。
+Run `python3 -E -B -S convolution/typed-match/check.py`. Start at state zero and index `operation` by state and `labels` in the pair order above.
 
-</details>
-
-## 関連研究と限界
-
-[Bringmann・Fischer・Nakos の疎な非負畳み込み](https://arxiv.org/abs/2107.07625)は、出力の非零成分を少ない計算で復元する問題を扱う。ここで最小化したのは指定された判定を一つの積和から復元するための符号の最大値。任意長の畳み込み自体の計算量は削減していない。最大の重なりが n 件なら積和は最大 49n で、補間の途中にはさらに広い整数が必要になり得る。固定幅のオーバーフローを許す実装には証明を適用できない。
+[Bringmann, Fischer and Nakos](https://arxiv.org/abs/2107.07625) address sparse nonnegative convolution. Here the objective is maximum code. Up to n overlaps need sums through 49n and possibly wider intermediates. Overflow invalidates the proof.
