@@ -8,6 +8,9 @@
 
 | 分野 | 比較する主張 | 比較の限界 |
 |---|---|---|
+| [4方向の混合微分](automatic-differentiation/four/README.md) | 3者に束ねた W 状態4組の対称40項と共通分母8の40積 | [既報の一般式](https://arxiv.org/abs/2512.05828)から得られる48を下回る。12軸のままのランクは別問題。33〜40のどこが最小か未決定 |
+| [森での最小性](automatic-differentiation/forest/README.md) | 頂点・辺・孤立点と左右の二階入力で決まる厳密な積数 | 消去法は既知。14件は事後選択で、軸交換の例も含む |
+| [欠損XORの境界ランク](convolution/dense-xor/README.md) | 欠損数による条件、16点で各5点を除く場合 | 分割定理から得る厳密ランクと、行列化で得る境界ランクは根拠が異なる |
 | [低階数の基底と置換の合成](bilinear-complexity/slice-bases/README.md) | 281問での独立検算と、行列積の共有による10→9積 | [基底を選ぶ原理、置換の9積はいずれも既知](bilinear-complexity/slice-bases/prior-art.md)。4枚の因子共有の検出手順は初出未確認 |
 | [1点を除いたXOR畳み込み](convolution/punctured-xor/README.md) | 任意次元での最小値。別の6例に区間和と例外処理で除算なしの構成 | [最小値は既存の交換条件とゼロ埋めから導ける](bilinear-complexity/slice-bases/prior-art.md)。整数構成の最小性は未確定 |
 | [3点の反周期畳み込み](convolution/wrap-three/README.md) | [非零整数倍率により最小4積と5積を区別](lean/Proofs/Wrap.lean) | 体上の下限は既知。倍率ごとの同じ記述は未確認だが、既存原理から短く導出できる |

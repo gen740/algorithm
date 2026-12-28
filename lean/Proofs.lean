@@ -53,3 +53,11 @@ import Proofs.Slice
 import Proofs.SliceData
 import Proofs.Puncture
 import Proofs.SliceExtra
+import Proofs.Four
+import Proofs.Forest
+import Proofs.ForestTable
+import Proofs.ForestData
+import Proofs.FourBound
+import Proofs.Dense
+import Proofs.ForestUpper
+import Proofs.FourOrdered

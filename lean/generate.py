@@ -335,6 +335,14 @@ def products():
     circuit("Windows",pr.windows(),lambda i,j,k:i+k==j)
     dual=lambda i,j,k:i&j==0 and i|j==k
     circuit("Triple",trace(pr.triple,8,16),dual)
+    sys.path.insert(0, str(root / "automatic-differentiation/four"))
+    import four
+    table = [(w,w,[Q(c*x,24) for x in reversed(w)]) for c,w in four.terms()]
+    assert len(table) == 40
+    circuit("Four",table,dual)
+    ordered = [(u,v,[Q(x,8) for x in w]) for u,v,w in four.ordered()]
+    assert len(ordered) == 40
+    circuit("FourOrdered",ordered,dual)
     circuit("Affine",trace(pr.affine,3,5),dual)
     from formulas import seven_graph
     for centered in (True,False):
@@ -360,6 +368,9 @@ if __name__ == "__main__":
         sys.argv.append("--check")
     subprocess.run([sys.executable, "-E", "-B", "-S",
                     str(root / "bilinear-complexity/slice-bases/render.py"),
+                    *(["--check"] if "--check" in sys.argv else [])], check=True)
+    subprocess.run([sys.executable, "-E", "-B", "-S",
+                    str(root / "automatic-differentiation/forest/render.py"),
                     *(["--check"] if "--check" in sys.argv else [])], check=True)
     recursive()
     stress()

@@ -2,7 +2,7 @@
 
 [全分野の一覧](../README.md) · [定理を読み込むファイル](Proofs.lean) · [公理の監査](audit.py)
 
-**461件の名前付き定理・補題を検査し、429件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
+**535件の名前付き定理・補題を検査し、503件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
 
 | 特に調べたい問い | 定理と範囲 |
 |---|---|
@@ -57,6 +57,9 @@ python3 -E -B -S audit.py
 | [ヘッセ行列と部分出力](../automatic-differentiation/higher-jets/proof.md) | [Hessian](Proofs/Hessian.lean) が任意の出力集合の下限と、全対角または全混合を含む場合の達成条件を証明 | 対角と混合が両方欠ける場合の一般的な達成、解析学上の積の微分則 |
 | [任意方向の混合二階微分](../automatic-differentiation/mixed-jets/README.md) | [Jet](Proofs/Jet.lean) が係数仕様、[JetLower](Proofs/JetLower.lean) が全ての体での下限、[JetUpper](Proofs/JetUpper.lean) が標数2以外の最小性 | 標数2の上限、Python実装そのもの、解析学上の積の微分則 |
 | 一次入力の混合微分 | [Optimal](Proofs/Optimal.lean) の `five` が有理数上の最小積数5を証明。[Affine](Proofs/Affine.lean) で実装由来の全成分も検査 | 浮動小数点での特殊化 |
+| 4方向の全16成分 | [Four](Proofs/Four.lean) と [FourOrdered](Proofs/FourOrdered.lean) で40積2通り、[FourBound](Proofs/FourBound.lean) は非零の台から33積以上 | 正確な最小積数と数値安定性 |
+| 森の混合二階 | [上限の線形包](Proofs/ForestUpper.lean)・[葉を除く下限](Proofs/Forest.lean)。[有限表への適用](Proofs/ForestTable.lean)と[14上限・11最小値](Proofs/ForestData.lean) | グラフから葉の順序への変換、残る3表の別定理への照合 |
+| 各軸で欠けるXOR | [Dense](Proofs/Dense.lean) でWalsh上限、次元条件からの計数、3成分射影の階数による下限 | [一般の十分条件と16点への適用](../convolution/dense-xor/README.md)に使う外部定理・極限・有限検査 |
 | 3方向の混合微分 | [Triple](Proofs/Triple.lean) の全8出力で16積の構成を検査。[Substitution](Proofs/Substitution.lean) の `squareZero` を最高添字7に適用すると15積以上 | 15積が可能かの判定 |
 | [二つの隅をまとめる畳み込み](../convolution/folded-patch/README.md) | [Scale](Proofs/Scale.lean) と [Patch](Proofs/Patch.lean) で2変数の正確な倍率条件と最小8積・9積の境界 | 3変数以上の共通倍率の最小値 |
 | [印の照合](../convolution/typed-match/README.md) | [TypedMatch](Proofs/TypedMatch.lean) で任意長の復元と小さい符号の衝突 | 67行との照合、追加の費用条件下での全探索はPython |
