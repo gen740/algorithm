@@ -5,6 +5,7 @@ import json
 import lzma
 import gzip
 import struct
+import subprocess
 import sys
 
 base = Path(__file__).resolve().parent
@@ -357,6 +358,9 @@ if __name__ == "__main__":
     out.mkdir(exist_ok=True)
     if "--prepare" in sys.argv:
         sys.argv.append("--check")
+    subprocess.run([sys.executable, "-E", "-B", "-S",
+                    str(root / "bilinear-complexity/slice-bases/render.py"),
+                    *(["--check"] if "--check" in sys.argv else [])], check=True)
     recursive()
     stress()
     products()

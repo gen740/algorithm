@@ -2,11 +2,13 @@
 
 [全分野の一覧](../README.md) · [定理を読み込むファイル](Proofs.lean) · [公理の監査](audit.py)
 
-**301件の名前付き定理・補題を検査し、269件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
+**461件の名前付き定理・補題を検査し、429件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
 
 | 特に調べたい問い | 定理と範囲 |
 |---|---|
 | 全順序の入力で整列し、重複を含む値が保存されるか | [共通定理 `certified`](Proofs/Order.lean)。[35入力](Proofs/Sort35.lean)、[36入力](Proofs/Sort36.lean)、[49入力](Proofs/Sort49.lean)、[100入力28段](Proofs/Sort100.lean)、[100入力26段](Proofs/Sort100D26.lean)の `sorting` に適用 |
+| 置換の合成で9積は最小か | [Relabel.minimum](Proofs/Relabel.lean) が有理数上で8積を排除し、9積の構成を検算 |
+| 1点を除いたXORで積が減るか | [Puncture.minimum](Proofs/Puncture.lean) が2ビット以上で非零の1点を除くとき、全成分と同数の積が必要と証明 |
 | 微分の次数を上げたときにも最小値が分かるか | [JetsAny.minimum](Proofs/JetsAny.lean) で低次部分の次数の和が出力次数になる場合を証明。[FullLine.cubic](Proofs/FullLine.lean) で条件外の反例も証明 |
 | 方向数も混合入力の位置も自由に変えたときの最小積数は | [JetUpper.minimum](Proofs/JetUpper.lean) が標数2以外で任意の正の方向数と左右の任意の入力集合について証明 |
 | 8積の計算で分母に2と3が必須か | [SmallFields.denominators](Proofs/SmallFields.lean) が2変数で必要性と十分性を証明 |
@@ -32,6 +34,8 @@ python3 -E -B -S audit.py
 
 `--prepare` はリポジトリにある圧縮証明書から 5件の `Sort*.lrat` を展開し、生成済みの Lean ソースが元データから再生成した内容と一致するかを検査する。2回目以降は `--check` で読み取りだけの検査もできる。入力を更新したら、引数なしで再生成し、差分を読んだ上でビルドと監査を再実行する。依存キャッシュの取得はビルド時間を短くするための手順。
 
+[281問のデータ](../bilinear-complexity/slice-bases/tables.jsonl)と [SliceData](Proofs/SliceData.lean)・[SliceExtra](Proofs/SliceExtra.lean) の一致も上記の生成検査に含む。大きな整数表は `decide +kernel` で検査するため、初回のビルドには数分かかることがある。
+
 ## 何を証明したか
 
 積数は左右の入力に対する線形形式を一つずつ掛け、結果を線形結合するモデルで数える。行列内部の分割は数えない。長さを最高添字で指定する定理では長さが `n+1` になる。
@@ -41,6 +45,10 @@ python3 -E -B -S audit.py
 | FFT | [FFT](Proofs/FFT.lean) で実・複素の各16行の合計、[Walsh](Proofs/Walsh.lean) で8点の局所変換、実入力の閉じた式と表の一致、1024点の数値 | 生成回路のDFTとの同一性、閉じた式を導く一般の漸化式 |
 | 整列5回路 | 各回路の `size_depth` が個数・段数、`valid` が入出力番号、`wiring` が配線、`noInversion` が逆転の不可能性を検査。[Order](Proofs/Order.lean) で計算の存在・昇順・値の保存を導く | [大規模20回路](../sorting-network/large/README.md)の合成、削除・固定末尾・平均交換回数の下限 |
 | [行列積74形状](../matrix-multiplication/catalogue/README.md)のうち2×7×13 | [Matrix](Proofs/Matrix.lean) でSLPの全26出力と内積の一致、乗算138、加減算724 | 残る73形状のLean化、SLPの構文解析・レジスタ抽出器の正しさ |
+| [基底変換の89問](../bilinear-complexity/slice-bases/README.md) | [Slice](Proofs/Slice.lean) と [SliceData](Proofs/SliceData.lean)・[SliceExtra](Proofs/SliceExtra.lean) が89式と28件の最小性、6つの整数構成を検証 | 元の回路からの抽出、基底探索の過程、比較成績、残りの式の最小性 |
+| [置換の合成](../bilinear-complexity/slice-bases/permutations.md) | [ThreeTerms](Proofs/ThreeTerms.lean)、[BlockBound](Proofs/BlockBound.lean)、[Relabel](Proofs/Relabel.lean) で8積の排除と9積の構成 | 探索での発見過程、倍率6の必要性 |
+| [XORの1点除外](../convolution/punctured-xor/README.md) | [Hole](Proofs/Hole.lean) の一般下限と7成分の最小性、[Puncture](Proofs/Puncture.lean) による任意次元の証明 | 一般の部分集合族での区間式、整数上の最小性 |
+| [反周期の3点](../convolution/wrap-three/README.md) | [Wrap](Proofs/Wrap.lean) の `minimum` が非零整数倍率の全場合を証明 | 他の長さへの拡張 |
 | 二次代数の平方 | [Algebra](Proofs/Algebra.lean) の `discriminant` と `dyadic`、[Cubes](Proofs/Cubes.lean) で全6,561表の単元条件と分類件数 | 基底変換全体、係数環別のランク下限 |
 | 超双対数 | [Optimal](Proofs/Optimal.lean) の `seven` が有理数上の最小積数7を証明。[Seven](Proofs/Seven.lean) と [Centered](Proofs/Centered.lean) は単位倍率、[Algebra](Proofs/Algebra.lean) は任意の非零倍率での成分恒等式、演算数差、正方行列の閾値7 | 演算数モデルの各項を実装から導く証明、有限精度 |
 | 3次多項式 | [Cubic](Proofs/Cubic.lean) の全7出力と [Rank](Proofs/Rank.lean) の `sevenLower` | 応用先のテイラー係数への変換全体 |

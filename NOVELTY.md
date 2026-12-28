@@ -8,6 +8,9 @@
 
 | 分野 | 比較する主張 | 比較の限界 |
 |---|---|---|
+| [低階数の基底と置換の合成](bilinear-complexity/slice-bases/README.md) | 281問での独立検算と、行列積の共有による10→9積 | [基底を選ぶ原理、置換の9積はいずれも既知](bilinear-complexity/slice-bases/prior-art.md)。4枚の因子共有の検出手順は初出未確認 |
+| [1点を除いたXOR畳み込み](convolution/punctured-xor/README.md) | 任意次元での最小値。別の6例に区間和と例外処理で除算なしの構成 | [最小値は既存の交換条件とゼロ埋めから導ける](bilinear-complexity/slice-bases/prior-art.md)。整数構成の最小性は未確定 |
+| [3点の反周期畳み込み](convolution/wrap-three/README.md) | [非零整数倍率により最小4積と5積を区別](lean/Proofs/Wrap.lean) | 体上の下限は既知。倍率ごとの同じ記述は未確認だが、既存原理から短く導出できる |
 | [長方形行列積](matrix-multiplication/catalogue/README.md) | 74形状のうち派生を除く55形状で係数条件ごとの上界を改善。うち7形状は有理数の上界も改善 | 複数の旧回路を部品に使う。記録時の比較表に対する差 |
 | [整列回路](sorting-network/README.md) | 21入力幅の25回路でサイズ・段数を固定した比較。100入力は固定末尾の下界と入力ラベルの最適化も検証 | 同一部品を反復した結果を含む。全体の最適性は未確定 |
 | [FFT](fft/partial-walsh/README.md) | 8点変換の中間値を次段に渡したときの演算数 | 局所恒等式を確認。DFT全体の同一性と実機の効果は未確定 |

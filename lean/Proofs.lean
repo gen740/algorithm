@@ -44,3 +44,12 @@ import Proofs.TopPeel
 import Proofs.TopRank
 import Proofs.JetsAny
 import Proofs.FullLine
+import Proofs.ThreeTerms
+import Proofs.BlockBound
+import Proofs.Relabel
+import Proofs.Hole
+import Proofs.Wrap
+import Proofs.Slice
+import Proofs.SliceData
+import Proofs.Puncture
+import Proofs.SliceExtra
