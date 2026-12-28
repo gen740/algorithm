@@ -15,6 +15,9 @@
 | [Automatic differentiation](automatic-differentiation/) | [3方向の混合微分を16積で計算](automatic-differentiation/triple-dual/) | 有理数による全512係数の検査 |
 | [Convolution](convolution/) | [4タップのフィルタと混合微分](convolution/four-tap/) | 出力軸の交換と35積の検査 |
 | [Bilinear complexity](bilinear-complexity/) | [共通の平方パラメータの全係数を計算](bilinear-complexity/shared-square/) | 一般の変数数での最小積数と必要な分母 |
+| [Bilinear complexity](bilinear-complexity/) | [重み付き打ち切り畳み込みの最小ランク判定](bilinear-complexity/weighted-triangle/) | 7積が使えなかった16件の下限と8積の構成 |
+| [Bilinear complexity](bilinear-complexity/) | [同じ剰余環での観測による復元限界](bilinear-complexity/quotient-observations/) | 539件の再計算と復元不能な10種類 |
+| [Bilinear complexity](bilinear-complexity/) | [整数の2×2×2表と係数制限](bilinear-complexity/integer-cube/) | 6,561表の分類と1,040件の改善 |
 
 [CPU 実測・生データと丸め誤差の反例](benchmarks/)
 
