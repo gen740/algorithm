@@ -2,6 +2,7 @@ from fractions import Fraction as Q
 from itertools import product
 from random import Random
 
+from audit import audit
 from family import eight, nine, general, evaluate
 
 
@@ -60,3 +61,5 @@ for x in product(range(3), repeat=4):
         lines.add(tuple(i*j % 3 for i in x for j in x))
 assert len(lines) == 6
 print("F3: only six rank-one directions for eight coordinates")
+
+audit()
