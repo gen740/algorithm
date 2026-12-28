@@ -13,7 +13,7 @@ class RealGates(Gates):
         n = len(x)
         if n == 1:
             return x
-        step = n // (8 if blocks else 2)
+        step = n // self.radix(n, blocks)
         pieces = [self.walsh_real(x[i : i + step], max(0, blocks - 1)) for i in range(0, n, step)]
         result = [None] * n
         for i, p in enumerate(zip(*pieces, strict=True)):
@@ -120,7 +120,7 @@ def real_dft(values, method="move"):
 def dct_plan(n, method):
     _, dp = count(n, method)
     m = n.bit_length() - 1
-    exponents = range(m // 2 + 1) if method == "move" else (0,)
+    exponents = range(m // 2 + 1) if method in ("move", "mixed") else (0,)
     cost, e = min((dp(n, 1, 1, e)[0] // 2 + 2 * n - 2 - 2 * (m == 2 * e), e) for e in exponents)
     return dp, cost, e
 

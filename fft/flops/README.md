@@ -2,13 +2,76 @@
 
 [FFT overview](../README.md) · [Circuit generator](circuit.py) · [Search](scale_dft.py) · [Counts](fft.tsv) · [Verification](#check-the-outputs)
 
-At 4,096 complex points the circuit uses **162,796 FLOPs**, saving
-124 against the 162,920 reported by faster-fft in the version below.
-At 1,024 the saving is four FLOPs. These are finite-size results.
+At 4,096 complex points the circuit uses **162,540 FLOPs**, saving
+380 against the 162,920 reported by faster-fft in the version below.
+At 1,024 the saving is 36 FLOPs. These are finite-size results.
 
 ## Why the count drops
 
-A half-Walsh layer computes eight outputs at half their usual scale.
+The new `mixed` plan makes a four-point block useful even when it saves
+zero operations locally. For real inputs a,b,c,d form
+
+    t = (a + b + c − d)/2
+    H₄(a,b,c,d)/2 = (t+d, t−b, t−c, a−t).
+
+This uses seven sums and one multiplication, the same price as the eight
+sums of an ordinary H₄. The factor of 1/2 can remove later scale changes.
+At 512 points, ten length-four complex blocks take this option. Compared
+with the earlier per-call circuit, 30 additions disappear and two extra
+multiplications remain, saving 28 FLOPs overall.
+
+| Complex N | Width, H₈ | Per call, H₈ | Width, H₄ + H₈ | Per call, H₄ + H₈ |
+|---:|---:|---:|---:|---:|
+|32|456|456|456|**452**|
+|64|1,140|1,136|1,136|**1,128**|
+|128|2,736|2,732|2,724|**2,716**|
+|256|6,384|6,380|6,368|**6,360**|
+|512|14,644|14,640|14,620|**14,612**|
+|1,024|33,068|33,064|33,040|**33,032**|
+|2,048|73,784|73,780|73,748|**73,716**|
+|4,096|162,920|162,796|162,880|**162,540**|
+|8,192|356,016|355,756|355,900|**355,016**|
+|16,384|771,692|771,268|770,812|**769,536**|
+
+The first column of counts reproduces the faster-fft comparison at
+64 through 4,096. Other sizes in that column are local calculations.
+The third column applies the same width constraint to the expanded
+library. The second and fourth columns allow independent recursive
+choices. All four retain ordinary butterflies. At 8 and 16 all tie.
+See [mixed.tsv](mixed.tsv) for real FFT and unitary DCT-II results.
+
+For a Walsh leaf of length L = 2^k choose b halvings, 0 ≤ 2b ≤ k.
+A four-point layer uses two address bits and an eight-point layer uses
+three. At most r = min(b, k−2b) layers can use triples. Take r triples,
+b−r pairs and ordinary butterflies for the remaining bits. This computes
+2^(−b) H_L for L(2k−r) real operations on complex data before boundary
+adjustments. Only the triples reduce the leaf cost. The optimizer also
+considers the price at the parent. This extension was designed by hand.
+We make no priority claim for the identity or the construction.
+
+### Run the mixed plan
+
+Use Python 3.10+ with assertions enabled in this directory.
+Pass `method="mixed"` to `circuit.forward`, `real_circuit.real_dft` or
+`real_circuit.dct2`. The default `move` preserves earlier results.
+
+```sh
+python3 -BS mixed.py
+for n in 32 64 128 256 512; do python3 -BS exact.py "$n" --method mixed; done
+python3 -BS exact.py 512 --replay fft512-mixed.json --price 14612
+```
+
+[mixed.py](mixed.py) regenerates the table, counts executed gates, checks
+the local algebra symbolically and tests numerical outputs through 16,384
+points. The dense exact checks cover complex sizes 32 through 512 in
+powers of two. The [512-point circuit](fft512-mixed.json) has 176
+constants and 1,048,576 real matrix entries. Replay can take several
+minutes. Larger sizes use local checks. The comparisons below document
+the original eight-point-only halving policy.
+
+### Earlier per-call search
+
+An eight-point half-Walsh layer computes eight outputs at half their usual scale.
 For a complex block this saves eight operations. A later rotation can
 sometimes absorb the factor of two into an existing multiplication.
 Elsewhere, restoring the scale requires extra operations. Two blocks of
@@ -46,7 +109,7 @@ Output normalization and order are part of the contract. Complex and
 real DFTs here return the negative-exponent transform without normalization.
 This is an operation count, with no timing or numerical-stability claim.
 
-## Direct comparison
+## Direct comparison for the original move plan
 
 [Johnson and Frigo, Table I](https://www.fftw.org/~athena/papers/newsplit.pdf#page=1)
 give the older reference. The stronger
@@ -56,7 +119,7 @@ its README (blob `06ecf75f0f010e61705dc8a4da834526bf5a2355`, read
 2026-12-28). The last two entries are our extensions of the published
 algorithm. We mark them for review.
 
-| Complex N | Johnson–Frigo | Locally restored | faster-fft | Here | Saving from faster-fft |
+| Complex N | Johnson–Frigo | Locally restored | faster-fft | Original move | Saving from faster-fft |
 |---:|---:|---:|---:|---:|---:|
 |64|1,152|1,152|1,140|1,136|4|
 |128|2,792|2,792|2,736|2,732|4|
@@ -129,7 +192,7 @@ real input lane i at output lane k is the cosine of 2π/N times
     −floor(i/2) floor(k/2) + (i mod 2 − k mod 2) N/4.
 
 `exact.py 64 --save` regenerates the file. At 128 and 256 the same check
-generates in memory. We did not expand larger transforms as dense matrices.
+generates in memory. For this original plan dense checks stop at 256.
 [exact_other.py](exact_other.py) expands every coefficient at 64 and 128
 for the real FFT, DCT-I, unitary DCT-II, DCT-IV and MDCT. It uses roots
 of unity of orders N, 2N, 4N, 8N and 8N respectively. For DCT-I the

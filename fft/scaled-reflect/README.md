@@ -13,7 +13,7 @@ as [Reflect short](../reflect-fft/reflect/README.md). Rescaling replaces
 Signs, routing, fanout and input-independent constants are free.
 The 3.26% reduction in conventional FLOPs is relative to short.
 The [separate FLOP search](../flops/README.md)
-reaches 33,064 in that metric. Rounding can change. No runtime, stability
+reaches 33,032 in that metric. Rounding can change. No runtime, stability
 or priority claim is made.
 
 ## Construction

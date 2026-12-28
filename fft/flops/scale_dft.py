@@ -25,9 +25,10 @@ def merge(n, level):
 
 def count(n, mode="move"):
     """Each subproblem produces 2^(-e) times its usual modified split-radix output."""
-    if n < 1 or n & (n - 1) or mode not in ("move", "static", "classical"):
+    if n < 1 or n & (n - 1) or mode not in ("move", "mixed", "static", "classical"):
         raise ValueError((n, mode))
-    limit = (n.bit_length() - 1) // 3 if mode == "move" else 0
+    bits = 2 if mode == "mixed" else 3
+    limit = (n.bit_length() - 1) // bits if mode in ("move", "mixed") else 0
 
     @cache
     def dp(size, group, level, e):
@@ -35,9 +36,12 @@ def count(n, mode="move"):
             length = size * group
             k = length.bit_length() - 1
             special = group if level == 4 and size == 2 else 0
-            candidates = [0] if mode == "classical" else range(k // 3 + 1)
+            candidates = [0] if mode == "classical" else range(k // bits + 1)
+            # For b halvings use as many triples as fit after reserving
+            # two address bits per halving. Only triples save local work.
             return min(
-                (length * (2 * k - b) + 2 * (special if b == e else length), b) for b in candidates
+                (length * (2 * k - min(b, k - 2 * b)) + 2 * (special if b == e else length), b)
+                for b in candidates
             )
         h = {0: 0, 1: 2, 2: 4, 4: 2}[level]
         possible = range(limit + 1)

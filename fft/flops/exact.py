@@ -76,7 +76,7 @@ def coefficient(n, expression):
     return [den, *[[k, int(den * v)] for k, v in sorted(value.items())]]
 
 
-def export(n):
+def export(n, method="move"):
     from check_fft import Symbols
     from circuit import Gates, build
     from scale_dft import count
@@ -99,7 +99,7 @@ def export(n):
             return 2 * n + len(wires)
 
     c = Trace(Symbols())
-    total, dp = count(n)
+    total, dp = count(n, method)
     x = [(2 * i + 1, 2 * i + 2) for i in range(n)]
     z = build(c, x, dp, -1)
     assert total == len(wires)
@@ -159,12 +159,14 @@ if __name__ == "__main__":
     p.add_argument("--save", action="store_true")
     p.add_argument("--replay", type=Path, help="read a standalone witness")
     p.add_argument("--price", type=int, default=1136)
+    p.add_argument("--method", choices=("mixed", "move"), default="move")
     args = p.parse_args()
     if args.replay:
         verify(json.loads(args.replay.read_text()), args.n, args.price)
     else:
-        d = export(args.n)
+        d = export(args.n, args.method)
         verify(d, args.n, len(d["gates"]))
         if args.save:
-            path = Path(__file__).with_name(f"fft{args.n}.json")
+            suffix = "-mixed" if args.method == "mixed" else ""
+            path = Path(__file__).with_name(f"fft{args.n}{suffix}.json")
             path.write_text(json.dumps(d, separators=(",", ":")) + "\n")

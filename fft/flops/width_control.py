@@ -8,7 +8,7 @@ from scale_dft import merge
 PUBLISHED = {64: 1140, 128: 2736, 256: 6384, 512: 14644, 1024: 33068, 2048: 73784, 4096: 162920}
 
 
-def width_policy(n, root=0):
+def width_policy(n, root=0, *, mixed=False):
     """Use one layer count for all leaves of a given Walsh length.
 
     A natural S child passes its odd child's exponent to its parent. Repeating
@@ -17,14 +17,15 @@ def width_policy(n, root=0):
     """
     k = n.bit_length() // 2
     candidates = []
-    for layers in product(*(range(b // 3 + 1) for b in range(k + 1))):
+    for layers in product(*(range(b // (2 if mixed else 3) + 1) for b in range(k + 1))):
 
         @cache
         def dp(m, g, level, e, layers=layers):
             odd = layers[(g.bit_length() - 1) + m.bit_length() // 2]
             if m <= 2:
                 length = m * g
-                a = length * (2 * (length.bit_length() - 1) - odd)
+                bits = length.bit_length() - 1
+                a = length * (2 * bits - min(odd, bits - 2 * odd))
                 b = g if m == 2 and level == 4 else 0
                 return a + 2 * (b if e == odd else length)
             local = odd if level in (1, 4) else e
@@ -44,7 +45,7 @@ def width_policy(n, root=0):
             price = price // 2 + 2 * n - 3 + int(e != 0)
         candidates.append((price, layers))
     result = min(candidates)
-    if root == 0 and n in PUBLISHED:
+    if not mixed and root == 0 and n in PUBLISHED:
         assert result[0] == PUBLISHED[n], (n, result)
     return result
 

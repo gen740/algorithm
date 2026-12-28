@@ -106,16 +106,16 @@ def check_dct(n, e):
     s.scale.cache_clear()
 
 
-def run(n, seen):
-    total, dp = count(n)
+def run(n, seen, method="move"):
+    total, dp = count(n, method)
     verify_tree(n, 0, 0, dp, seen)
-    dct, price, e = dct_plan(n, "move")
+    dct, price, e = dct_plan(n, method)
     verify_tree(n, 1, e, dct, seen)
     check_dct(n, e)
     rng = Random(35 + n)
     x = [rng.random() for _ in range(n)]
-    y, a, b = real_dft(x)
-    z, u, v = dct2(x)
+    y, a, b = real_dft(x, method)
+    z, u, v = dct2(x, method)
     assert total // 2 - n + 2 == a + b and price == u + v
     bins = range(n // 2 + 1) if n <= 256 else (0, 1, n // 2, *rng.sample(range(n // 2), 21))
     ef = max(

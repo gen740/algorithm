@@ -9,9 +9,9 @@ Both implementations compute an unnormalized complex DFT. Their objectives diffe
 | Implementation | Cost of one FMA | Complex N = 1,024 | Exponent sign |
 |---|---:|---:|---|
 | [Reflect](reflect-fft/README.md) | 1 | 21,838 | positive |
-| [FLOP-optimized FFT](flops/README.md) | 2 | 33,064 | negative |
+| [FLOP-optimized FFT](flops/README.md) | 2 | 33,032 | negative |
 
-[Why the FLOP count improves on faster-fft](flops/README.md#why-the-count-drops) walks through a 64-point example. Reversing the nonzero frequency bins converts between signs with free routing.
+[Why the FLOP count improves on faster-fft](flops/README.md#why-the-count-drops) compares four policies and traces a 64-point example. Reversing the nonzero frequency bins converts between signs with free routing.
 
 ## Unit-cost FMA circuits
 

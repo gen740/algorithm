@@ -63,8 +63,23 @@ class Gates:
     def butterfly(self, a, b):
         return self.pair_sum(a, b), self.pair_sum(a, (-b[0], -b[1]))
 
+    @staticmethod
+    def radix(n, blocks):
+        if not blocks:
+            return 2
+        k = n.bit_length() - 1
+        assert 2 * blocks <= k
+        return 4 if k < 3 * blocks else 8
+
     def half(self, x):
-        """H8/2. Search in find_half.py using starting sign mask 5."""
+        """H4/2 or H8/2 in standard Walsh order."""
+        if len(x) == 4:
+            a, b, c, d = x
+            op = self.add
+            t = self.scale(op(op(a, b), op(c, -d)), self.constants.power(-1))
+            return op(t, d), op(t, -b), op(t, -c), op(a, -t)
+        assert len(x) == 8
+        # H8/2 uses starting sign mask 5 in find_half.py.
         op = self.add
         a, b, c, d = op(x[1], -x[0]), op(x[3], -x[2]), op(x[4], x[5]), op(x[6], x[7])
         e, f = op(a, b), op(c, d)
@@ -80,7 +95,7 @@ class Gates:
         n = len(x)
         if n == 1:
             return x
-        size = 8 if blocks else 2
+        size = self.radix(n, blocks)
         step = n // size
         pieces = [
             self.walsh(x[j : j + step], blocks - int(bool(blocks))) for j in range(0, n, step)

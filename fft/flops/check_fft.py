@@ -148,12 +148,12 @@ def symbolic(n, mode, seen):
     return total
 
 
-def run(n, seen):
-    a, b, c = (symbolic(n, mode, seen) for mode in ("classical", "static", "move"))
+def run(n, seen, method="move"):
+    a, b, c = (symbolic(n, mode, seen) for mode in ("classical", "static", method))
     assert a == ordinary(n)
     rng = Random(971 + n)
     x = tuple(complex(rng.random(), rng.random()) for _ in range(n))
-    y, adds, scales = forward(x)
+    y, adds, scales = forward(x, method)
     assert adds + scales == c
     bins = range(n) if n <= 256 else (0, 1, n // 2, *rng.sample(range(n), 21))
     error = max(
