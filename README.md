@@ -8,6 +8,8 @@ This archive pairs algorithms with the data and proofs needed to check their cos
 
 **Reading the claims.** A construction gives an upper bound. A minimum also requires a matching lower bound under the stated rules. Comparisons use the indicated versions, including preprints, reviewed through 28 December 2026. They establish neither priority nor a current leaderboard position.
 
+[Seven studies and their verification instructions](discoveries/README.md) cover determinant rank, odd cubic tensors, plurality, Hamming distance, selection, matrix products and Taylor expansions.
+
 ## Matrix multiplication and automatic differentiation
 
 The first three rows count scalar products inside a matrix multiplication. Later rows count products of whole matrices. Linear transformations and rounding matter for runtime and accuracy.

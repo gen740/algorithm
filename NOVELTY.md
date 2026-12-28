@@ -8,6 +8,11 @@ Assessment based on the records of 28 December 2026. A proof establishes a mathe
 
 | Study | Specific result | Boundary |
 |---|---|---|
+| [Determinant](discoveries/determinant/README.md) | 168, 737, 3,479 and 17,903 terms for orders 6–9 | Separate row factors. Higher counts use a constructive argument |
+| [Odd slices](discoveries/odd-slices/README.md) | One below the classical bound for odd complex cubes of side ≥ 5 | Proposed proof, finite examples only |
+| [Plurality](discoveries/plurality/README.md) | 3k triple questions at 4k+2 balls for k ≥ 2 | Uses a published lower bound and computer-assisted endgames |
+| [Hamming](discoveries/hamming/README.md) | 30 bits in 15 questions | Several consequences of a common 7-by-17 seed |
+| [Selection](discoveries/selection/README.md) | 33 comparisons for the largest six of fourteen | A 32-comparison solution is not excluded |
 | [Shared blocks](matrix-multiplication/shared-blocks/README.md) | 42 shapes below cited counts | Six overlap the previous archive. No global priority claim |
 | [Cubic jets](automatic-differentiation/cubic-jets/README.md) | Matching lower bound for two and three variables | Upper construction follows classical interpolation. Written proof pending review |
 | [Four directions](automatic-differentiation/four/README.md) | Symmetric 40-term and denominator-eight ordered decompositions | Below 48 from a [related construction](https://arxiv.org/abs/2512.05828). Grouping into three parties matters. [Lower bound 36](lean/Proofs/GroupedFour.lean), attained by [36 ordered products](automatic-differentiation/grouped-powers/README.md). Priority unconfirmed |

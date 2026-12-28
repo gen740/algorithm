@@ -1,0 +1,32 @@
+# Seven studies in exact computation
+
+[Archive](../README.md) · [Prior work](../NOVELTY.md)
+
+The table separates constructions from proposed lower bounds and generalizations. A smaller count than a cited construction does not establish priority or a speedup. Counts use different units across rows.
+
+| Study | Claim | Evidence and scope |
+|---|---|---|
+| [Determinant](determinant/README.md) | Order 9 uses 17,903 row-separated terms versus 20,901 | Exact certificates for orders 6–9, constructive counts for higher orders |
+| [Odd cubic tensors](odd-slices/README.md) | Proposed complex CP rank upper bound n(n+1)/2 − 1 for odd n ≥ 5 | Written argument pending review. Examples exercise the shifts only |
+| [Plurality](plurality/README.md) | 3k adaptive triples for 4k+2 balls of three colours, k ≥ 2 | Two reductions and checked finite strategies, matching a published lower bound |
+| [Hamming queries](hamming/README.md) | 15 fixed distances identify 30 bits | Two seeds and checked compositions |
+| [Selection](selection/README.md) | Top six of fourteen in 33 comparisons | All binary inputs and an order argument |
+| [Rectangular products](../matrix-multiplication/shared-blocks/README.md) | 42 shapes, 44 formulas | Integer certificates and rational recipes with external inputs |
+| [Cubic Taylor products](../automatic-differentiation/cubic-jets/README.md) | 22 and 50 products | Upper constructions checked. Written lower bound pending review |
+
+## Reproduce the five additions
+
+Run here with Python 3.11+ and a C++20 compiler. The determinant check compiles in a temporary directory. The final two studies above have separate instructions, including the matrix data sources.
+
+```sh
+set -e
+python3 -BS determinant/check_det.py
+python3 -BS odd-slices/check_slices.py
+python3 -BS plurality/check_plurality.py
+python3 -BS plurality/check_weighted.py
+python3 -BS plurality/check_eight.py
+python3 -BS hamming/check_hamming.py
+python3 -BS selection/check.py
+```
+
+The determinant search can also be replayed with `python3 -BS determinant/search.py`. The proofs and code were adapted from the author's research tree on 29 December 2026 JST. The determinant and slice studies follow revision `b2472cc06`. The three discrete studies use a working snapshot. Their certificates are included here. The search rules and mathematical arguments were designed with human and language-model assistance. The machine searches selected decompositions, finite strategies, question matrices and comparator sequences. These results do not establish that a learned policy improved itself.
