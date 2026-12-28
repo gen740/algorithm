@@ -24,6 +24,8 @@
 | 36 | [LRAT](proofs/Sort_36_240_15.lrat.gz) | 4,545 | [239組の重み](proofs/Sort_36_240_15.dual.gz)で240個すべて必要 |
 | 49 | [LRAT](proofs/Sort_49_374_18.lrat.gz) | 11,079 | [374組の重み](proofs/Sort_49_374_18.dual.gz)で374個すべて必要 |
 
+Leanでも [35入力](../../lean/Proofs/Sort35.lean)・[36入力](../../lean/Proofs/Sort36.lean)・[49入力](../../lean/Proofs/Sort49.lean) の全入力での整列と値の保存を確認した。以下の削除の下界はPythonで検査する。
+
 ## なぜ複数個まとめて消しても失敗すると分かるのか
 
 一つずつ消す試験だけでは、二つの変更が互いの誤りを打ち消す可能性が残る。36・49入力には[削除の下界を検査するコード](necessity.py)もある。

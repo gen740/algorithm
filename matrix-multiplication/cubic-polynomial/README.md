@@ -1,6 +1,6 @@
 # 3次の行列多項式を、行列積7回で掛ける
 
-[全テーマ](../../README.md) · [7組の係数](products.json) · [実装](../../benchmarks/products.py) · [Leanの証明](../../lean/Proofs/Cubic.lean) · [CPU実測](../../benchmarks/README.md)
+[行列積の一覧](../README.md) · [7組の係数](products.json) · [実装](../../benchmarks/products.py) · [Leanの証明](../../lean/Proofs/Cubic.lean) · [CPU実測](../../benchmarks/README.md)
 
 **入力は左右に4枚ずつの行列、出力は7枚の行列。** 左右の全ペアを掛けると行列積が16回必要になる。先に行列を足し引きして7組にまとめると、7回の行列積で同じ結果を復元できる。
 
