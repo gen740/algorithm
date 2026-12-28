@@ -1,38 +1,55 @@
 # algorithm
 
-アルゴリズムの発見と再発見を、検証可能な形で記録する。各分野の下に、問いごとのディレクトリを置く。
+**どの条件を変えれば、計算をもっと短くできるか。** 14件の研究記録を、数学的な新規性の候補、既存の上界を改善した回路、既知の手法の応用に分けて紹介する。
 
-| 分野 | 記録 | このリポジトリで確かめられること |
-|---|---|---|
-| [FFT](fft/) | [8点 Walsh の中間値を次段で再利用](fft/partial-walsh/) | 演算数の再集計 |
-| [Sorting network](sorting-network/) | [100入力・1,025比較器・28段](sorting-network/100-input/) | 全入力での正しさと規模 |
-| [Matrix multiplication](matrix-multiplication/) | [2×7×13 を138乗算で計算](matrix-multiplication/2x7x13/) | 整数係数の恒等式 |
-| [Bilinear complexity](bilinear-complexity/) | [係数の制約で最小乗算数が変わる条件](bilinear-complexity/dyadic-square/) | 全6,561表の分類に使う条件と件数 |
-| [Automatic differentiation](automatic-differentiation/) | [超双対数の行列積を9積から7積へ](automatic-differentiation/hyper-dual/) | 恒等式・乗加算数・丸め誤差・CPU実測 |
-| [Matrix multiplication](matrix-multiplication/) | [3次行列多項式とテイラー係数](matrix-multiplication/cubic-polynomial/) | 保存された7積の全係数 |
-| [Matrix multiplication](matrix-multiplication/) | [多重複素数の行列積](matrix-multiplication/multicomplex/) | 再帰の展開と1〜5桁の検算 |
-| [Automatic differentiation](automatic-differentiation/) | [一次入力からの混合微分を5積で計算](automatic-differentiation/affine-hyper-dual/) | 特殊化の条件と最小性 |
-| [Automatic differentiation](automatic-differentiation/) | [3方向の混合微分を16積で計算](automatic-differentiation/triple-dual/) | 有理数による全512係数の検査 |
-| [Convolution](convolution/) | [4タップのフィルタと混合微分](convolution/four-tap/) | 出力軸の交換と35積の検査 |
-| [Bilinear complexity](bilinear-complexity/) | [共通の平方パラメータの全係数を計算](bilinear-complexity/shared-square/) | 一般の変数数での最小積数と必要な分母 |
-| [Bilinear complexity](bilinear-complexity/) | [重み付き打ち切り畳み込みの最小ランク判定](bilinear-complexity/weighted-triangle/) | 7積が使えなかった16件の下限と8積の構成 |
-| [Bilinear complexity](bilinear-complexity/) | [同じ剰余環での観測による復元限界](bilinear-complexity/quotient-observations/) | 539件の再計算と復元不能な10種類 |
-| [Bilinear complexity](bilinear-complexity/) | [整数の2×2×2表と係数制限](bilinear-complexity/integer-cube/) | 6,561表の分類と1,040件の改善 |
+[新規性と先行研究](NOVELTY.md) · [回路の比較](#回路の比較) · [応用と再発見](#応用と再発見) · [CPU実測](benchmarks/) · [Leanの証明範囲](lean/README.md)
 
-[CPU 実測・生データと丸め誤差の反例](benchmarks/)
+## 新規性の候補
 
-## 検証
+**最小の乗算数を達成するには、どの素数で割る必要があるか。**
 
-[Lean 4 による形式化と未完の範囲](lean/README.md)に、14件の記録に対応する定理、再現手順、公理依存の監査方法をまとめた。
+例えば、[3変数の平方](bilinear-complexity/shared-square/)がすべて同じパラメータになるとする。積の全係数を求めるとき、2と3でしか割れない場合は20積では足りない。5でも割れるようにすると、ちょうど20積で済む。この境界を任意の変数数で特定したのが、今回の注目点だ。
 
-Python 3.10 以降の標準ライブラリを使う。ルートで次を実行すると各記録の検査を順に行う。
+[3変数の例と一般式](NOVELTY.md#分母と最小乗算数) · [先行研究との比較](bilinear-complexity/shared-square/prior-art.md) · [証明](bilinear-complexity/shared-square/field-audit.md)
+
+| ほかの候補 | 何が分かったか |
+|---|---|
+| [重み付き畳み込み](NOVELTY.md#重みと乗算数) | 同じ係数を並べ替えた18例で、7積を転用できた2例と残り16例を分ける条件を見つけた。 |
+| [剰余環での復元](NOVELTY.md#観測の限界) | 分母を2のべきに限ると、77種類中10種類は同じ環で観測を増やし続けても復元できない。 |
+| [整数係数の制限](NOVELTY.md#整数係数の制限) | 使える係数の絶対値を1から2に広げると、6,561表のうち1,040表で乗算が1回減る。 |
+
+これらは文献調査を続けている候補。各リンク先に、既知の結果との差と、Leanで検証できた範囲を記した。
+
+## 回路の比較
+
+| 対象 | 記録時の比較対象 | 保存した回路 | 検証 |
+|---|---:|---:|---|
+| [100入力ソート](sorting-network/100-input/) | 1,031比較器・32段 | **1,025比較器・28段** | [任意の全順序で整列と値の保存](lean/Proofs/Order.lean) |
+| [2×7 と 7×13 の行列積](matrix-multiplication/2x7x13/) | 139乗算 | **138乗算** | [全26出力の恒等式](lean/Proofs/Matrix.lean) |
+
+比較した論文・表の版は各記録にある。現在の世界順位と最小性は未確定。
+
+## 応用と再発見
+
+**混合二階微分を行列積9回から7回へ。** [超双対数の行列積](automatic-differentiation/hyper-dual/)に既知の分解を適用した。同じBLASで通常入力を測ると、1,024角では49.032 → 41.647 ms、128角では0.201 → 0.414 ms。入力によっては精度基準も満たさない。
+
+[7積が最小である証明](lean/Proofs/Optimal.lean) · [JAX・PyTorchとの比較](automatic-differentiation/hyper-dual/measurements.md) · [丸め誤差の反例](automatic-differentiation/hyper-dual/stability.md)
+
+| 分野 | 関連する記録 |
+|---|---|
+| 自動微分 | [一次入力なら5積](automatic-differentiation/affine-hyper-dual/) · [3方向の混合微分を16積で](automatic-differentiation/triple-dual/) |
+| 行列積 | [3次多項式の積とテイラー係数](matrix-multiplication/cubic-polynomial/) · [多重複素数の再帰分解](matrix-multiplication/multicomplex/) |
+| 信号処理 | [4タップのフィルタと混合微分](convolution/four-tap/) · [FFTで8点Walshの中間値を再利用](fft/partial-walsh/) |
+| 双線形計算 | [二次代数の平方で分母の制限が効く例](bilinear-complexity/dyadic-square/) |
+
+## 検証と追加
+
+Python 3.10 以降の標準ライブラリで、各記録の検査をまとめて実行できる。
 
 ```sh
 python3 -B check.py
 ```
 
-## 追加方法
+[Lean 4 の実行手順と未完の証明](lean/README.md) · [ベンチマークと生データ](benchmarks/) · [新しい記録のひな型](TEMPLATE.md)
 
-[記録のひな型](TEMPLATE.md)を `分野/短い題名/README.md` にコピーし、分野の目次と上表に載せる。
-検査用のデータ、証明、`check.py` は同じ場所に置く。正しさ、比較対象への改善、最適性、先行例の有無をそれぞれ判定する。
-同じ発見を複数の分野に応用した場合は元の記録にリンクする。先行例や反例が見つかったら日付と判断の変化を追記する。
+記録は `分野/短い題名/README.md` に置き、分野の目次とこのページからリンクする。新規性の判断が変わったら、根拠と日付を[調査記録](NOVELTY.md)に追記する。
