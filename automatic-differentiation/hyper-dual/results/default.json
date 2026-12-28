@@ -1,0 +1,1544 @@
+{
+  "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "python": "3.13.18",
+  "versions": {
+    "numpy": "2.5.5",
+    "torch": "2.16.0",
+    "jax": "0.12.2",
+    "autograd": "1.9.1",
+    "jaxlib": "0.12.2"
+  },
+  "env": {
+    "VECLIB_MAXIMUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "JAX_PLATFORMS": "cpu",
+    "XLA_FLAGS": null
+  },
+  "cases": {
+    "128:normal": {
+      "torch_threads": 10,
+      "torch_ad": {
+        "calls": 9,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ]
+        ]
+      },
+      "torch7": {
+        "calls": 7,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                128,
+                128
+              ],
+              [
+                128,
+                128
+              ]
+            ]
+          ]
+        ]
+      },
+      "jax_ad": {
+        "dot_lines": 9,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[128,128]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[128,128]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[128,128]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[128,128]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[128,128]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[128,128]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[128,128]{1,0} dot(%param_0.6, %param_1.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.7 = f64[128,128]{1,0} dot(%param_0.7, %param_1.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.8 = f64[128,128]{1,0} dot(%param_0.8, %param_1.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 37830656.0
+      },
+      "jax7": {
+        "dot_lines": 7,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[128,128]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[128,128]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[128,128]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[128,128]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[128,128]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[128,128]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[128,128]{1,0} dot(%param_0.18, %param_1.18), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 30081928.0
+      },
+      "tiles": [
+        1,
+        1,
+        1
+      ]
+    },
+    "512:normal": {
+      "torch_threads": 10,
+      "torch_ad": {
+        "calls": 9,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ]
+        ]
+      },
+      "torch7": {
+        "calls": 7,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                512,
+                512
+              ],
+              [
+                512,
+                512
+              ]
+            ]
+          ]
+        ]
+      },
+      "jax_ad": {
+        "dot_lines": 9,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[512,512]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[512,512]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[512,512]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[512,512]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[512,512]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[512,512]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[512,512]{1,0} dot(%param_0.6, %param_1.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.7 = f64[512,512]{1,0} dot(%param_0.7, %param_1.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.8 = f64[512,512]{1,0} dot(%param_0.8, %param_1.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 2417229824.0
+      },
+      "jax7": {
+        "dot_lines": 7,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[512,512]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[512,512]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[512,512]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[512,512]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[512,512]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[512,512]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[512,512]{1,0} dot(%param_0.18, %param_1.18), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 1890583552.0
+      },
+      "tiles": [
+        1,
+        1,
+        1
+      ]
+    },
+    "1024:normal": {
+      "torch_threads": 10,
+      "torch_ad": {
+        "calls": 9,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "torch7": {
+        "calls": 7,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "jax_ad": {
+        "dot_lines": 9,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.6, %param_1.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.7 = f64[1024,1024]{1,0} dot(%param_0.7, %param_1.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.8 = f64[1024,1024]{1,0} dot(%param_0.8, %param_1.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 19332595712.0
+      },
+      "jax7": {
+        "dot_lines": 7,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.18, %param_1.18), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 15078522880.0
+      },
+      "tiles": [
+        1,
+        1,
+        1
+      ]
+    },
+    "1024:small": {
+      "torch_threads": 10,
+      "torch_ad": {
+        "calls": 9,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "torch7": {
+        "calls": 7,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "jax_ad": {
+        "dot_lines": 9,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.6, %param_1.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.7 = f64[1024,1024]{1,0} dot(%param_0.7, %param_1.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.8 = f64[1024,1024]{1,0} dot(%param_0.8, %param_1.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 19332595712.0
+      },
+      "jax7": {
+        "dot_lines": 7,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.18, %param_1.18), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 15078522880.0
+      },
+      "tiles": [
+        1,
+        1,
+        1
+      ]
+    },
+    "1024:rows": {
+      "torch_threads": 10,
+      "torch_ad": {
+        "calls": 9,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "torch7": {
+        "calls": 7,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "jax_ad": {
+        "dot_lines": 9,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.6, %param_1.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.7 = f64[1024,1024]{1,0} dot(%param_0.7, %param_1.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.8 = f64[1024,1024]{1,0} dot(%param_0.8, %param_1.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 19332595712.0
+      },
+      "jax7": {
+        "dot_lines": 7,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.18, %param_1.18), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 15078522880.0
+      },
+      "tiles": [
+        2,
+        1,
+        1
+      ]
+    },
+    "1024:inner": {
+      "torch_threads": 10,
+      "torch_ad": {
+        "calls": 9,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "torch7": {
+        "calls": 7,
+        "ops": [
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ],
+          [
+            "aten.mm.default",
+            [
+              [
+                1024,
+                1024
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          ]
+        ]
+      },
+      "jax_ad": {
+        "dot_lines": 9,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.6, %param_1.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.7 = f64[1024,1024]{1,0} dot(%param_0.7, %param_1.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.8 = f64[1024,1024]{1,0} dot(%param_0.8, %param_1.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 19332595712.0
+      },
+      "jax7": {
+        "dot_lines": 7,
+        "hlo": [
+          "ROOT %dot_general.0 = f64[1024,1024]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.1 = f64[1024,1024]{1,0} dot(%param_0.1, %param_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.2 = f64[1024,1024]{1,0} dot(%param_0.2, %param_1.2), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.3 = f64[1024,1024]{1,0} dot(%param_0.3, %param_1.3), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.4 = f64[1024,1024]{1,0} dot(%param_0.4, %param_1.4), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.5 = f64[1024,1024]{1,0} dot(%param_0.5, %param_1.5), lhs_contracting_dims={1}, rhs_contracting_dims={0}",
+          "ROOT %dot_general.6 = f64[1024,1024]{1,0} dot(%param_0.18, %param_1.18), lhs_contracting_dims={1}, rhs_contracting_dims={0}"
+        ],
+        "estimated_flops": 15078522880.0
+      },
+      "tiles": [
+        1,
+        1,
+        2
+      ]
+    }
+  }
+}

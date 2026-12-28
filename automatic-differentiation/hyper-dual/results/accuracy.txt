@@ -1,0 +1,9 @@
+scalar {"raw": 0.0, "seven": 1.0, "adaptive": 1.0, "centered": 1.0, "nine": 1.0, "exact": 1.0}
+diagonal {"raw": 0.0, "seven": 0.0, "adaptive": 1.0, "centered": 1.0, "nine": 1.0, "exact": 1.0}
+inner {"raw": 0.0, "seven": 0.0, "adaptive": 1.0, "centered": 1.0, "nine": 1.0, "exact": 1.0}
+cancel {"raw": 0.0, "seven": 0.0, "adaptive": 0.0, "centered": 1.1102230246251565e-16, "nine": 1.1102230246251565e-16, "exact": 1.1102230246251565e-16}
+remaining cancellation 0.0 1.1102230246251565e-16
+3-axis split: 56 GEMMs, 840 bilinear products
+normal {"raw": 5.774388409649986e-16, "nine": 3.832784315780624e-16, "seven": 4.8892690330407005e-16, "adaptive": 4.8892690330407005e-16, "centered": 4.582096417983699e-16, "exact": 0.0}
+small {"raw": 383657065857.92175, "nine": 2.9339467563653607e-16, "seven": 7.73557173141079e-16, "adaptive": 7.73557173141079e-16, "centered": 7.857606503999931e-16, "exact": 0.0}
+independent {"raw": 6.985399544607615e+20, "nine": 2.795068134520724e-16, "seven": 5.808201445507316e-16, "adaptive": 5.808201445507316e-16, "centered": 8.637228711669872e-16, "exact": 0.0}

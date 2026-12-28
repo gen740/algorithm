@@ -8,7 +8,7 @@
 | [Sorting network](sorting-network/) | [100入力・1,025比較器・28段](sorting-network/100-input/) | 全入力での正しさと規模 |
 | [Matrix multiplication](matrix-multiplication/) | [2×7×13 を138乗算で計算](matrix-multiplication/2x7x13/) | 整数係数の恒等式 |
 | [Bilinear complexity](bilinear-complexity/) | [係数の制約で最小乗算数が変わる条件](bilinear-complexity/dyadic-square/) | 全6,561表の分類に使う条件と件数 |
-| [Automatic differentiation](automatic-differentiation/) | [超双対数の7乗算](automatic-differentiation/hyper-dual/) | 既知の分解の再現 |
+| [Automatic differentiation](automatic-differentiation/) | [超双対数の行列積を9積から7積へ](automatic-differentiation/hyper-dual/) | 恒等式・乗加算数・丸め誤差・CPU実測 |
 
 ## 検証
 
