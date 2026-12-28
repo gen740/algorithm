@@ -2,12 +2,14 @@
 
 [全分野の一覧](../README.md) · [定理を読み込むファイル](Proofs.lean) · [公理の監査](audit.py)
 
-**208件の名前付き定理・補題を検査し、176件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
+**221件の名前付き定理・補題を検査し、189件は標準公理のみ、32件はネイティブ実行の結果にも依存する。** 一つの研究結果に複数の補題が必要になるため、件数は独立した成果の数を表さない。
 
 | 特に調べたい問い | 定理と範囲 |
 |---|---|
 | 全順序の入力で整列し、重複を含む値が保存されるか | [共通定理 `certified`](Proofs/Order.lean)。[35入力](Proofs/Sort35.lean)、[36入力](Proofs/Sort36.lean)、[49入力](Proofs/Sort49.lean)、[100入力28段](Proofs/Sort100.lean)、[100入力26段](Proofs/Sort100D26.lean)の `sorting` に適用 |
 | 8積の計算で分母に2と3が必須か | [SmallFields.denominators](Proofs/SmallFields.lean) が2変数で必要性と十分性を証明 |
+| 共通倍率6で8積を実現できるか | [Scale.exactScale](Proofs/Scale.lean) が12の倍数だけと証明。[Patch.minimum](Proofs/Patch.lean) は二つの隅をまとめた畳み込みの最小積数を決定 |
+| 印の種類を小さい整数で判別できるか | [TypedMatch.recover と noSmall](Proofs/TypedMatch.lean) が任意長での13状態の復元と、昇順の正整数3種で最大6以下の衝突を証明 |
 | 同じ環で何回観測しても区別できないか | [Observations.noDecoder](Proofs/Observations.lean) が標数3の例で9次係数の復元を排除 |
 | 微分付きフィルタに何積必要か | [21積以上](Proofs/MixedBound.lean)と[35積で足りること](Proofs/Mixed.lean)を検証 |
 | 8点Walshの出力を一部保留できるか | [Walsh.correct と reuse](Proofs/Walsh.lean) が3段の和差演算との一致を証明 |
@@ -43,6 +45,8 @@ python3 -E -B -S audit.py
 | 多重複素数 | [Recursive](Proofs/Recursive.lean) の `allLengths` が任意桁の係数再帰を証明。`products` が再帰コストを計算。[Multi3](Proofs/Multi3.lean) 等で1〜3桁の展開も照合 | Python の展開処理が再帰と一致することの一般証明 |
 | 一次入力の混合微分 | [Optimal](Proofs/Optimal.lean) の `five` が有理数上の最小積数5を証明。[Affine](Proofs/Affine.lean) で実装由来の全成分も検査 | 浮動小数点での特殊化 |
 | 3方向の混合微分 | [Triple](Proofs/Triple.lean) の全8出力で16積の構成を検査。[Substitution](Proofs/Substitution.lean) の `squareZero` を最高添字7に適用すると15積以上 | 15積が可能かの判定 |
+| [二つの隅をまとめる畳み込み](../convolution/folded-patch/README.md) | [Scale](Proofs/Scale.lean) と [Patch](Proofs/Patch.lean) で2変数の正確な倍率条件と最小8積・9積の境界 | 3変数以上の共通倍率の最小値 |
+| [印の照合](../convolution/typed-match/README.md) | [TypedMatch](Proofs/TypedMatch.lean) で任意長の復元と小さい符号の衝突 | 67行との照合、追加の費用条件下での全探索はPython |
 | 4タップ | [Windows](Proofs/Windows.lean) と [Rank](Proofs/Rank.lean) の `filterLower` が7積の構成と下限。[Mixed](Proofs/Mixed.lean) は混合微分付き35積の全16出力。[MixedBound](Proofs/MixedBound.lean) は21積以上 | 35積の最小性 |
 | 共通平方 | [OutputBound](Proofs/OutputBound.lean) と [Shared](Proofs/Shared.lean) で一般の出力数と下限、Walsh の因数分解に使う和、補間分母の範囲。2変数の[8積](Proofs/Shared8.lean)・[9積](Proofs/Shared9.lean) の全出力と [SmallFields](Proofs/SmallFields.lean) の2変数の分母条件 | 一般上界、有限体での階数1方向の分類と次元、3変数以上の分母条件 |
 | 重み付き畳み込み | [Triangle](Proofs/Triangle.lean) の `criterion` が分離条件を証明。[Interpolation](Proofs/Interpolation.lean) の `necessary` は一般下限、`sufficient` は標数0での分離時の上界、`changeOne` は1係数の変更、`four` は長さ4での8積上界。[Stress](Proofs/Stress.lean) は18件の条件判定 | 分離できない場合の厳密下限。三次方程式の解数は証明済み。残余行列空間との接続、境界ランク、有限体の別検査は未完 |

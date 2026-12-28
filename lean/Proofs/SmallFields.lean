@@ -2,7 +2,7 @@ module
 public import Proofs.Rank
 public import Mathlib.FieldTheory.Finite.Basic
 
-public section
+@[expose] public section
 namespace Archive.SmallFields
 open Matrix
 variable {K : Type} [Field K]

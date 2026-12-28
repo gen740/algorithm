@@ -33,3 +33,6 @@ import Proofs.Windows
 import Proofs.Walsh
 import Proofs.MixedBound
 import Proofs.SmallFields
+import Proofs.Patch
+import Proofs.TypedMatch
+import Proofs.Scale

@@ -133,3 +133,7 @@ python3 -E -B -S check.py
 python3 -E -B -S ../../benchmarks/summary.py
 python3 -E -B -S ../../benchmarks/cancellation.py
 ```
+
+## 同じ7積を印の照合に使う
+
+[空白を含む2列の照合](../../convolution/typed-match/README.md)では各印を整数に置き換え、この係数表から7位置の積和を一度に求める。重なりが1件だけならその種類も判別できる。長さ4の入力を全65,536組で検査した。
