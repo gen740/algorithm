@@ -1,8 +1,10 @@
 # Algorithm studies
 
+**Public disclosure and priority.** One purpose of this repository is to document our contributions for future questions of scientific priority. To cite a result, link to the earliest public version that contains the specific construction and its supporting evidence. Later refinements have their own history. A commit date alone cannot establish first public disclosure or worldwide priority. We welcome references to earlier or equivalent work in [the prior-work notes](NOVELTY.md).
+
 This archive pairs algorithms with the data and proofs needed to check their cost. Start with the [74 matrix shapes](matrix-multiplication/catalogue/README.md) or the [25 sorting networks](sorting-network/README.md). Each row below links to a worked example and its evidence.
 
-[Matrix products](matrix-multiplication/README.md) · [Differentiation](automatic-differentiation/README.md) · [Sorting](sorting-network/README.md) · [Convolution](convolution/README.md) · [FFT](fft/README.md) · [Bilinear complexity](bilinear-complexity/README.md)
+[Matrix products](matrix-multiplication/README.md) · [Differentiation](automatic-differentiation/README.md) · [Sorting](sorting-network/README.md) · [Convolution](convolution/README.md) · [FFT](fft/README.md) · [FFT FLOPs](fft/flops/README.md) · [Bilinear complexity](bilinear-complexity/README.md)
 
 [Prior work and open questions](NOVELTY.md) · [Licensing](LICENSE) · [Third-party schedules](matrix-multiplication/catalogue/NOTICE.md) · [CPU measurements](benchmarks/README.md) · [Lean coverage](lean/README.md)
 
@@ -49,6 +51,7 @@ The first three rows count scalar products inside a matrix multiplication. Later
 | [Punctured XOR](convolution/punctured-xor/README.md) | Seven coordinates, **29 → 14 → 8** | [Exact for a missing nonzero point in dimension ≥2](lean/Proofs/Puncture.lean). Six division-free checks | [Landsberg and Michałek](https://arxiv.org/abs/1504.03732) |
 | [Three-point negacyclic convolution](convolution/wrap-three/README.md) | Minimum 4 at nonzero integer scales divisible by 3, otherwise 5 | [Scale criterion](lean/Proofs/Wrap.lean). Rational construction known | [Winograd method](https://encyclopediaofmath.org/wiki/Winograd_small_convolution_algorithm) · [Ye and Lim](https://arxiv.org/abs/1601.00292) |
 | [Four taps](convolution/four-tap/README.md) | Four positions with derivatives, **112 → 35** | [16 outputs](lean/Proofs/Mixed.lean), [lower bound 21](lean/Proofs/MixedBound.lean). Combines known filter with affine plan | [Lavin and Gray](https://arxiv.org/abs/1509.09308) · [Lohia](https://arxiv.org/abs/2512.18453) |
+| [FFT FLOPs](fft/flops/README.md) | **162,920 → 162,796** at 4,096 complex points, FMA costs two | [64-point trace](fft/flops/trace64.py) and [exact circuit](fft/flops/fft64.json) | [faster-fft](https://github.com/illusion-pasture-program/faster-fft) |
 | [Reflect FFT](fft/README.md) | **21,838 complex / 10,406 real** operations at 1,024 points with unit-cost FMA | [Exact generated matrices](fft/reflect-fft/check.py) and a [Lean complex circuit theorem](fft/reflect-fft/lean/fma/Indexed.lean) for every power of two | [Bridge](fft/reflect-fft/BRIDGE.md) · [Paper](fft/reflect-fft/paper/main.pdf) |
 | [Scaled Reflect](fft/scaled-reflect/README.md) | 21,838 operations at 1,024 complex points with 1,320 fewer fused products | [Exact matrix](fft/scaled-reflect/rescale.py) and [fixed-direction bound](fft/scaled-reflect/directions.py) | [Reflect](fft/README.md) |
 | [Walsh reuse](fft/partial-walsh/README.md) | At 1,024 save 16 real or 12 complex operations | [Eight-point identity](lean/Proofs/Walsh.lean) and [counts](lean/Proofs/FFT.lean). [Full 1,024-point matrices](fft/reflect-fft/check.py) | [Linzer and Feig](https://doi.org/10.1090/S0025-5718-1993-1159169-0) · [Bergach](https://arxiv.org/abs/2604.00567) |

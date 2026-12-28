@@ -2,6 +2,19 @@
 
 [All subjects](../README.md) · [Reflect](reflect-fft/README.md) · [Bridge](reflect-fft/BRIDGE.md) · [Paper](reflect-fft/paper/main.pdf) · [Prior work](reflect-fft/bridge/PRIOR-ART.md)
 
+## Choose the arithmetic model
+
+Both implementations compute an unnormalized complex DFT. Their objectives differ, so each row uses its own counting rule.
+
+| Implementation | Cost of one FMA | Complex N = 1,024 | Exponent sign |
+|---|---:|---:|---|
+| [Reflect](reflect-fft/README.md) | 1 | 21,838 | positive |
+| [FLOP-optimized FFT](flops/README.md) | 2 | 33,064 | negative |
+
+[Why the FLOP count improves on faster-fft](flops/README.md#why-the-count-drops) walks through a 64-point example. Reversing the nonzero frequency bins converts between signs with free routing.
+
+## Unit-cost FMA circuits
+
 At 1,024 points **Reflect uses 21,838 operations for complex input and 10,406 for real input**. The [exact checker](reflect-fft/check.py) regenerates both circuits and their Diamond predecessors and compares every coefficient with the DFT.
 
 | Circuit at N = 1,024 | Add/subtract | FMA | Total | Real coefficients checked |
