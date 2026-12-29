@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [Ordered carries](boolean-circuits/ordered-carries/README.md) | At 50 inputs, strict majority **307 → 298** and bit sorting **406 → 401** | U2 gates vs a fixed table. Includes [published terminal networks](known-results/README.md#known-parts-of-other-studies) |
 | [Cayley–Dickson products](bilinear-complexity/cayley-dickson/README.md) | **86, 237, 705, 1,803** products at 16, 32, 64, 128 components | Uniform construction with leading term $(45/16)N\log_2 N$ in bilinear products |
 | [Recognizing a repeated signed product](bilinear-complexity/cayley-dickson/recovery.md) | Exact local ranks **6, 12, 24, 48** at widths 4, 8, 16, 32 | Independent permutations and signs on the three ports |
 | [Ten-qubit graph states](tensor-rank/graph-phases/README.md) | Shorter decompositions for 751 catalogue intervals, 400 exact ranks from cuts and [23 further reductions](tensor-rank/graph-phases/README.md#a-second-split-shortens-23-more-sums) | Complex tensor rank, checked by integer expansion |

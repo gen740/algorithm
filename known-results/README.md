@@ -22,6 +22,7 @@ The minimum for an arbitrary alternating $n\times n$ matrix times a vector is $n
 
 | Established result | Earlier work | What the linked study contains |
 |---|---|---|
+| Strict majority at 11, 12 and 13 inputs in 40, 47 and 52 U2 gates | [Dobbelaere’s median networks](https://bertdobbelaere.github.io/median_networks.html), with a zero pinned at 12 inputs | [Ordered carries](../boolean-circuits/ordered-carries/README.md) separates these terminal cases from savings across stages |
 | Two grouped W copies have rank 7 | [Yu et al.](https://arxiv.org/abs/0910.0986) | [Ordered hyper-dual matrix products](../automatic-differentiation/hyper-dual/README.md), timings and cancellation tests |
 | Three grouped W copies have rank 16 over the complex numbers | [Chen et al.](https://arxiv.org/abs/1003.3059) and [Zuiddam, Theorem 12](https://arxiv.org/pdf/1504.05597#page=8) | [A rational matrix schedule](../automatic-differentiation/triple-dual/README.md). The local Lean lower bound is 15 |
 | Multiplication in the group algebra of the six permutations of three objects takes 9 products over the rationals | [Pospelov, Theorem 7](https://arxiv.org/pdf/1003.4679#page=9) over the complex numbers and the rational splitting | [Recovery of the matrix block](../bilinear-complexity/slice-bases/permutations.md) and a direct lower proof |
