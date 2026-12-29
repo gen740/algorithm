@@ -22,6 +22,8 @@ The minimum for an arbitrary alternating $n\times n$ matrix times a vector is $n
 
 | Established result | Earlier work | What the linked study contains |
 |---|---|---|
+| The signed shuffle algebra structure and the unsigned rank via polynomial evaluation | [Ion, Theorem 5.2](https://sites.pitt.edu/~bion/pdf/lyndon-v3.pdf#page=12) and Radford's polynomial description | [Signed shuffle](../bilinear-complexity/signed-shuffle/prior-art.md) separates known image dimensions from the signed rank bounds |
+| Invertibility of the five-letter Koszul matrix, giving at least 17 products on the exterior block | [Han, Ju and Kim, Lemma 4.1](https://arxiv.org/pdf/2503.12032#page=8) by volume duality | [Five-letter bounds](../bilinear-complexity/signed-shuffle/proof.md#five-letters-lower-bound), with a twenty-product upper bound on that block |
 | Strict majority at 11, 12 and 13 inputs in 40, 47 and 52 U2 gates | [Dobbelaere’s median networks](https://bertdobbelaere.github.io/median_networks.html), with a zero pinned at 12 inputs | [Ordered carries](../boolean-circuits/ordered-carries/README.md) separates these terminal cases from savings across stages |
 | Two grouped W copies have rank 7 | [Yu et al.](https://arxiv.org/abs/0910.0986) | [Ordered hyper-dual matrix products](../automatic-differentiation/hyper-dual/README.md), timings and cancellation tests |
 | Three grouped W copies have rank 16 over the complex numbers | [Chen et al.](https://arxiv.org/abs/1003.3059) and [Zuiddam, Theorem 12](https://arxiv.org/pdf/1504.05597#page=8) | [A rational matrix schedule](../automatic-differentiation/triple-dual/README.md). The local Lean lower bound is 15 |

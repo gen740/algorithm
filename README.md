@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [Signed shuffle of two pairs](bilinear-complexity/signed-shuffle/README.md) | **10, 42, 121** products for 2, 3, 4 letters. **287–290** for 5 | Border rank $n^2(5n^2+7)/12$ for every alphabet. Strict exact-rank gap for $n\ge2$ |
 | [Word shuffle modulo rotations](bilinear-complexity/cyclic-shuffle/README.md) | **13 products for 3 letters and 29 for 4** | Inserting one letter into an ordered pair. Exact bilinear ranks in characteristic zero |
 | [Ordered carries](boolean-circuits/ordered-carries/README.md) | At 50 inputs, strict majority **307 → 298** and bit sorting **406 → 401** | U2 gates vs a fixed table. Includes [published terminal networks](known-results/README.md#known-parts-of-other-studies) |
 | [Cayley–Dickson products](bilinear-complexity/cayley-dickson/README.md) | **86, 237, 705, 1,803** products at 16, 32, 64, 128 components | Uniform construction with leading term $(45/16)N\log_2 N$ in bilinear products |

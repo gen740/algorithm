@@ -1,0 +1,5 @@
+a8f1ea03caaeaf8ea6008bea9c230a63bd641c09673a2a8f2581af8099b0c2e7  bilinear-complexity/signed-shuffle/README.md
+8fe310b26598d21fe8a69c2add15ee3b9647d123e7c2aeef60ea09de8ba8f09b  bilinear-complexity/signed-shuffle/check.py
+29cd14c4c01afb0c7c6df651efa459265b949f7b205f771609aff5a4bc9a4611  bilinear-complexity/signed-shuffle/prior-art.md
+2ec9e68dc4f22c921f2fd82b1ee971074c777551db6085d70a6d85dbdb32472a  bilinear-complexity/signed-shuffle/proof.md
+0b09a95d36000cfda192e141056b3ed96dbb10c5f0cc87c70c9e2fc4703bcaa4  bilinear-complexity/signed-shuffle/shuffle.py

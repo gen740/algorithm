@@ -6,6 +6,7 @@ Count products between left and right linear forms. Each product can feed many o
 
 | Question | Result | Conditions |
 |---|---|---|
+| [Shuffle two pairs with crossing signs](signed-shuffle/README.md) | Exact ranks 10, 42 and 121 for 2, 3 and 4 letters. At most 290 for 5 | All alphabet sizes have the same border rank as the unsigned minimum. [Written proof](signed-shuffle/proof.md) and [rational schedules](signed-shuffle/shuffle.py) |
 | [Shuffle a pair with a letter and group rotations](cyclic-shuffle/README.md) | 4, 13 and 29 products for alphabets of size 2, 3 and 4 | Exact rank in characteristic zero. [Integer schedules](cyclic-shuffle/plans.json) with a final division |
 | [Cayley–Dickson multiplication](cayley-dickson/README.md) | 86 to 1,803 products at sizes 16 to 128 | Rational coefficients and a separate uniform recurrence |
 | [Recover a signed multiplication](cayley-dickson/recovery.md) | 3d/2 products for the recovered width-d blocks | Local rank over the rationals and reals |
