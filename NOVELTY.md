@@ -8,6 +8,10 @@ Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) o
 
 [The matching criterion](tensor-rank/graph-cubic/proof.md) excludes equality at $n+2m$ whenever two edges meet. The one-edge identity is known. For the [four-cycle](tensor-rank/graph-cubic/cycle.md) the lower bound 13 meets a rational construction. We found no earlier exact rank for this restriction in the [literature check](tensor-rank/graph-cubic/prior-art.md). Priority remains open.
 
+## Balanced complete multipartite graphs
+
+[Høgemo, Paul and Telle](https://arxiv.org/abs/2008.03061) already give the factorized construction on the complement and cover copies of a bipartite component. Our [proof](hierarchical-clustering/balanced/proof.md) derives the optimum for all equal part sizes, characterizes every optimal binary tree and counts the ties. [Comparison and limits of the search](hierarchical-clustering/balanced/prior-art.md).
+
 ## Skew little Coppersmith–Winograd tensor
 
 The [ordinary rank formula](tensor-rank/skew-cw/README.md) concerns a known alternating tensor. Earlier border-rank results, the full exterior product and the 14-product batched cross product answer different questions. The [comparison](tensor-rank/skew-cw/prior-art.md) includes the splitting theorem used in the proof. No earlier general ordinary rank formula was found in this search. Priority remains open.
