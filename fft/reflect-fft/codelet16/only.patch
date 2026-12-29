@@ -1,0 +1,11 @@
+--- a/dft/simd/common/reflect16.c
++++ b/dft/simd/common/reflect16.c
+@@ -186,8 +186,6 @@
+      static const kdft_desc nb = {16, XSIMD_STRING("reflect16_nb"), {25,0,37,0}, &XSIMD(dft_n2bsimd_genus), 0,2,0,0};
+      static const ct_desc tf = {16, XSIMD_STRING("reflect16_tf"), tw, &XSIMD(dft_t2fsimd_genus), {25,15,52,0}, 0,0,0};
+      static const ct_desc tb = {16, XSIMD_STRING("reflect16_tb"), tw, &XSIMD(dft_t2bsimd_genus), {25,15,52,0}, 0,0,0};
+-     X(kdft_register)(p,n_f,&nf);
+-     X(kdft_register)(p,n_b,&nb);
+      X(kdft_dit_register)(p,SELECT(f),&tf);
+      X(kdft_dit_register)(p,SELECT(b),&tb);
+ }

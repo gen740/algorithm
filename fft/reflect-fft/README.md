@@ -4,7 +4,7 @@ For a power-of-two complex FFT, [Bridge](BRIDGE.md) and Reflect use $(7/3)N\log_
 
 Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, Reflect saves **402 operations** over Bridge (21,838 vs. 22,240).
 
-[**Main paper (14 pages)**](paper/main.pdf) · [LaTeX](paper/main.tex) · [Implementation](reflect/README.md) · [Lean 4 proof](lean/fma/Indexed.lean) · [Prior work](bridge/PRIOR-ART.md) · [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect)
+[**Main paper (14 pages)**](paper/main.pdf) · [Supplementary results](paper/RESULTS.md) · [LaTeX](paper/main.tex) · [Implementation](reflect/README.md) · [Lean 4 proof](lean/fma/Indexed.lean) · [Prior work](bridge/PRIOR-ART.md) · [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect)
 
 ## One shared value saves one operation
 

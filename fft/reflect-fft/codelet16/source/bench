@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Granite Rapids, matched binaries. Invoked once by taskset on CPU 0."""
+import csv,math,os,random,shutil,statistics,subprocess,sys,time
+from pathlib import Path
+from collections import defaultdict
+from statistics import median
+root=Path(__file__).resolve().parent
+os.chdir(root)
+os.environ.update(LC_ALL='C',OMP_NUM_THREADS='1')
+o=root/'results'
+o.mkdir()
+def report(msg):
+    line=time.strftime('%FT%TZ',time.gmtime())+' '+str(msg)
+    with (o/'progress.txt').open('a') as f:print(line,file=f)
+    print(line,flush=True)
+def writefile(path,header):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if not path.exists():path.write_text(header+'\n')
+with (o/'host.txt').open('w') as f:
+    for cmd in (['uname','-srm'],['cat','/etc/os-release'],['lscpu'],['taskset','-pc',str(os.getpid())]):
+        subprocess.run(cmd,stdout=f,check=True)
+with (o/'hashes.log').open('w') as f:
+    subprocess.run(['sha256sum','-c','SHA256SUMS'],stdout=f,check=True)
+shutil.copy('SHA256SUMS',o/'SHA256SUMS')
+(o/'stat-before.txt').write_text(Path('/proc/stat').read_text())
+info=(o/'host.txt').read_text()
+intel=int('6985P-C' in info)
+assert (intel or 'AMD EPYC 9B45' in info) and os.sched_getaffinity(0)=={0}
+assert all(x in info.split() for x in ['avx2','fma','avx512f','avx512vl'])
+def lib(name):
+    return root/'common/stock.so' if name=='stock' else root/'variants'/name/'libfftw3.so.3'
+def invoke(v,exe,*args,**kwargs):
+    cmd=[root/'lib/ld-linux-x86-64.so.2','--inhibit-cache','--inhibit-rpath','','--library-path',str(root/'lib')+':'+str(lib(v).parent),root/exe,*map(str,args)]
+    if exe=='probe' and int(args[4])==1 and int(Path('/proc/sys/kernel/perf_event_paranoid').read_text())>=2:
+        cmd=['sudo','-n',*cmd]
+    return subprocess.run(cmd,check=True,**kwargs)
+def pair(phase,v,seed,sizes,rounds=20,base='stock'):
+    folder=o/phase/v
+    lines=folder/'rows.csv'
+    plans=folder/'plans.csv'
+    writefile(lines,'seed,n,sign,mode,round,patched_first,loops,reflect,before_ns,after_ns,relative_l2')
+    writefile(plans,'seed,n,sign,mode,patched,order,planning_ms,add,mul,fma,plan')
+    with lines.open('a') as f,plans.open('a') as g:
+        invoke(v,'paired' if base=='stock' else 'revision',lib(base),lib(v),seed,rounds,2,*sizes,stdout=f,stderr=g)
+(o/'pmu.txt').write_text(Path('/proc/sys/kernel/perf_event_paranoid').read_text()+str(sorted(os.listdir('/sys/bus/event_source/devices'))))
+def diagnostic(v,n,sign,off,seed,mode):
+    prefix=['time','pmu','shuffle'][mode]+'-'+v
+    fp=o/(prefix+'.csv')
+    pp=o/(prefix+'-plans.csv')
+    writefile(fp,'seed,n,sign,off,plan,'+['iteration,ns','event,error,count,enabled,running,reps','shuffles'][mode])
+    writefile(pp,'seed,n,sign,off,plan,ok,text')
+    with fp.open('a') as f,pp.open('a') as g:
+        try:invoke(v,'probe',seed,n,sign,off,mode,intel,stdout=f,stderr=g)
+        except subprocess.CalledProcessError as e: report('probe failure '+str((v,n,sign,off,seed,mode,e.returncode)))
+cases=[(256,-1),(256,1),(512,-1),(512,1),(1024,-1),(1024,1),(4096,-1)]
+for n,s in cases:diagnostic('count',n,s,0,101,2)
+report('shuffle done')
+for j in range(3):
+ for n,s in cases:
+    for v in ['regss','old']:
+        diagnostic(v,n,s,0,301+2*j,1)
+ report('counters '+str(j+1))
+for i,seed in enumerate([134117,133657,147409,104849,181123,139547,109871,120371,153521,179543]):
+ for v,b in ([('regss','stock'),('only','stock'),('only','regss')][::1-2*(i%2)]):
+    pair('auto' if b=='stock' else 'direct',v,seed,[256,512,1024,4096],20,b)
+ if i<8:
+    for n,s in cases:
+        for off in [0,128]:diagnostic('regss',n,s,off,78101+2*i,0)
+ report('done '+str(i+1)+'/10')
+(o/'stat-after.txt').write_text(Path('/proc/stat').read_text())
+report('complete')

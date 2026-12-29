@@ -2,7 +2,7 @@
 
 [**A Complex FFT with Leading Coefficient 7/3 under Unit-Cost Fused Multiply-Add**](main.pdf)
 
-gen740 · 14 pages · [LaTeX](main.tex) · [Table generator](main_tables.py)
+gen740 · 14 pages · [Supplementary results](RESULTS.md) · [LaTeX](main.tex) · [Table generator](main_tables.py)
 
 | Pages | Sections | Contents |
 |---|---|---|
