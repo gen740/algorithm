@@ -18,7 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
-| [Knuth’s question on simultaneous optimality](comparison-sorting/eleven/README.md) | **11 keys** give the first counterexample. Capping the worst case at 26 raises the minimum total by **11,776** over all 11! orders | Adaptive comparison trees. [Upper and lower checks](comparison-sorting/eleven/proof.md) and [prior work](comparison-sorting/eleven/prior-art.md) |
+| [Knuth’s question on simultaneous optimality](comparison-sorting/eleven/README.md) | **11 keys** give the first counterexample. Capping the worst case at 26 raises the minimum total by **11,776** over all 11! orders | Adaptive comparison trees. [Lean proof of separation](comparison-sorting/eleven/lean/README.md) · [C++ checks](comparison-sorting/eleven/proof.md) · [Prior work](comparison-sorting/eleven/prior-art.md) |
 | [Signed shuffle of two pairs](bilinear-complexity/signed-shuffle/README.md) | **10, 42, 121** products for 2, 3, 4 letters. **287–290** for 5 | Border rank $n^2(5n^2+7)/12$ for every alphabet. Strict exact-rank gap for $n\ge2$ |
 | [Word shuffle modulo rotations](bilinear-complexity/cyclic-shuffle/README.md) | **13 products for 3 letters and 29 for 4** | Inserting one letter into an ordered pair. Exact bilinear ranks in characteristic zero |
 | [Ordered carries](boolean-circuits/ordered-carries/README.md) | At 50 inputs, strict majority **307 → 298** and bit sorting **406 → 401** | U2 gates vs a fixed table. Includes [published terminal networks](known-results/README.md#known-parts-of-other-studies) |

@@ -1,6 +1,6 @@
 # Eleven keys separate mean-optimal and worst-case-optimal sorting
 
-[Algorithm studies](../../README.md) · [Proof and checker design](proof.md) · [Prior work](prior-art.md) · [Replay](check.py)
+[Algorithm studies](../../README.md) · [Lean proof](lean/README.md) · [Proof and checker design](proof.md) · [Prior work](prior-art.md) · [Replay](check.py)
 
 **Eleven is the first number of keys for which no comparison sort minimizes both costs.** This gives a counterexample to simultaneous optimality and answers in the affirmative the question raised by Donald Knuth in *The Art of Computer Programming*, Vol. 3, §5.3.1, second edition, p. 193.
 
@@ -56,9 +56,15 @@ Verified n=11 gap: 11776 total, 46/155925 mean
 
 Use `CXX=clang++` or `CXX=g++` to select a compiler. The scripts write build products and hints to a temporary directory. To check the archived files against [SHA256SUMS](SHA256SUMS), run `shasum -a 256 -c comparison-sorting/eleven/SHA256SUMS` from the repository root.
 
+## Lean verification
+
+The [Lean 4 proof](lean/README.md) establishes the separation at 11 keys. It proves that the optimal worst case is 26 comparisons and that any procedure meeting this limit needs at least 1,011,283,712 comparisons in total. Another certified procedure uses at most 1,011,271,936. This proves a gap of **at least 11,776**. The exact unrestricted minimum and the claim that 11 is the first such size come from the C++ study.
+
+From this directory, run `python3 -BS lean/verify.py --full` with Lean 4.35.0 installed. The Lean kernel checks both constructions and the lower checker's soundness. Evaluating the large lower certificate uses one `native_decide`, so the result also relies on the Lean compiler and runtime. The script regenerates the certificate locally and audits the dependencies of the [final theorems](lean/Conclusion.lean.in).
+
 ## Scope and attribution
 
-This is a computer-assisted proof with a dedicated, Codex-written partial-order search and a separate C++ checker. The search uses fixed combinatorial rules. No learned policy or self-editing system was used to find or certify this counterexample. The proof relies on the correctness of the checking code and its execution. It has no proof-assistant certification.
+A dedicated, Codex-written partial-order search produced the witnesses and lower-bound hints. A separate C++ checker verifies the numerical results. The search uses fixed combinatorial rules. No learned policy or self-editing system was used to find or certify this counterexample. The Lean proof checks the proposed data independently of the C++ checker.
 
 The [literature review](prior-art.md) separates the known method, earlier small cases and the specific 11-key separation. We welcome earlier references. No claim of world priority is made.
 

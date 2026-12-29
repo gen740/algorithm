@@ -1,0 +1,38 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Append to the generated Evidence.lean (imports Encoding and Semantics).
+namespace Eleven
+set_option maxHeartbeats 0 in
+theorem replay11 : accepts evidence 11 39916800 26 1011283712 := by native_decide
+
+theorem constrained (t : Sorter) (ok : sorts t) (fit : height t ≤ 26) :
+    1011283712 ≤ calls t :=
+  ((verified replay11 (initial (orders 11)) (sep 11)).2 count11 t ok fit)
+
+theorem minConstrained :
+    (∃ t, sorts t ∧ height t ≤ 26 ∧ calls t = 1011283712) ∧
+    (∀ t, sorts t → height t ≤ 26 → 1011283712 ≤ calls t) := by
+  obtain ⟨t,ok,b,h⟩ := short
+  exact ⟨⟨t,ok,h,Nat.le_antisymm b (constrained t ok h)⟩,constrained⟩
+
+theorem strictGap : ∃ v, sorts v ∧
+    ∀ t, sorts t → height t ≤ 26 → calls v + 11776 ≤ calls t := by
+  obtain ⟨v,ok,c,_⟩ := fast
+  refine ⟨v,ok,?_⟩
+  intro t ht fit
+  have := constrained t ht fit
+  omega
+
+theorem knuth11 : ¬ ∃ t, simultaneous t :=
+  separation (fun t ok fit => Nat.le_trans (by decide) (constrained t ok fit))
+
+theorem knuthAll : ¬ ∃ t, optimalOrder t := extend knuth11
+
+#print axioms allOrders
+#print axioms fast
+#print axioms bestWorst
+#print axioms result_sound
+#print axioms minConstrained
+#print axioms strictGap
+#print axioms knuth11
+#print axioms knuthAll
+end Eleven
