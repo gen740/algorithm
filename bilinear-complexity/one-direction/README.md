@@ -96,6 +96,67 @@ $v_i=q_i^2(w^Tv)/s$. The nullity is one precisely when
 $\sum_i w_iq_i^2=s$, otherwise zero. Thus
 $\operatorname{rank} K/2=3b+1+\operatorname{rank}C=4b+\delta$.
 
+## Same tensor, another initial span
+
+The same $7b$ starting cost can lead to a different restricted optimum
+$6b+1$. In each block take the four cubes of $h+r x+(t/q)y+rt z$
+with coefficient $w/4$ for $r,t=\pm1$, then $m[hyy]$ for
+$m=w(1-q^{-2})\ne0$. Expansion gives the original block. Call the
+input matrix space $L'$. It includes the three separate positions
+$hy^T,yh^T,yy^T$ in each block. We claim
+
+$$
+ r_{L'}(T)=6b+1,\qquad r_{L'+\langle H\rangle}(T)=4b+\delta.
+$$
+
+To classify rank-one points multiply each $y$ coordinate by its $q$ on
+the two input axes. The four resulting sign squares span blocks
+
+$$
+ \begin{pmatrix}
+ a&d&e&f\\d&a&f&e\\e&f&a&d\\f&e&d&a
+ \end{pmatrix}
+$$
+
+in order $h,x,y,z$, with the three sparse positions free to change.
+Contributions at $hh$ add across blocks. The seven parameters per
+block are independent, as $a,d,e,f$ can be read from private entries.
+In particular $H$ lies outside $L'$.
+
+For a rank-one matrix the $x,z$ minor gives $e^2=a^2$. If every $a$
+vanishes, the shared diagonal is zero, and the $h,x$ and $h,z$ minors
+also force $d=f=0$. Only sparse positions remain. Otherwise the nonzero
+$x$ diagonal in an active block and vanishing cross entries confine both
+factors to that block and $h$. Now $d^2=f^2=a^2$ and $e=df/a$.
+The row and column through $x$ determine all entries, including those
+at the three free positions. This is one of the original four dense
+directions after undoing the scaling.
+
+All $4b$ dense matrices are independent modulo the sparse positions.
+Their output coefficients are forced by the given expansion. It remains
+to span the slices of $\sum_i m_i[h y_i y_i]$ with sparse products.
+Project these products onto the common row and common column, omitting
+the diagonal. A sparse product has zero $hh$ entry, so its projection
+is confined to just one side. But each side must cover $b$ independent
+directions, read from the $y_i$ slices. The projected span therefore
+has dimension at least $2b$. The $h$ slice is nonzero in the kernel,
+so at least $2b+1$ sparse products are necessary. They suffice by the
+following identity, in which all products are ordered:
+
+$$
+ \sum_i m_i\big((h+y_i)\otimes y_i\otimes(h+y_i)
+       +y_i\otimes(h-y_i)\otimes y_i\big)
+       -h\otimes\Big(\sum_i m_i y_i\Big)\otimes h .
+$$
+
+Finally, the new squares from the extension above, after subtracting
+$(q^2-1)H$ and scaling the $y$ coordinates, have
+$(a,d,e,f)=(1,qr,t,qrt)$ away from the free positions.
+Thus the same one-dimensional extension again attains the unrestricted
+lower bound. The sparse part resembles the small Coppersmith–Winograd
+tensor. The count $2b+1$ here is for the prescribed sparse matrix
+space, with no claim of a new unrestricted rank for that part.
+
 ## Comparison and provenance
 
 - [Buczyński and Landsberg](https://arxiv.org/abs/0909.4262) develop subspace rank. [Johnston, Lovitz and Vijayaraghavan](https://arxiv.org/abs/2212.03851) study finding points in linear sections. [Nakatsukasa, Soma and Uschmajew](https://arxiv.org/abs/1503.08601) seek a low-rank basis for a given space. Our objective covers a fixed smaller target inside two different ambient spaces.
@@ -111,7 +172,5 @@ Run `python3 -EBS bilinear-complexity/one-direction/check.py` at the repository 
 The standalone checker constructs the tensor from the definition, checks
 all six-line subsets per block, both span dimensions, the full ordered
 expansion and the skew matrix rank for ten cases through $b=5$.
-The second matrix-space check uses four squares of
-$h+r x+(t/q)y+rt z$ and $hy^T,yh^T,yy^T$ in each block as an additional
-containment test. The theorem above concerns the sign span.
-The general proof is written mathematics.
+The checker also expands the second initial program and its $6b+1$ construction and verifies membership in the corresponding spaces.
+The general proofs are written mathematics.

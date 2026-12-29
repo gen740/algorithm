@@ -29,6 +29,8 @@ def audit(ws, qs):
     h = [1] + [0]*(n-1)
     target = [[[F(0) for _ in h] for _ in h] for _ in h]
     old, other, new = [], [], []
+    initial, shared = [], []
+    mix = [0]*n
     c = sum(w*(1-q*q) for w, q in zip(ws, qs))
     for i, (w, q) in enumerate(zip(ws, qs)):
         x, y, z = range(1+3*i, 4+3*i)
@@ -54,10 +56,26 @@ def audit(ws, qs):
             assert rank([*six, *slices]) > 6
         old.extend(square(lift(u)) for u in signs[:-1])
         for a, d in product((-1, 1), repeat=2):
-            other.append(square(lift([1, a, d/q, a*d])))
+            v = lift([1, a, d/q, a*d])
+            other.append(square(v))
+            initial.append((w/4, v, v, v))
+            shared.append((w/4, v, v, v))
             new.append((w/(4*q), lift([q, a, d, a*d])))
+        m = w*(1-1/(q*q))
+        mix[y] = m
+        axis = lift([0, 0, 1, 0])
+        plus, minus = lift([1, 0, 1, 0]), lift([1, 0, -1, 0])
+        initial.extend([(m, h, axis, axis), (m, axis, h, axis), (m, axis, axis, h)])
+        shared.extend([(m, plus, axis, plus), (m, axis, minus, axis)])
         for r, s in [(0, y), (y, 0), (y, y)]:
             other.append([int(j == n*r+s) for j in range(n*n)])
+    shared.append((-1, h, mix, h))
+    for program, cost in [(initial, 7*b), (shared, 6*b+1)]:
+        assert len(program) == cost
+        matrices = [[x*y for x in a for y in d] for _, a, d, _ in program]
+        assert rank(matrices) == cost and rank(other+matrices) == 7*b
+        for i, j, k in product(range(n), repeat=3):
+            assert sum(w*a[i]*d[j]*e[k] for w, a, d, e in program) == target[i][j][k]
     if c:
         new.append((c, h))
     expected = 4*b + int(bool(c))
@@ -77,7 +95,7 @@ def audit(ws, qs):
             v = sum(target[i][j][k] for i in idx)
             skew[n*a+j][n*d+k], skew[n*d+k][n*a+j] = v, -v
     assert rank(skew) == 2*expected
-    print(f"b={b}  sign={7*b}  extended={expected}  ordered entries={n**3}")
+    print(f"b={b}  sign={7*b}  other={len(shared)}  extended={expected}  ordered entries={n**3}")
 
 
 if __name__ == "__main__":
