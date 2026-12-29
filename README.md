@@ -4,7 +4,7 @@
 
 This archive pairs algorithms with the data and proofs needed to check their cost. Start with the [74 matrix shapes](matrix-multiplication/catalogue/README.md) or the [28 sorting networks](sorting-network/README.md). Each row below links to a worked example and its evidence.
 
-[Matrix products](matrix-multiplication/README.md) · [Differentiation](automatic-differentiation/README.md) · [Sorting](sorting-network/README.md) · [Convolution](convolution/README.md) · [FFT](fft/README.md) · [FFT FLOPs](fft/flops/README.md) · [Bilinear complexity](bilinear-complexity/README.md)
+[Matrix products](matrix-multiplication/README.md) · [Differentiation](automatic-differentiation/README.md) · [Sorting networks](sorting-network/README.md) · [Comparison sorting](comparison-sorting/eleven/README.md) · [Convolution](convolution/README.md) · [FFT](fft/README.md) · [FFT FLOPs](fft/flops/README.md) · [Bilinear complexity](bilinear-complexity/README.md)
 
 [**Known results — no new bound claimed**](known-results/README.md) · [Prior work and open questions](NOVELTY.md) · [Licensing](LICENSE) · [Third-party schedules](matrix-multiplication/catalogue/NOTICE.md) · [CPU measurements](benchmarks/README.md) · [Lean coverage](lean/README.md)
 
@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [Knuth’s question on simultaneous optimality](comparison-sorting/eleven/README.md) | **11 keys** give the first counterexample. Capping the worst case at 26 raises the minimum total by **11,776** over all 11! orders | Adaptive comparison trees. [Upper and lower checks](comparison-sorting/eleven/proof.md) and [prior work](comparison-sorting/eleven/prior-art.md) |
 | [Signed shuffle of two pairs](bilinear-complexity/signed-shuffle/README.md) | **10, 42, 121** products for 2, 3, 4 letters. **287–290** for 5 | Border rank $n^2(5n^2+7)/12$ for every alphabet. Strict exact-rank gap for $n\ge2$ |
 | [Word shuffle modulo rotations](bilinear-complexity/cyclic-shuffle/README.md) | **13 products for 3 letters and 29 for 4** | Inserting one letter into an ordered pair. Exact bilinear ranks in characteristic zero |
 | [Ordered carries](boolean-circuits/ordered-carries/README.md) | At 50 inputs, strict majority **307 → 298** and bit sorting **406 → 401** | U2 gates vs a fixed table. Includes [published terminal networks](known-results/README.md#known-parts-of-other-studies) |
@@ -86,10 +87,10 @@ The first four rows count scalar products inside a matrix multiplication. Later 
 
 ## Reproduce the checks
 
-Run the study checks with Python 3.13+ and the standard library. The four full FFT matrix checks need substantial memory.
+Run the study checks with Python 3.13+ and the standard library. The comparison-sorting check requires a C++20 compiler with 128-bit integers. The four full FFT matrix checks need substantial memory.
 
 ```sh
 python3 -E -B -S check.py
 ```
 
-Additional instructions cover [large sorting proofs](sorting-network/large/README.md#replay), [expected swaps](sorting-network/100-input/swaps.md#replay), [CPU measurements](benchmarks/README.md), [Lean build and audit](lean/README.md). Use the [template](TEMPLATE.md) when adding a study.
+Additional instructions cover [the 11-key optimality proof](comparison-sorting/eleven/README.md#reproduce-the-result), [large sorting proofs](sorting-network/large/README.md#replay), [expected swaps](sorting-network/100-input/swaps.md#replay), [CPU measurements](benchmarks/README.md), [Lean build and audit](lean/README.md). Use the [template](TEMPLATE.md) when adding a study.
