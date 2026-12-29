@@ -16,6 +16,8 @@ $$
 | Split off one direction | 48 | Three [16-product plans](../triple-dual/README.md) |
 | Group four directions | **40** | [Symmetric](../../lean/Proofs/Four.lean) or [ordered](../../lean/Proofs/FourOrdered.lean) |
 | Earlier lower bound | 33 | [Zuiddam, Table 2](https://arxiv.org/abs/1504.05597) and independent [substitution](../../lean/Proofs/FourBound.lean) |
+| Improved lower bound | 34 | [Pullagurla](https://doi.org/10.5281/zenodo.24530819) |
+| Ordered rational construction | 36 | [Two constructions and comparison](../grouped-powers/README.md#prior-work-and-scope) |
 | Lower bound over any field | **36** | [Grouped fourth power of W](../../lean/Proofs/GroupedFour.lean) |
 
 The lower bound uses $W=|100\rangle+|010\rangle+|001\rangle$. Group the four copies by party, complementing the output mask. Each factor may use arbitrary linear forms on all 16 coordinates. See `W4Review.grouped_four_lower` in [GroupedFour](../../lean/Proofs/GroupedFour.lean).
@@ -56,4 +58,4 @@ This gives denominator 24. Replacing the last three by $A_0B_0,A_0B_{15},A_{15}B
 
 `four.multiply(left, right, mm)` uses denominator 8 by default. Set `symmetric=True` for 24. `python3 -E -B -S check.py` checks 4,096 coefficients per plan and twelve rectangular products. With both constants 1, both top entries $2^{30}$ and other entries zero, binary64 gives constant 0 in the symmetric plan. The ordered plan preserves 1 but moving the large entry to the first direction can corrupt $C_3$. No CPU speedup was measured.
 
-[Chen et al.](https://arxiv.org/abs/1003.3059) and [Zuiddam, Theorem 12](https://arxiv.org/abs/1504.05597) give the three-copy route. [Canino et al.](https://arxiv.org/abs/2512.05828) give 48 under a different grouping constraint. The [open question](https://opengoat.com/c/pnp/t/7e5d803cb76a21ec91cd26b0b002f66259bf8d5da1cabec7666bf93f0b9b53b8) asks for exact rank. The present upper bound arose from follow-up analysis of signs and the three-copy plan. The literature comparison establishes no priority or automated discovery of these forty forms.
+[Chen et al.](https://arxiv.org/abs/1003.3059) and [Zuiddam, Theorem 12](https://arxiv.org/abs/1504.05597) give the three-copy route. [Canino et al.](https://arxiv.org/abs/2512.05828) give 48 under a different grouping constraint. The [research question](https://opengoat.com/c/pnp/t/7e5d803cb76a21ec91cd26b0b002f66259bf8d5da1cabec7666bf93f0b9b53b8) asks for exact rank. The present upper bound arose from follow-up analysis of signs and the three-copy plan. The literature comparison establishes no priority or automated discovery of these forty forms.

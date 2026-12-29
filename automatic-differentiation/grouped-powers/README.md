@@ -13,8 +13,8 @@ Count only ordered products of one linear form in each input. The upper construc
 | 2 | 9 | 7 | 7 |
 | 3 | 27 | 16 | [16](../triple-dual/README.md) |
 | 4 | 81 | **36** | **36** here |
-| 5 | 243 | 80 | 68 |
-| 6 | 729 | 176 | 141 |
+| 5 | 243 | 80 | [71](https://doi.org/10.5281/zenodo.24530819) |
+| 6 | 729 | 176 | [148](https://doi.org/10.5281/zenodo.24530819) |
 | 7 | 2,187 | 384 | 297 |
 
 This is also the Leibniz rule for all mixed square-free derivatives, with no repeated direction, and the ordinary three-axis rank problem for the grouped powers of the three-party W tensor after complementing the output index. At four labels the rank is exactly **36** over the rationals, the reals and the complex numbers. The lower argument allows any field, and the displayed upper construction works when 48 is invertible. The earlier local plan took 40 products. All other upper results here are existence results. Even an exact minimum does not settle priority.
@@ -49,6 +49,36 @@ $$
 The implementation uses weighted subset sums at each node, ordinary subset differences for the outputs and a final triangular correction. It has $O(n^2 2^n)$ auxiliary linear operations and $O(2^n)$ coefficient storage if interpolation weights are excluded or generated on demand. Large denominators and intermediate growth can matter. No improvement in floating-point error, CPU time or the asymptotic order of scalar subset convolution is inferred.
 
 ## Prior work and scope
+
+**Two upper constructions, one lower-bound question.** [Pullagurla](https://doi.org/10.5281/zenodo.24530819)
+gives 34 as a lower bound over every field and 43 as an upper bound over the reals.
+[Wang, Project B2](https://github.com/xiaowang52421/fast-subset-convolution/blob/aec132e98fe801f4296c41f1d2943cb068a14638/ProjectB2/Docs/novelty.md)
+also gives the rational upper bound $(n+5)2^{n-2}$, including 36, 80, 176 and 384.
+Wang explicitly leaves the four-label minimum open. Our [lower proof](../../lean/Proofs/GroupedFour.lean)
+rules out 35 or fewer ordinary three-factor terms even with unrestricted linear forms on each axis.
+Either rational construction then yields equality over $\mathbb Q$, $\mathbb R$ and $\mathbb C$.
+The table lists supported bounds. It does not assert the strongest known lower bound at each size.
+
+On 28 December 2026 the recorded UTC commit times were
+[07:19 for Wang](https://github.com/xiaowang52421/fast-subset-convolution/commit/aec132e98fe801f4296c41f1d2943cb068a14638),
+[14:42 for the lower proof](https://github.com/gen740/algorithm/commit/2e0dd52bb96f2d57993fe422787926a1170e3226) and
+[15:33 for this upper construction](https://github.com/gen740/algorithm/commit/4e384dc8a0912e5f90ec7f06c62406e24a65b886).
+These are repository timestamps. We claim no priority for the product count, the general formula or the proof.
+
+### Comparing the certificates
+
+For an optional comparison, download Wang's [unmodified JSON](https://raw.githubusercontent.com/xiaowang52421/fast-subset-convolution/aec132e98fe801f4296c41f1d2943cb068a14638/ProjectB2/certificates/W4-rank36.json)
+separately and run `python3 -BS compare.py /path/to/W4-rank36.json`. The [checker](compare.py)
+pins the file by SHA-256 and complements its third mask. After clearing denominators
+(768 there, 48 here), both tables give exactly 81 unit coefficients and 4,015 zeros
+upon division. Scaling alone says little about the algorithms.
+
+This construction contains one term in which all three vectors have support size one.
+Wang's contains none. This count survives term, axis and coordinate permutations and
+nonzero rescalings. The two lists therefore differ even allowing these operations.
+Equivalence under general basis changes remains untested.
+
+### Other comparisons
 
 * [Björklund, Husfeldt, Kaski and Koivisto](https://arxiv.org/abs/cs/0611101) give fast subset convolution over rings. Our cost isolates ordered nonscalar products and permits rational linear maps.
 * [Zuiddam, Theorem 11 and Table 2](https://arxiv.org/pdf/1504.05597#page=7) gives lower bounds for the grouped tensor, including 33 for four labels. The [lower proof](../../lean/Proofs/GroupedFour.lean) establishes 36 for the grouped problem.

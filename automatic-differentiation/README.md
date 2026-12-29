@@ -7,7 +7,7 @@ Vary two parameters. The mixed second derivative measures the change in the slop
 | Requested coefficients | Products | Scope |
 |---|---|---|
 | [Full cubic Taylor products](cubic-jets/README.md) | 22 and 50 in two and three variables | Rational witnesses, written lower bound and finite checks |
-| [All 16 square-free coefficients in four directions](grouped-powers/README.md) | **81 → 36** | [Lower bound 36](../lean/Proofs/GroupedFour.lean). Denominator 48. [Earlier 40-product plans](four/README.md) |
+| [All 16 square-free coefficients in four directions](grouped-powers/README.md) | **81 → 36** | [Lower bound 36](../lean/Proofs/GroupedFour.lean). [Wang also gives 36](grouped-powers/README.md#prior-work-and-scope). Local denominator 48. [Earlier 40-product plans](four/README.md) |
 | [Pairs forming a forest](forest/README.md) | 1 + directions + twice the edges + isolates + second-order inputs | Exact. A four-vertex path takes 17 instead of 21 |
 | [All orders through k](higher-jets/README.md) | Output count + independent order-k inputs | [Exact](../lean/Proofs/JetsAny.lean) when the two lower degrees sum to k and intermediate gaps vanish. [Counterexample](../lean/Proofs/FullLine.lean) |
 | [Full second order including diagonals](higher-jets/proof.md) | $1+d+3d(d+1)/2$ for full inputs | [Selected diagonal or mixed outputs](../lean/Proofs/Hessian.lean) |

@@ -2,13 +2,28 @@
 
 [Studies](README.md) · [Lean coverage](lean/README.md)
 
-Assessment based on the records of 28 December 2026. A proof establishes a mathematical claim. Establishing priority requires a separate literature comparison, including equivalent formulations and immediate consequences of known results.
+Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) on 29 December. A proof establishes a mathematical claim. Establishing priority requires a separate literature comparison, including equivalent formulations and immediate consequences of known results.
+
+## Prior-art recheck
+
+On 29 December 2026 we compared papers, preprints, public code, repository issues and Zenodo deposits. We exclude these three numerical results from claims of new bounds.
+
+* **Alternating matrix times vector.** The seventeen sizes from 4 through 20 reproduce one known formula. [Details and references](discoveries/exterior/README.md).
+* **Subset convolution.** Wang reports the same product count for every positive size. The [four-label comparison](automatic-differentiation/grouped-powers/README.md#comparing-the-certificates) distinguishes two decompositions. The separate [lower proof](lean/Proofs/GroupedFour.lean) establishes optimality at four labels. We found no matching earlier lower proof in this search.
+* **Zarankiewicz numbers.** A 21 × 24 binary matrix with 212 ones and no all-ones 3 × 3 submatrix already appears in [InfinitySpeed's 8 December report](https://github.com/jasondavies/zarankiewicz-numbers/issues/2) with a [checkable witness](https://github.com/InfinitySpeed/mathematical-results/tree/main/graph-theory/extremal-graphs/zarankiewicz/21x24). Deleting a row of weight 9 from [Son Le's 22 × 24 construction](https://github.com/jasondavies/zarankiewicz-numbers/issues/4) also yields 212. The [210 in the comparison table](https://github.com/jasondavies/zarankiewicz-numbers/tree/7c38abbb38916daac5fc681665ef39b7759e0b0e#bounds-under-investigation) misses both routes.
+
+For the following results we found no equal or better external construction in the same model during this review. Each comparison is limited to the stated sources.
+
+* [Determinants](discoveries/determinant/README.md) use one independent factor per row in characteristic zero. The reference is [Ju, Choi and Kim, Theorem 1.1](https://arxiv.org/pdf/2610.18394#page=2). We count the underlying decomposition and its Waring consequence together.
+* [Plurality](discoveries/plurality/README.md) asks for a representative of the unique largest colour or a tie. For 4k+2 balls with k ≥ 2 the construction attains the lower endpoint of [Gerbner, Lenger and Vizer, Theorem 3(i)](https://arxiv.org/pdf/1708.05864#page=4). Recovering the entire partition is a different problem.
+* [Hamming queries](discoveries/hamming/README.md) improve seven entries relative to the [fixed composition baseline](discoveries/hamming/queries/capacity.tsv) using one additional component size. Compare with [Cohen's table](https://github.com/shmulc8/crack-the-test/blob/main/experiments/finite-bounds/bounds.csv). The question count excludes a final guess.
+* [Selecting six of fourteen](discoveries/selection/README.md) allows arbitrary order on the six designated wires. The 33-comparator witness narrows [Oliveira's interval](https://arxiv.org/pdf/2612.27521#page=8) to 32–33.
 
 ## Claims worth comparing
 
 | Study | Specific result | Boundary |
 |---|---|---|
-| [Alternating matrices](discoveries/exterior/README.md) | Matching ordered rank bounds over fields of characteristic other than two | Improves the cited Ye–Lim bound. Written proof |
+| [Alternating matrices](discoveries/exterior/README.md) | Matching ordered rank bounds over fields of characteristic other than two | Known optimum. [Fawzi et al., Fig. 4b](https://doi.org/10.1038/s41586-022-05172-4) and [Liu, Thm. 6.1](https://hexagonmath.org/pdf/2611.01113v1#page=5) |
 | [Real-operation transforms](fft/flops/README.md) | 1,140 → 1,128 at complex size 64 | Finite counts against a specific implementation. No CPU or asymptotic claim |
 | [Contact extension](discoveries/contact/README.md) | Degree coverage for 14–20 products | Uses a published center. Lower bounds only, no record claim |
 | [Determinant](discoveries/determinant/README.md) | 168, 737, 3,479 and 17,903 terms for orders 6–9 | Separate row factors. Higher counts use a constructive argument |
@@ -18,7 +33,7 @@ Assessment based on the records of 28 December 2026. A proof establishes a mathe
 | [Selection](discoveries/selection/README.md) | 33 comparisons for the largest six of fourteen | A 32-comparison solution is not excluded |
 | [Shared blocks](matrix-multiplication/shared-blocks/README.md) | 42 shapes below cited counts | Six overlap the previous archive. No global priority claim |
 | [Cubic jets](automatic-differentiation/cubic-jets/README.md) | Matching lower bound for two and three variables | Upper construction follows classical interpolation. Written proof pending review |
-| [Four directions](automatic-differentiation/four/README.md) | Symmetric 40-term and denominator-eight ordered decompositions | Below 48 from a [related construction](https://arxiv.org/abs/2512.05828). Grouping into three parties matters. [Lower bound 36](lean/Proofs/GroupedFour.lean), attained by [36 ordered products](automatic-differentiation/grouped-powers/README.md). Priority unconfirmed |
+| [Four directions](automatic-differentiation/four/README.md) | Symmetric 40-term and denominator-eight ordered decompositions | [Lower bound 36](lean/Proofs/GroupedFour.lean) for ordinary grouped rank. [Wang and this archive both attain 36](automatic-differentiation/grouped-powers/README.md#prior-work-and-scope) |
 | [Forest](automatic-differentiation/forest/README.md) | Exact count with independent inputs, isolates and edges | Substitution is known. Fourteen examples were selected retrospectively and include axis swaps |
 | [Dense XOR](convolution/dense-xor/README.md) | Missing-coordinate criterion and five omissions per axis at 16 | Ordinary rank uses splitting. Border rank uses a skew flattening and finite tests |
 | [Low-rank basis](bilinear-complexity/slice-bases/README.md) | 281 checks and detection of a shared block reducing ten to nine | [Greedy selection and rank nine are known](bilinear-complexity/slice-bases/prior-art.md). Recognition procedure needs comparison |

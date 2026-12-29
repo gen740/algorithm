@@ -11,9 +11,11 @@ The following argument gives the exact count
 The [Ye–Lim preprint, §15, Theorem 15.3](https://arxiv.org/pdf/1601.00292#page=31)
 prints n²−n−⌈(n−1)/2⌉+1 as an upper bound. For n = 3 use Proposition 15.2
 instead, which gives five. Here the comparison starts at n = 4.
-An improvement on this specific printed bound does not establish priority
-over the later literature. An independent derivation does not establish
-that a general formula has never been published.
+**Known optimum.** [Fawzi et al., Figure 4b](https://doi.org/10.1038/s41586-022-05172-4)
+already give the displayed count for general n. [Liu, Theorem 6.1](https://hexagonmath.org/pdf/2611.01113v1#page=5)
+proves the matching lower bound over every field. The calculation below
+reproduces the optimum when 2 is invertible. For example, 135 products
+at n = 16 match the known optimum. We count no new record at any width.
 
 ## Upper bound
 
@@ -64,21 +66,22 @@ xᵀAz = ∑ Aᵢⱼ(xᵢzⱼ − xⱼzᵢ) over i < j.
 
 The check expands the integer identity in every ordered coordinate at
 sizes 2 through 20 and rejects a corrupted coefficient. The lower bound
-is a written argument. Neither the dimension-independent result nor
-its priority has been externally certified.
+here is a written argument. The table compares against a historical
+bound to illustrate the savings already achieved in the literature.
 
-| n | Ye–Lim upper bound | Count here |
+| n | Ye–Lim upper bound | Known optimum reproduced here |
 |---:|---:|---:|
 | 4 | 11 | 9 |
 | 5 | 19 | 14 |
 | 10 | 86 | 54 |
+| 16 | 233 | 135 |
 | 20 | 371 | 209 |
 
 For related literature see [Ye and Lim, journal version, Theorem 12](https://www.stat.uchicago.edu/~lekheng/work/struct.pdf#page=43).
 Equivalent formulations include computing all two-column minors of a
 two-row matrix and spanning the entire alternating matrix space by
-rank-one matrices. We did not locate the same general equality under
-these formulations. This comparison is provisional.
+rank-one matrices. The port permutation above explains why the exterior
+product theorem settles the matrix–vector question.
 
 The shared correction is a hand-designed construction. Multiplications
 by constants and additions are free. The result concerns ordered rank

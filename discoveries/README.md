@@ -6,7 +6,7 @@ The table separates constructions from proposed lower bounds and generalizations
 
 | Study | Claim | Evidence and scope |
 |---|---|---|
-| [Alternating matrices](exterior/README.md) | n(n−1)/2 + n−1 products in characteristic other than two | Explicit star construction and written lower bound |
+| [Alternating matrices](exterior/README.md) | n(n−1)/2 + n−1 products in characteristic other than two | Known optimum of Fawzi et al. and Liu. The local proof assumes 2 is invertible |
 | [Fourier and cosine transforms](../fft/flops/README.md) | 1,128 real operations for the complex 64-point DFT | Exact circuit and checks for related transforms. FMA costs two |
 | [Polynomial coverage](contact/README.md) | d(14) ≥ 180 and d(20) ≥ 323 | Complex closure using a published thirteen-product certificate. No optimality claim |
 | [Determinant](determinant/README.md) | Order 9 uses 17,903 row-separated terms versus 20,901 | Exact certificates for orders 6–9, constructive counts for higher orders |
