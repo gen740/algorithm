@@ -24,6 +24,7 @@ For the following results we found no equal or better external construction in t
 
 | Study | Specific result | Boundary |
 |---|---|---|
+| [Word shuffle modulo rotations](bilinear-complexity/cyclic-shuffle/README.md) | Bilinear rank 13 for three letters and 29 for four | The 14-product baseline was internal. The four-letter proof uses the [known nine-product alternating map](known-results/exterior/README.md). Priority for these projected maps is unresolved |
 | [Ordered carries](boolean-circuits/ordered-carries/README.md) | Fewer U2 gates for 49 majority and 38 sorting widths in a [fixed table](https://github.com/alexanderskulikov/boolean-circuits/blob/a004207d31db607a0eda4fd0005268762c372e14/README.md#sizes) | Reuses known networks. The 49 include 28 widths already improved without passing order. No priority claim |
 | [Real-operation transforms](fft/flops/README.md) | 1,140 → 1,128 at complex size 64 | Finite counts against a specific implementation. No CPU or asymptotic claim |
 | [Contact extension](discoveries/contact/README.md) | Degree coverage for 14–20 products | Uses a published center. Lower bounds only, no record claim |
