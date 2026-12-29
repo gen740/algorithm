@@ -4,6 +4,10 @@
 
 Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) on 29 December. A proof establishes a mathematical claim. Establishing priority requires a separate literature comparison, including equivalent formulations and immediate consequences of known results.
 
+## Skew little Coppersmith–Winograd tensor
+
+The [ordinary rank formula](tensor-rank/skew-cw/README.md) concerns a known alternating tensor. Earlier border-rank results, the full exterior product and the 14-product batched cross product answer different questions. The [comparison](tensor-rank/skew-cw/prior-art.md) includes the splitting theorem used in the proof. No earlier general ordinary rank formula was found in this search. Priority remains open.
+
 ## Matrix products sharing their half-trace
 
 The [weighted rank theorem](bilinear-complexity/shared-trace/proof.md) concerns a common scalar coordinate and one combined scalar output. The upper bound shares a term in [Strassen’s seven-product formula](https://doi.org/10.1007/BF02165411). The lower bound uses the ranks of slices at intersections of the first-factor hyperplanes. Priority for the general formula has not been established.
