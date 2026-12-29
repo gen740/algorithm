@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [One new matrix direction](bilinear-complexity/one-direction/README.md) | **28 to 16** in a family with unbounded savings | Exact rational costs inside a sign span and its one-dimensional extension |
 | [Graph trace cubics](tensor-rank/graph-cubic/README.md) | Rank $n+2m$ exactly for matchings. **13 products** on the four-cycle | [Ordinary rank proof](tensor-rank/graph-cubic/proof.md) and [rational identities](tensor-rank/graph-cubic/cycle.md) |
 | [Balanced complete multipartite graphs](hierarchical-clustering/balanced/README.md) | Minimum Dasgupta cost $n(k-1)(n^2+k)/(3k)$ for $k$ equal parts | [Proof and count of all optimal binary trees](hierarchical-clustering/balanced/proof.md) · [Known construction](hierarchical-clustering/balanced/prior-art.md) |
 | [Matrix products sharing a half-trace](bilinear-complexity/shared-trace/README.md) | Exact rank $6m+1$ for the standard weights and $6m$ at one exceptional coefficient | [General proof](bilinear-complexity/shared-trace/proof.md) over the rationals, reals and complex numbers · [Coefficient checks](bilinear-complexity/shared-trace/check.py) |

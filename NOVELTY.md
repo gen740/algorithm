@@ -4,6 +4,10 @@
 
 Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) on 29 December. A proof establishes a mathematical claim. Establishing priority requires a separate literature comparison, including equivalent formulations and immediate consequences of known results.
 
+## One direction outside a sign span
+
+[Exact comparison](bilinear-complexity/one-direction/README.md) for a constructed family. Subspace rank, low-rank basis search, temporary increases in program length and the commutator bound all have [precedents](bilinear-complexity/one-direction/README.md#comparison-and-provenance). The candidate contribution is the explicit pair of nested spaces with sharp prices. No priority claim.
+
 ## Trace cubics on bipartite graphs
 
 [The matching criterion](tensor-rank/graph-cubic/proof.md) excludes equality at $n+2m$ whenever two edges meet. The one-edge identity is known. For the [four-cycle](tensor-rank/graph-cubic/cycle.md) the lower bound 13 meets a rational construction. We found no earlier exact rank for this restriction in the [literature check](tensor-rank/graph-cubic/prior-art.md). Priority remains open.

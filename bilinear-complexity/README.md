@@ -6,6 +6,7 @@ Count products between left and right linear forms. Each product can feed many o
 
 | Question | Result | Conditions |
 |---|---|---|
+| [One extra matrix direction](one-direction/README.md) | $7b$ to $4b$ or $4b+1$ | Fixed sign span versus an extension attaining unrestricted rational rank |
 | [Multiply blocks sharing their half-trace](shared-trace/README.md) | Exactly $6m+1$ products for the standard weights, including 13 for two blocks and 19 for three | [Weighted theorem](shared-trace/proof.md) for all positive block counts over $\mathbb Q,\mathbb R,\mathbb C$ |
 | [Shuffle two pairs with crossing signs](signed-shuffle/README.md) | Exact ranks 10, 42 and 121 for 2, 3 and 4 letters. At most 290 for 5 | All alphabet sizes have the same border rank as the unsigned minimum. [Written proof](signed-shuffle/proof.md) and [rational schedules](signed-shuffle/shuffle.py) |
 | [Shuffle a pair with a letter and group rotations](cyclic-shuffle/README.md) | 4, 13 and 29 products for alphabets of size 2, 3 and 4 | Exact rank in characteristic zero. [Integer schedules](cyclic-shuffle/plans.json) with a final division |
