@@ -4,7 +4,24 @@ For a power-of-two complex FFT, [Bridge](BRIDGE.md) and Reflect use $(7/3)N\log_
 
 Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, Reflect saves **402 operations** over Bridge (21,838 vs. 22,240).
 
-[**Paper (PDF)**](paper/main.pdf) · [FFTW benchmarks](paper/RESULTS.md) · [Run an example](#try-reflect) · [Lean proof](lean/fma/README.md#reflect) · [Prior work](bridge/PRIOR-ART.md)
+[**Paper (PDF)**](paper/main.pdf) · [FFTW benchmarks](paper/RESULTS.md) · [**Read dft.py**](dft.py) · [Lean proof](lean/fma/README.md#reflect) · [Prior work](bridge/PRIOR-ART.md)
+
+## Try Reflect
+
+[dft.py](dft.py) computes the same 1,024-point transform with [split radix](dft.py#L12) and [Reflect](dft.py#L48). Keep [utility.py](utility.py) beside it and run with Python 3.13+. No external packages are required.
+
+```console
+$ python3 dft.py
+fft: 25,488 real operations
+fft_reflect: 21,838 real operations
+saved: 3,650 operations (14.3%)
+Max absolute error = 1.550e-13
+fft == fft_reflect (absolute error < 1e-10): True (1024/1024)
+```
+
+Start with [the frequency groups](dft.py#L82) and [the five FMAs](dft.py#L106-L110). Each even child passes the operands of a butterfly to its parent. The parent computes only one side of each butterfly and shares the remaining work. The odd rotations use the reciprocal form of §4.2.
+
+[utility.py](utility.py) counts each call to `add`, `sub` and `fma`. The `Scalar` type rejects direct arithmetic on samples. The count excludes coefficient setup, sign changes, swaps and integer index calculations such as `n // 4`. The recursion matches the [paper’s count](reflect/README.md#one-recurrence) from 16 points onward. Smaller top-level transforms use split radix.
 
 ## One shared value saves one operation
 
@@ -13,17 +30,6 @@ In this block of the 64-point FFT, two rotations feed two sums. Sharing **D** re
 ![Before, six operations form B and A. Reflect uses five FMAs to form tB and A.](assets/reflect64.svg)
 
 Here $c=1+t^2$. Squares are inputs. Each circle costs one operation. [Trace wires 714–722 in the generated C++](reflect/README.md#trace-the-64-point-graph).
-
-## Try Reflect
-
-Run from `fft/reflect-fft/` with Python 3.13 or newer. The generator uses only the standard library.
-
-```sh
-python3 -B -m reflect 1024
-python3 -B -m reflect 1024 --real
-python3 -B -m reflect 64 --matrix
-python3 -B -m reflect 64 --cpp > fft64.hpp
-```
 
 ## Complex FFT counts
 
@@ -76,4 +82,4 @@ For an independent check of all 4,194,304 real matrix coefficients of the 1,024-
 > [!NOTE]
 > **AI contribution**
 >
-> The final circuit was selected by a custom search algorithm developed by the author, without any LLM in the search loop. OpenAI Codex assisted with the search space, candidate implementations, Lean proofs and manuscript. Astra provided implementation support.
+> The final circuit was selected by a custom search algorithm developed by gen740, without any LLM in the search loop. OpenAI Codex assisted with the search space, candidate implementations, Lean proofs and manuscript. Astra provided implementation support.

@@ -1,5 +1,7 @@
 # Reflect FFT
 
+[Read the Python example](../dft.py) · [Run the comparison](../README.md#try-reflect) · [Generate C++](#generate-a-c17-function)
+
 An FFT construction for powers of two, using the same signed scalar FMA model as [Bridge](../bridge/README.md). It pairs real transforms, moves the sums and differences past two rotations and combines opposite frequencies at the root. It reuses Bridge's scalar primitives and certificate reader. The layout and orientation rules were selected by offline search. The tables ship with the generator and require no training at runtime.
 
 The [Apple arm64 NEON kernel](neon/README.md) computes one 1,024-point complex transform in 21,838 scalar operations. See the [matched comparison](neon/README.md#apple-m3-max-results) with Bridge and FFTW for both memory layouts.
@@ -29,15 +31,7 @@ The next stage absorbs the scale on $B$ into its coefficients.
 
 ## Run it
 
-Run from `fft/reflect-fft/` with Python 3.13 or newer and assertions enabled. The length is the number of samples. The output is the unnormalized DFT with **positive** exponent in natural order.
-
-```sh
-python3 -B -m reflect 1024
-python3 -B -m reflect 1024 --policy guard
-python3 -B -m reflect 1024 --policy direct --matrix
-python3 -B -m reflect 1024 --real
-python3 -B -m reflect 64 --matrix
-```
+For a direct comparison with a split-radix FFT, run `python3 dft.py` from `fft/reflect-fft/` with Python 3.13+. To reuse the optimized circuit for multiple inputs, build a plan once.
 
 ```python
 from reflect import plan

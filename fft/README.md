@@ -2,7 +2,7 @@
 
 [All subjects](../README.md) · [Paper (PDF)](reflect-fft/paper/main.pdf) · [FFTW benchmarks](reflect-fft/paper/RESULTS.md) · [Measured patches](reflect-fft/codelet16/README.md)
 
-For the construction, start with the [Reflect diagram](reflect-fft/README.md#one-shared-value-saves-one-operation) or [Bridge butterflies](reflect-fft/BRIDGE.md#bridge-computation-graph). To run a small example, [generate a 64-point FFT](reflect-fft/README.md#try-reflect).
+For the construction, start with the [Reflect diagram](reflect-fft/README.md#one-shared-value-saves-one-operation) or [Bridge butterflies](reflect-fft/BRIDGE.md#bridge-computation-graph). [Read dft.py](reflect-fft/dft.py) to compare split-radix FFT and Reflect. [utility.py](reflect-fft/utility.py) counts the operations.
 
 ## Choose the arithmetic model
 
