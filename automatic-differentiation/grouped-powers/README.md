@@ -2,6 +2,16 @@
 
 [Execution and factors](subset.py) · [Coefficient check](check.py) · [All costs](checked.tsv) · [Noncommutative identities](Grouped4.lean) · [Lean lower bound](../../lean/Proofs/GroupedFour.lean) · [Earlier 40-product construction](../four/README.md) · [Differentiation](../README.md)
 
+The [written lower bound](free_challenge/W4.md) includes a case analysis that can be read without running a solver. Three independent enumerations check its finite step. Run each from this directory with Python 3 and the standard library.
+
+```sh
+python3 -EBS free_challenge/w4.py
+python3 -EBS free_challenge/w4_audit.py
+python3 -EBS subset_products/lower.py
+```
+
+The [review](w4_review/review.md) explains the dimension argument. The current Lean sources and prior-work comparison below supersede the earlier working notes.
+
 Let $A_I,B_I$ be independent entries, indexed by subsets of $n$ labels. An entry can itself be a rectangular matrix. Compute all
 $$
 C_U=\sum_{I\subseteq U} A_I B_{U\setminus I}.

@@ -12,12 +12,23 @@ This archive pairs algorithms with the data and proofs needed to check their cos
 
 [Ten studies and their verification instructions](discoveries/README.md) cover alternating matrices, Fourier and cosine circuits, polynomial degree coverage, determinant rank, odd cubic tensors, plurality, Hamming distance, selection, matrix products and Taylor expansions.
 
+## Certificates and proof notes
+
+| Problem | Result | Scope |
+|---|---|---|
+| [Cayley–Dickson products](bilinear-complexity/cayley-dickson/README.md) | **86, 237, 705, 1,803** products at 16, 32, 64, 128 components | Uniform construction with leading term $(45/16)N\log_2 N$ in bilinear products |
+| [Recognizing a repeated signed product](bilinear-complexity/cayley-dickson/recovery.md) | Exact local ranks **6, 12, 24, 48** at widths 4, 8, 16, 32 | Independent permutations and signs on the three ports |
+| [Ten-qubit graph states](tensor-rank/graph-phases/README.md) | Shorter decompositions for 751 catalogue intervals, 400 exact ranks from cuts and [23 further reductions](tensor-rank/graph-phases/README.md#a-second-split-shortens-23-more-sums) | Complex tensor rank, checked by integer expansion |
+| [A 21 × 24 incidence matrix](extremal-combinatorics/rectangle-21-24/README.md) | Two inequivalent examples with **212** ones | No full 3 × 3 submatrix. Lower bound only |
+| [Fourth grouped W power](automatic-differentiation/grouped-powers/free_challenge/W4.md) | A written proof excluding 35 products | Complements the [Lean proof](lean/Proofs/GroupedFour.lean) and the [36-term identity](automatic-differentiation/grouped-powers/README.md) |
+
 ## Matrix multiplication and automatic differentiation
 
-The first three rows count scalar products inside a matrix multiplication. Later rows count products of whole matrices. Linear transformations and rounding matter for runtime and accuracy.
+The first four rows count scalar products inside a matrix multiplication. Later rows count products of whole matrices. Linear transformations and rounding matter for runtime and accuracy.
 
 | Study | Result | What the evidence adds | Comparison |
 |---|---|---|---|
+| [Unequal blocks](matrix-multiplication/unequal/README.md) | **2,916 → 2,876** at 8×32×19 | Ordered integer coefficients | [Release 15](https://github.com/avivorly/matmul-explicit-schemes/blob/5409bc96ac7af970e59cacd66c7bc1a17c6e843f/r15/8x19x32-r2916.json) |
 | [Shared blocks](matrix-multiplication/shared-blocks/README.md) | **1,520 → 1,494** at 11×14×16 | 42 shapes, 44 formulas | [Comparison](matrix-multiplication/shared-blocks/NOTICE.md) |
 | [74 rectangular shapes](matrix-multiplication/catalogue/README.md) | 55 direct improvements and 19 derived shapes | Seven also beat the rational baseline. At 10×15×16 the count falls from 1,482 to 1,464. [All coefficients](matrix-multiplication/catalogue/check.py) | [Perminov](https://arxiv.org/abs/2606.02480) · [Update](https://github.com/dronperminov/FastMatrixMultiplication/blob/acc86862eef69fc63df4fdbf93be3dc3d5bf0b0c/docs/ranks.md) · [Further report](https://github.com/dronperminov/FastMatrixMultiplication/issues/39) |
 | [2×7×13](matrix-multiplication/2x7x13/README.md) | **139 → 138** | Beats both cited integer and rational bounds. [26 outputs](lean/Proofs/Matrix.lean). Minimum open | [Perminov](https://arxiv.org/abs/2606.02480) · [Snapshot](https://github.com/dronperminov/FastMatrixMultiplication/blob/441aea55ff2aad364cc2cee7e0d1d77012af6bd6/docs/ranks.md) |

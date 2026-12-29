@@ -6,6 +6,8 @@ Count products between left and right linear forms. Each product can feed many o
 
 | Question | Result | Conditions |
 |---|---|---|
+| [Cayley–Dickson multiplication](cayley-dickson/README.md) | 86 to 1,803 products at sizes 16 to 128 | Rational coefficients and a separate uniform recurrence |
+| [Recover a signed multiplication](cayley-dickson/recovery.md) | 3d/2 products for the recovered width-d blocks | Local rank over the rationals and reals |
 | [Change output basis](slice-bases/README.md) | 89 of 281 improve, 28 meet a lower bound | Compare saved candidates before follow-up work |
 | [Recognize a matrix block](slice-bases/permutations.md) | Permutations of three elements take nine products | Rational coefficients |
 | [Larger integer coefficients](integer-cube/README.md) | 1,040 of 6,561 save a product | Raise magnitude limit from one to two |
