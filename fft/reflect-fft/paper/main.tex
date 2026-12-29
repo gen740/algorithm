@@ -695,7 +695,7 @@ relative $\ell_2$ error was $7.35\times10^{-16}$ against a 50-digit reference.
 Our FFTW fork \href{https://github.com/gen740/fftw/tree/reflect}{\textbf{gen740/fftw} (branch \code{reflect})}
 registers Reflect as an optional solver for the entire transform.
 We compared \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161}{revision \code{4dc458a6}}
-with stock FFTW 3.3.11~\cite{fftw}. A \repo{codelet16/reflect16.patch}{separate patch}
+with stock FFTW 3.3.11~\cite{fftw}. A \href{https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16}{separate patch}
 lets FFTW combine radix-16 Reflect codelets with stock kernels.
 Only the full solver implements the 21,838-gate circuit.
 

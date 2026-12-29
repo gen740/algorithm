@@ -118,7 +118,7 @@ At 4,096 and 8,192 points, ESTIMATE and MEASURE always chose standard FFTW plans
 
 ## Radix-16 codelets
 
-[Patch](../codelet16/reflect16.patch) · [Raw data and methods](../codelet16/README.md) · [Automatic plans](../codelet16/auto.csv) · [Counters](../codelet16/counters.csv)
+[Compare with FFTW](https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16) · [Patch](../codelet16/reflect16.patch) · [Raw data and methods](../codelet16/README.md) · [Automatic plans](../codelet16/auto.csv) · [Counters](../codelet16/counters.csv)
 
 We implemented two radix-16 codelets for FFTW. The direct codelet computes a 16-point DFT using Reflect. The twiddle codelet first applies the twiddle factors, then computes the same DFT. FFTW can combine either codelet with stock kernels. The 21,838-gate count for the full 1,024-point Reflect circuit does not apply to these hybrid plans. We ran the same binaries on two Google Cloud VMs, one with an AMD EPYC 9B45 (Turin), the other with an Intel Xeon 6985P-C (Granite Rapids). Each forward transform used one pinned thread, interleaved doubles and a separate output array. We timed execution after warm-up, excluding planning.
 

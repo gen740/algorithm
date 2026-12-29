@@ -12,7 +12,7 @@ gen740 · 14 pages · [Supplementary results](RESULTS.md) · [LaTeX](main.tex) �
 | 6–7 | 4. Reflect | Paired real transforms, a [64-point example](../reflect/README.md#trace-the-64-point-graph) and the exact count (Theorem 2, p. 7) |
 | 8 | 5. Arbitrary lengths | Good–Thomas for both circuits, the mixed Bridge recurrence and Bluestein for large odd factors |
 | 9 | 6. Formal verification | [Lean proof scope](../lean/fma/README.md) and assumptions |
-| 10 | [7. Results and 8. Discussion](main.pdf#page=10) | Operation counts and 1,024-point FFTW MEASURE timings with the [full solver](https://github.com/gen740/fftw/tree/reflect) and the separate [codelet patch](../codelet16/reflect16.patch) |
+| 10 | [7. Results and 8. Discussion](main.pdf#page=10) | Operation counts and 1,024-point FFTW MEASURE timings with the [full solver](https://github.com/gen740/fftw/tree/reflect) and the separate [codelet patch](https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16) |
 | 11 | Reproducibility | Verification commands, acknowledgments and references |
 | 12 | [Appendix A](main.pdf#page=12) | Refined Bridge at the π/4 rotation and the derivation of its exact count |
 | 13 | [Appendix B](main.pdf#page=13) | A 16-point example of elementary Bridge and its gate count |
