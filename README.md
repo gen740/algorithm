@@ -6,7 +6,7 @@ This archive pairs algorithms with the data and proofs needed to check their cos
 
 [Matrix products](matrix-multiplication/README.md) · [Differentiation](automatic-differentiation/README.md) · [Sorting](sorting-network/README.md) · [Convolution](convolution/README.md) · [FFT](fft/README.md) · [FFT FLOPs](fft/flops/README.md) · [Bilinear complexity](bilinear-complexity/README.md)
 
-[Prior work and open questions](NOVELTY.md) · [Licensing](LICENSE) · [Third-party schedules](matrix-multiplication/catalogue/NOTICE.md) · [CPU measurements](benchmarks/README.md) · [Lean coverage](lean/README.md)
+[**Known results — no new bound claimed**](known-results/README.md) · [Prior work and open questions](NOVELTY.md) · [Licensing](LICENSE) · [Third-party schedules](matrix-multiplication/catalogue/NOTICE.md) · [CPU measurements](benchmarks/README.md) · [Lean coverage](lean/README.md)
 
 **Reading the claims.** A construction gives an upper bound. A minimum also requires a matching lower bound under the stated rules. Comparisons use the indicated versions, including preprints, with [selected updates on 29 December 2026](NOVELTY.md#prior-art-recheck). They establish neither priority nor a current leaderboard position.
 
