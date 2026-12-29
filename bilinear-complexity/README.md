@@ -6,6 +6,7 @@ Count products between left and right linear forms. Each product can feed many o
 
 | Question | Result | Conditions |
 |---|---|---|
+| [Four outputs of integral rules](moment-ranks/README.md) | Eight rules in two formats. Rational rank 6 or 7, complex rank 5 or 6 | Includes the [earlier triangle result](triangle-moments/README.md) |
 | [One extra matrix direction](one-direction/README.md) | $7b$ to $4b$ or $4b+1$ | Fixed sign span versus an extension attaining unrestricted rational rank |
 | [Multiply blocks sharing their half-trace](shared-trace/README.md) | Exactly $6m+1$ products for the standard weights, including 13 for two blocks and 19 for three | [Weighted theorem](shared-trace/proof.md) for all positive block counts over $\mathbb Q,\mathbb R,\mathbb C$ |
 | [Shuffle two pairs with crossing signs](signed-shuffle/README.md) | Exact ranks 10, 42 and 121 for 2, 3 and 4 letters. At most 290 for 5 | All alphabet sizes have the same border rank as the unsigned minimum. [Written proof](signed-shuffle/proof.md) and [rational schedules](signed-shuffle/shuffle.py) |

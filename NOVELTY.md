@@ -8,6 +8,10 @@ Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) o
 
 [Exact comparison](bilinear-complexity/one-direction/README.md) for a constructed family. Subspace rank, low-rank basis search, temporary increases in program length and the commutator bound all have [precedents](bilinear-complexity/one-direction/README.md#comparison-and-provenance). The candidate contribution is the explicit pair of nested spaces with sharp prices. No priority claim.
 
+## Integral maps over three fields
+
+[Classification](bilinear-complexity/moment-ranks/README.md) with [comparisons](bilinear-complexity/moment-ranks/README.md#comparison-and-provenance). The dense triangle ranks over the rationals and reals were already [in this repository](bilinear-complexity/triangle-moments/README.md). The table distinguishes ordinary rank from quadrature restricted to point evaluation. Priority remains open.
+
 ## Trace cubics on bipartite graphs
 
 [The matching criterion](tensor-rank/graph-cubic/proof.md) excludes equality at $n+2m$ whenever two edges meet. The one-edge identity is known. For the [four-cycle](tensor-rank/graph-cubic/cycle.md) the lower bound 13 meets a rational construction. We found no earlier exact rank for this restriction in the [literature check](tensor-rank/graph-cubic/prior-art.md). Priority remains open.

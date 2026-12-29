@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [Ranks of integral maps](bilinear-complexity/moment-ranks/README.md) | **6 vs 5** and **7 vs 6** over the rationals vs complex numbers | Real rank depends on the rule. Includes two equivalent pairs |
 | [One new matrix direction](bilinear-complexity/one-direction/README.md) | **28 to 16** in a family with unbounded savings | Exact rational costs inside a sign span and its one-dimensional extension |
 | [Graph trace cubics](tensor-rank/graph-cubic/README.md) | Rank $n+2m$ exactly for matchings. **13 products** on the four-cycle | [Ordinary rank proof](tensor-rank/graph-cubic/proof.md) and [rational identities](tensor-rank/graph-cubic/cycle.md) |
 | [Balanced complete multipartite graphs](hierarchical-clustering/balanced/README.md) | Minimum Dasgupta cost $n(k-1)(n^2+k)/(3k)$ for $k$ equal parts | [Proof and count of all optimal binary trees](hierarchical-clustering/balanced/proof.md) · [Known construction](hierarchical-clustering/balanced/prior-art.md) |
