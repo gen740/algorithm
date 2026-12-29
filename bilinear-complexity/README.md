@@ -6,6 +6,7 @@ Count products between left and right linear forms. Each product can feed many o
 
 | Question | Result | Conditions |
 |---|---|---|
+| [Triangle with two extra directions](../tensor-rank/triangle-plus-two/README.md) | 9 over the rationals and reals, 8 over the complex numbers | Four forced lines in any eight-term decomposition |
 | [Four outputs of integral rules](moment-ranks/README.md) | Eight rules in two formats. Rational rank 6 or 7, complex rank 5 or 6 | Includes the [earlier triangle result](triangle-moments/README.md) |
 | [One extra matrix direction](one-direction/README.md) | $7b$ to $4b$ or $4b+1$ | Fixed sign span versus an extension attaining unrestricted rational rank |
 | [Multiply blocks sharing their half-trace](shared-trace/README.md) | Exactly $6m+1$ products for the standard weights, including 13 for two blocks and 19 for three | [Weighted theorem](shared-trace/proof.md) for all positive block counts over $\mathbb Q,\mathbb R,\mathbb C$ |

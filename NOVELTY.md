@@ -12,6 +12,10 @@ Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) o
 
 [Classification](bilinear-complexity/moment-ranks/README.md) with [comparisons](bilinear-complexity/moment-ranks/README.md#comparison-and-provenance). The dense triangle ranks over the rationals and reals were already [in this repository](bilinear-complexity/triangle-moments/README.md). The table distinguishes ordinary rank from quadrature restricted to point evaluation. Priority remains open.
 
+## Triangle with two extra directions
+
+[Ordinary ranks and forced lines](tensor-rank/triangle-plus-two/README.md). The ternary remainder is [Banchi's imaginary triangle](https://arxiv.org/pdf/1409.8447#page=13). The additional step is to force that remainder inside every putative eight-term ordinary decomposition of the six-variable tensor. [Related results and scope](tensor-rank/triangle-plus-two/README.md#comparison-and-provenance). Priority remains open.
+
 ## Trace cubics on bipartite graphs
 
 [The matching criterion](tensor-rank/graph-cubic/proof.md) excludes equality at $n+2m$ whenever two edges meet. The one-edge identity is known. For the [four-cycle](tensor-rank/graph-cubic/cycle.md) the lower bound 13 meets a rational construction. We found no earlier exact rank for this restriction in the [literature check](tensor-rank/graph-cubic/prior-art.md). Priority remains open.

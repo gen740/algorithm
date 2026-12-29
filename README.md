@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [Six-variable cubic](tensor-rank/triangle-plus-two/README.md) | **9, 9, 8** over the rationals, reals and complex numbers | Four forced directions in any eight-term decomposition |
 | [Ranks of integral maps](bilinear-complexity/moment-ranks/README.md) | **6 vs 5** and **7 vs 6** over the rationals vs complex numbers | Real rank depends on the rule. Includes two equivalent pairs |
 | [One new matrix direction](bilinear-complexity/one-direction/README.md) | **28 to 16** in a family with unbounded savings | Exact rational costs inside a sign span and its one-dimensional extension |
 | [Graph trace cubics](tensor-rank/graph-cubic/README.md) | Rank $n+2m$ exactly for matchings. **13 products** on the four-cycle | [Ordinary rank proof](tensor-rank/graph-cubic/proof.md) and [rational identities](tensor-rank/graph-cubic/cycle.md) |
