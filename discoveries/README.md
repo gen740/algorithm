@@ -1,12 +1,11 @@
-# Ten studies in exact computation
+# Nine studies in exact computation
 
-[Archive](../README.md) · [Prior work](../NOVELTY.md)
+[Archive](../README.md) · [Prior work](../NOVELTY.md) · [Alternating matrices (known optimum)](../known-results/exterior/README.md)
 
 The table separates constructions from proposed lower bounds and generalizations. A smaller count than a cited construction does not establish priority or a speedup. Counts use different units across rows.
 
 | Study | Claim | Evidence and scope |
 |---|---|---|
-| [Alternating matrices](exterior/README.md) | n(n−1)/2 + n−1 products in characteristic other than two | Known optimum of Fawzi et al. and Liu. The local proof assumes 2 is invertible |
 | [Fourier and cosine transforms](../fft/flops/README.md) | 1,128 real operations for the complex 64-point DFT | Exact circuit and checks for related transforms. FMA costs two |
 | [Polynomial coverage](contact/README.md) | d(14) ≥ 180 and d(20) ≥ 323 | Complex closure using a published thirteen-product certificate. No optimality claim |
 | [Determinant](determinant/README.md) | Order 9 uses 17,903 row-separated terms versus 20,901 | Exact certificates for orders 6–9, constructive counts for higher orders |
@@ -17,9 +16,9 @@ The table separates constructions from proposed lower bounds and generalizations
 | [Rectangular products](../matrix-multiplication/shared-blocks/README.md) | 42 shapes, 44 formulas | Integer certificates and rational recipes with external inputs |
 | [Cubic Taylor products](../automatic-differentiation/cubic-jets/README.md) | 22 and 50 products | Upper constructions checked. Written lower bound pending review |
 
-## Three further studies
+## Two further studies
 
-Run `python3 -BS exterior/check.py`, `python3 -BS contact/contact.py` and
+Run `python3 -BS contact/contact.py` and
 `python3 -BS ../fft/flops/exact.py --replay ../fft/flops/fft64.json` here.
 The [transform instructions](../fft/flops/README.md#check-the-outputs)
 cover the longer checks. These studies follow research snapshot

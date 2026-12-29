@@ -6,11 +6,11 @@ Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) o
 
 ## Prior-art recheck
 
-On 29 December 2026 we compared papers, preprints, public code, repository issues and Zenodo deposits. We exclude these three numerical results from claims of new bounds.
+On 29 December 2026 we compared papers, preprints, public code, repository issues and Zenodo deposits. The [known results index](known-results/README.md) records prior examples and separates established counts from other claims in the same studies.
 
-* **Alternating matrix times vector.** The seventeen sizes from 4 through 20 reproduce one known formula. [Details and references](discoveries/exterior/README.md).
+* **Alternating matrix times vector.** The seventeen sizes from 4 through 20 reproduce one known formula. [Details and references](known-results/exterior/README.md).
 * **Subset convolution.** Wang reports the same product count for every positive size. The [four-label comparison](automatic-differentiation/grouped-powers/README.md#comparing-the-certificates) distinguishes two decompositions. The separate [lower proof](lean/Proofs/GroupedFour.lean) establishes optimality at four labels. We found no matching earlier lower proof in this search.
-* **Zarankiewicz numbers.** A 21 × 24 binary matrix with 212 ones and no all-ones 3 × 3 submatrix already appears in [InfinitySpeed's 8 December report](https://github.com/jasondavies/zarankiewicz-numbers/issues/2) with a [checkable witness](https://github.com/InfinitySpeed/mathematical-results/tree/main/graph-theory/extremal-graphs/zarankiewicz/21x24). Deleting a row of weight 9 from [Son Le's 22 × 24 construction](https://github.com/jasondavies/zarankiewicz-numbers/issues/4) also yields 212. The [210 in the comparison table](https://github.com/jasondavies/zarankiewicz-numbers/tree/7c38abbb38916daac5fc681665ef39b7759e0b0e#bounds-under-investigation) misses both routes.
+* **Zarankiewicz numbers.** A 21 × 24 binary matrix with 212 ones and no all-ones 3 × 3 submatrix already appears in [InfinitySpeed's 8 December report](https://github.com/jasondavies/zarankiewicz-numbers/issues/2) with a [checkable witness](https://github.com/InfinitySpeed/mathematical-results/tree/main/graph-theory/extremal-graphs/zarankiewicz/21x24). Deleting a row of weight 9 from [Son Le's 22 × 24 construction](https://github.com/jasondavies/zarankiewicz-numbers/issues/4) also yields 212. The [210 in the comparison table](https://github.com/jasondavies/zarankiewicz-numbers/tree/7c38abbb38916daac5fc681665ef39b7759e0b0e#bounds-under-investigation) misses both routes. The [two archived examples](known-results/rectangle-21-24/README.md) attain the known count with different row weights.
 
 For the following results we found no equal or better external construction in the same model during this review. Each comparison is limited to the stated sources.
 
@@ -24,7 +24,6 @@ For the following results we found no equal or better external construction in t
 
 | Study | Specific result | Boundary |
 |---|---|---|
-| [Alternating matrices](discoveries/exterior/README.md) | Matching ordered rank bounds over fields of characteristic other than two | Known optimum. [Fawzi et al., Fig. 4b](https://doi.org/10.1038/s41586-022-05172-4) and [Liu, Thm. 6.1](https://hexagonmath.org/pdf/2611.01113v1#page=5) |
 | [Real-operation transforms](fft/flops/README.md) | 1,140 → 1,128 at complex size 64 | Finite counts against a specific implementation. No CPU or asymptotic claim |
 | [Contact extension](discoveries/contact/README.md) | Degree coverage for 14–20 products | Uses a published center. Lower bounds only, no record claim |
 | [Determinant](discoveries/determinant/README.md) | 168, 737, 3,479 and 17,903 terms for orders 6–9 | Separate row factors. Higher counts use a constructive argument |

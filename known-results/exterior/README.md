@@ -1,5 +1,7 @@
 # A paired-product proof for alternating matrix slices
 
+[Known results](../README.md) · [Exact checker](check.py) · [Public manifest](SHA256SUMS)
+
 Let K be a field of characteristic different from two. Give an arbitrary
 n by n alternating matrix A one independent input aᵢⱼ for each i < j.
 Consider the ordered bilinear complexity of (A,x) ↦ Ax. Computing all

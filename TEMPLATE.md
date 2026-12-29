@@ -13,7 +13,7 @@ Trace one input through the intermediates. Credit manual design, earlier compone
 
 ## Comparison with prior work
 
-Give versions, dates, later reports and excluded cases. Separate upper bounds, lower bounds, timings and priority. Keep disconfirming papers and counterexamples. Link our own evidence locally and add secondary sources to the bibliography.
+Check the [known results index](known-results/README.md) first. Give versions, dates, later reports and excluded cases. Separate upper bounds, lower bounds, timings and priority. Keep disconfirming papers and counterexamples. Link our own evidence locally and add secondary sources to the bibliography.
 
 ## Verification
 

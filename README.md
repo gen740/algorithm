@@ -10,7 +10,9 @@ This archive pairs algorithms with the data and proofs needed to check their cos
 
 **Reading the claims.** A construction gives an upper bound. A minimum also requires a matching lower bound under the stated rules. Comparisons use the indicated versions, including preprints, with [selected updates on 29 December 2026](NOVELTY.md#prior-art-recheck). They establish neither priority nor a current leaderboard position.
 
-[Ten studies and their verification instructions](discoveries/README.md) cover alternating matrices, Fourier and cosine circuits, polynomial degree coverage, determinant rank, odd cubic tensors, plurality, Hamming distance, selection, matrix products and Taylor expansions.
+[Nine studies and their verification instructions](discoveries/README.md) cover Fourier and cosine circuits, polynomial degree coverage, determinant rank, odd cubic tensors, plurality, Hamming distance, selection, matrix products and Taylor expansions.
+
+The known results archive includes [two matrices with 212 ones](known-results/rectangle-21-24/README.md) and [the optimal alternating matrix–vector product](known-results/exterior/README.md), with their proofs or checkers.
 
 ## Certificates and proof notes
 
@@ -19,7 +21,6 @@ This archive pairs algorithms with the data and proofs needed to check their cos
 | [Cayley–Dickson products](bilinear-complexity/cayley-dickson/README.md) | **86, 237, 705, 1,803** products at 16, 32, 64, 128 components | Uniform construction with leading term $(45/16)N\log_2 N$ in bilinear products |
 | [Recognizing a repeated signed product](bilinear-complexity/cayley-dickson/recovery.md) | Exact local ranks **6, 12, 24, 48** at widths 4, 8, 16, 32 | Independent permutations and signs on the three ports |
 | [Ten-qubit graph states](tensor-rank/graph-phases/README.md) | Shorter decompositions for 751 catalogue intervals, 400 exact ranks from cuts and [23 further reductions](tensor-rank/graph-phases/README.md#a-second-split-shortens-23-more-sums) | Complex tensor rank, checked by integer expansion |
-| [A 21 × 24 incidence matrix](extremal-combinatorics/rectangle-21-24/README.md) | Two inequivalent examples with **212** ones | No full 3 × 3 submatrix. Lower bound only |
 | [Fourth grouped W power](automatic-differentiation/grouped-powers/free_challenge/W4.md) | A written proof excluding 35 products | Complements the [Lean proof](lean/Proofs/GroupedFour.lean) and the [36-term identity](automatic-differentiation/grouped-powers/README.md) |
 
 ## Matrix multiplication and automatic differentiation
