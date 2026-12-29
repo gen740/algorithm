@@ -6,7 +6,7 @@ from collections.abc import Iterator, Sequence
 # utility counts every add, sub and fma. Only coefficients and indices use
 # ordinary arithmetic. Negating a Scalar is free.
 import utility
-from utility import Band, Pair, Samples, Split, butterfly, finish, fma, pack, sub
+from utility import Band, Pair, Samples, Split, butterfly, fma, pack, sub
 
 
 def fft(x: Sequence[complex]) -> list[complex]:
@@ -115,8 +115,27 @@ def bands(left: Split, right: Split, diagonal: Band, *, root: bool) -> Iterator[
             even_a = fma(scale_a, a1, a0)
             even_b = fma(-scale_b, b1, b0)
             s = sub(even_a, even_b)
-            P = finish(fma(2, b0, s), even_a, dp, p1, rot.c, rot.c)
-            Q = finish(fma(2, a0, -s), even_b, dq, q2, rot.sin, rot.c, -1)
+            even_p = fma(2, b0, s)
+            even_q = fma(2, a0, -s)
+
+            # For even terms E1, E2 and rotated odd terms O1, O2:
+            # sum  = (E1 + E2) ± (O1 + O2)
+            # diff = (E1 - E2) ± (O1 - O2)
+            # P keeps the first transform's even and odd terms.
+            base_p = fma(-rot.c, dp, even_p)
+            p_sum_plus = fma(2 * rot.c, p1, base_p)
+            p_sum_minus = fma(2, even_p, -p_sum_plus)
+            p_diff_plus = fma(2, even_a, -base_p)
+            p_diff_minus = fma(-2 * rot.c, dp, p_diff_plus)
+            P = p_sum_plus, p_sum_minus, p_diff_plus, p_diff_minus
+
+            # Q keeps the second transform's terms, so the signs change.
+            base_q = fma(rot.sin, dq, even_q)
+            q_sum_plus = fma(2 * rot.c, q2, base_q)
+            q_sum_minus = fma(2, even_q, -q_sum_plus)
+            q_diff_plus = fma(-2, even_b, base_q)
+            q_diff_minus = fma(-2 * rot.sin, dq, q_diff_plus)
+            Q = q_sum_plus, q_sum_minus, q_diff_plus, q_diff_minus
             outputs.append((P, Q))
 
         re, im = outputs

@@ -134,14 +134,20 @@ def butterfly(a: Scalar, b: Scalar, scale: float = 1.0) -> Pair:
     return fma(scale, b, a), fma(-scale, b, a)
 
 
-def finish(
+def edge_outputs(
     total: Scalar, even: Scalar, diff: Scalar, odd: Scalar, c: float, scale: float, side: int = 1
 ) -> Four:
-    """Four outputs in five gates. Keep one even and one odd operand."""
-    s = fma(-side * c, diff, total)
-    p = fma(2 * scale, odd, s)
-    q = fma(2, even, -s) if side == 1 else fma(-2, even, s)
-    return p, fma(2, total, -p), q, fma(-2 * c, diff, q)
+    """Boundary version of the two butterflies in dft.bands.
+
+    total = E1 + E2, c*diff = O1 - O2. The retained (even, scale*odd)
+    is (E1, O1) for side +1 or (E2, O2) for side -1.
+    """
+    base = fma(-side * c, diff, total)
+    sum_plus = fma(2 * scale, odd, base)
+    sum_minus = fma(2, total, -sum_plus)
+    diff_plus = fma(2, even, -base) if side == 1 else fma(-2, even, base)
+    diff_minus = fma(-2 * c, diff, diff_plus)
+    return sum_plus, sum_minus, diff_plus, diff_minus
 
 
 def odd_bins(R: Four, I: Four) -> tuple[Four, Four]:
@@ -162,8 +168,8 @@ def root_edges(real: Split, imag: Split) -> tuple[list[complex], Band]:
     u, v, w, z = restore_edges(imag.odd_edge)
     out[0], out[2 * r] = map(pack, butterfly(i, m), butterfly(k, u))
     out[r], out[3 * r] = map(pack, butterfly(j, -w), butterfly(l, p))
-    R = finish(sub(a, d), a, add(o, z), o, COS45, COS45)
-    I = finish(add(c, b), c, sub(v, q), v, COS45, COS45)
+    R = edge_outputs(sub(a, d), a, add(o, z), o, COS45, COS45)
+    I = edge_outputs(add(c, b), c, sub(v, q), v, COS45, COS45)
     return out, (n // 8, R, I)
 
 
@@ -194,8 +200,8 @@ def paired_edges(left: Split, right: Split, f: int) -> tuple[Head, Corrected, Ba
     retained = fma(2, e, -v) if g == 1 else fma(-2, h1, v)
     G = fma(2 * f, k, v), P, retained, lo if f * g == -1 else -lo, f, -g
     mid = None, -L, None, Q, g, h1 if g == 1 else e, p if g == 1 else l
-    re = finish(add(a, c), a, hi, i, COS45, COS45)
-    im = finish(add(b, d), b if g == 1 else d, M, l if g == 1 else p, COS45, COS45, g)
+    re = edge_outputs(add(a, c), a, hi, i, COS45, COS45)
+    im = edge_outputs(add(b, d), b if g == 1 else d, M, l if g == 1 else p, COS45, COS45, g)
     return G, mid, (left.n // 8, re, im)
 
 
@@ -250,6 +256,6 @@ def paired_base(X: Samples, Y: Samples, f: int) -> PairedPart:
     w = fma(-COS45, dc, r)
     P, Q = fma(2 * COS45, cosX, w), fma(-2, b, w)
     R = P, fma(2, r, -P), fma(2 * COS45, dc, Q), Q
-    I = finish(i, d, ds, sinY, COS45, COS45, -1)
+    I = edge_outputs(i, d, ds, sinY, COS45, COS45, -1)
     first, last = odd_bins(R, I)
     return head, {1: first, 2: mid, 3: last}

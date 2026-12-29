@@ -8,7 +8,9 @@ Reflect pairs two real transforms and shares intermediate values across rotation
 
 ## Try Reflect
 
-[dft.py](dft.py) computes the same 1,024-point transform with [split radix](dft.py#L12) and [Reflect](dft.py#L48). Keep [utility.py](utility.py) beside it and run with Python 3.13+. No external packages are required.
+[dft_numpy.py](dft_numpy.py) is a **short NumPy version of Reflect**. Run it with `python3 dft_numpy.py`. [The rotation in §4.2](dft_numpy.py#L36-L50) uses the same intermediate `d` for both differences. This example applies the scales explicitly and checks all 1,024 outputs against `n * np.fft.ifft(x)` for the positive-exponent convention.
+
+To count operations, [dft.py](dft.py) computes the same 1,024-point transform with [split radix](dft.py#L12) and [Reflect](dft.py#L48). Keep [utility.py](utility.py) beside it and run with Python 3.13+. No external packages are required.
 
 ```console
 $ python3 dft.py
