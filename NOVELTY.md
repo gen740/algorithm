@@ -4,6 +4,10 @@
 
 Initial assessment on 28 December 2026. [Selected updates](#prior-art-recheck) on 29 December. A proof establishes a mathematical claim. Establishing priority requires a separate literature comparison, including equivalent formulations and immediate consequences of known results.
 
+## Trace cubics on bipartite graphs
+
+[The matching criterion](tensor-rank/graph-cubic/proof.md) excludes equality at $n+2m$ whenever two edges meet. The one-edge identity is known. For the [four-cycle](tensor-rank/graph-cubic/cycle.md) the lower bound 13 meets a rational construction. We found no earlier exact rank for this restriction in the [literature check](tensor-rank/graph-cubic/prior-art.md). Priority remains open.
+
 ## Skew little Coppersmith–Winograd tensor
 
 The [ordinary rank formula](tensor-rank/skew-cw/README.md) concerns a known alternating tensor. Earlier border-rank results, the full exterior product and the 14-product batched cross product answer different questions. The [comparison](tensor-rank/skew-cw/prior-art.md) includes the splitting theorem used in the proof. No earlier general ordinary rank formula was found in this search. Priority remains open.

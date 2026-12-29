@@ -18,6 +18,7 @@ The known results archive includes [two matrices with 212 ones](known-results/re
 
 | Problem | Result | Scope |
 |---|---|---|
+| [Graph trace cubics](tensor-rank/graph-cubic/README.md) | Rank $n+2m$ exactly for matchings. **13 products** on the four-cycle | [Ordinary rank proof](tensor-rank/graph-cubic/proof.md) and [rational identities](tensor-rank/graph-cubic/cycle.md) |
 | [Matrix products sharing a half-trace](bilinear-complexity/shared-trace/README.md) | Exact rank $6m+1$ for the standard weights and $6m$ at one exceptional coefficient | [General proof](bilinear-complexity/shared-trace/proof.md) over the rationals, reals and complex numbers · [Coefficient checks](bilinear-complexity/shared-trace/check.py) |
 | [Skew little Coppersmith–Winograd tensor](tensor-rank/skew-cw/README.md) | Ordinary rank $\lceil 7q/3\rceil$ for positive even $q$. Three determinants with one shared coordinate take **14** terms | [Proof](tensor-rank/skew-cw/proof.md) in characteristic other than two. [Earlier border ranks and batching](tensor-rank/skew-cw/prior-art.md) |
 | [Knuth’s question on simultaneous optimality](comparison-sorting/eleven/README.md) | **11 keys** give the first counterexample. Capping the worst case at 26 raises the minimum total by **11,776** over all 11! orders | Adaptive comparison trees. [Lean proof of separation](comparison-sorting/eleven/lean/README.md) · [C++ checks](comparison-sorting/eleven/proof.md) · [Prior work](comparison-sorting/eleven/prior-art.md) |
