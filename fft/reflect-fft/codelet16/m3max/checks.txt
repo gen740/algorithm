@@ -1,0 +1,8 @@
+Apple M3 Max
+Darwin 27.3.0 arm64
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+Target: arm64-apple-darwin27.3.0
+49b20838e68907840933025995dd4e7c93a68085be180b962bf9291024605651  stock/.libs/libfftw3.3.dylib
+1f340fdcd2532f07068cb455fc6c2330ed801a378be89c862aa22f8f778c0934  candidate/.libs/libfftw3.3.dylib
+b866a3394fba7b846e9c25190672c8fe7443507c14f6692a3f376a2d7f1511c7  paired
+VL=1 checked 54912 complex outputs worst_abs=4.72073305457e-14

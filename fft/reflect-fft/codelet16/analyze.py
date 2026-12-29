@@ -12,10 +12,11 @@ def key(x):return (int(x['n']),int(x['sign']),x['plan'])
 def trial(x):return int(x['seed']),int(x['off'])
 def group():return collections.defaultdict(list)
 auto=[];fixed=[];counter=[];effects=[]
-for cpu in ('turin','granite'):
+for cpu in ('turin','granite','m3max'):
  p=base/cpu
  if not p.exists():continue
- for path in ('auto/regss','auto/only','direct/only'):
+ paths=('auto/regss',) if cpu=='m3max' else ('auto/regss','auto/only','direct/only')
+ for path in paths:
   d=p/path
   def k(x):return (int(x['n']),int(x['sign']),x['mode'],x['seed'])
   plans={(k(x),int(x['patched'])):x['plan'] for x in rows(d/'plans.csv')}
@@ -36,6 +37,7 @@ for cpu in ('turin','granite'):
    assert len(li)==10
    b,a,z,r,l,e=zip(*li)
    auto.append((cpu,path,*t,round(med(b),3),round(med(a),3),round(med(z),3),sum(v>0 for v in z),sum(r),sum(l),max(e)))
+ if cpu=='m3max':continue
  timing=group()
  verified={}
  for tag in ('time-regss','shuffle-count','pmu-regss','pmu-old'):

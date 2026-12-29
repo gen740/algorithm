@@ -692,12 +692,11 @@ for Reflect and 40,218 for refined Bridge. On a seeded input, Reflect's
 relative $\ell_2$ error was $7.35\times10^{-16}$ against a 50-digit reference.
 
 \paragraph{Patched FFTW.}
-Our FFTW fork \href{https://github.com/gen740/fftw/tree/reflect}{\textbf{gen740/fftw} (branch \code{reflect})}
-registers Reflect as an optional solver for the entire transform.
-We compared \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161}{revision \code{4dc458a6}}
-with stock FFTW 3.3.11~\cite{fftw}. A \href{https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16}{separate patch}
-lets FFTW combine radix-16 Reflect codelets with stock kernels.
-Only the full solver implements the 21,838-gate circuit.
+We compared stock FFTW 3.3.11~\cite{fftw} with the same
+\href{https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16}{radix-16 patch}
+on all three CPUs. FFTW can combine Reflect codelets with stock kernels.
+We also tested a \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161}{full Reflect solver}
+on the M3 Max in a separate run. Only the full solver implements the 21,838-gate circuit.
 
 \begin{center}\small
 \textbf{1,024-point forward FFT with FFTW MEASURE ($\mu$s)}\par
@@ -707,9 +706,11 @@ Only the full solver implements the 21,838-gate circuit.
 \toprule
 CPU & Patch & Stock & Patched & Reduction & Reflect plans\\
 \midrule
-Apple M3 Max & Full solver & 1.334 & 1.247 & 6.64\% & 10/10\\
+Apple M3 Max & Radix-16 codelets & 1.329 & 1.328 & 0.28\% & 9/10\\
 AMD EPYC 9B45 (Turin) & Radix-16 codelets & 0.888 & 0.855 & 3.36\% & 10/10\\
 Intel Xeon 6985P-C (Granite Rapids) & Radix-16 codelets & 1.098 & 1.040 & 4.92\% & 9/10\\
+\midrule
+Apple M3 Max & Full solver & 1.334 & 1.247 & 6.64\% & 10/10\\
 \bottomrule
 \end{tabular*}
 \end{center}
@@ -717,6 +718,8 @@ We timed single-threaded execution on interleaved doubles, excluding planning.
 For each pair we computed $1-t_{\rm patched}/t_{\rm stock}$.
 We report median times and reductions over 20 pairs per process, then the
 median across ten processes. The last column counts plans that used Reflect.
+On the M3 Max the radix-16 patch was faster in seven of ten processes,
+with paired reductions ranging from $-1.25\%$ to $1.23\%$.
 The \repo{paper/RESULTS.md}{supplementary results on GitHub} include circuit checks,
 timing protocols and results at other sizes.
 

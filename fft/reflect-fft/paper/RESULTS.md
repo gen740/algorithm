@@ -4,17 +4,18 @@
 
 ## 1,024-point forward FFT
 
-With FFTW MEASURE, the full Reflect solver reduced execution time on the M3 Max by **6.64%**. The two server runs used a separate patch that lets FFTW choose Reflect at individual stages. The 21,838-gate count applies only to the full circuit.
+With FFTW MEASURE, the full Reflect solver reduced execution time on the M3 Max by **6.64%**. We tested the same radix-16 patch on all three CPUs in separate runs from the full solver. The 21,838-gate count applies only to the full circuit.
 
 | CPU | Patch | Stock (µs) | Patched (µs) | Reduction | Reflect plans |
 |---|---|---:|---:|---:|---:|
-| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
+| Apple M3 Max | Radix-16 | 1.329 | 1.328 | **0.28%** | 9/10 |
 | AMD EPYC 9B45 (Turin) | Radix-16 | 0.888 | 0.855 | **3.36%** | 10/10 |
 | Intel Xeon 6985P-C (Granite Rapids) | Radix-16 | 1.098 | 1.040 | **4.92%** | 9/10 |
+| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
 
-All three runs used a single thread, interleaved doubles and separate input and output arrays. Planning time is excluded. For each process we take the median of 20 paired timings and of the 20 reductions $1-t_{patched}/t_{stock}$. We then take the median of each statistic across ten processes. The reduction can differ from the ratio of the displayed medians. Table 6 below pools pairs for the full solver across processes.
+All runs used a single thread, interleaved doubles and separate input and output arrays. Planning time is excluded. For each process we take the median of 20 paired timings and of the 20 reductions $1-t_{patched}/t_{stock}$. We then take the median of each statistic across ten processes. The reduction can differ from the ratio of the displayed medians. Table 6 below pools pairs for the full solver across processes.
 
-[Apple timings](https://github.com/gen740/fftw/blob/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect/results/arm64/rows.csv) · [Turin timings](../codelet16/turin/auto/regss/rows.csv) · [Granite Rapids timings](../codelet16/granite/auto/regss/rows.csv)
+[Apple radix-16 timings](../codelet16/m3max/auto/regss/rows.csv) · [Apple full solver timings](https://github.com/gen740/fftw/blob/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect/results/arm64/rows.csv) · [Turin timings](../codelet16/turin/auto/regss/rows.csv) · [Granite Rapids timings](../codelet16/granite/auto/regss/rows.csv)
 
 ## Arithmetic counts
 
@@ -120,7 +121,7 @@ At 4,096 and 8,192 points, ESTIMATE and MEASURE always chose standard FFTW plans
 
 [Compare with FFTW](https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16) · [Patch](../codelet16/reflect16.patch) · [Raw data and methods](../codelet16/README.md) · [Automatic plans](../codelet16/auto.csv) · [Counters](../codelet16/counters.csv)
 
-We implemented two radix-16 codelets for FFTW. The direct codelet computes a 16-point DFT using Reflect. The twiddle codelet first applies the twiddle factors, then computes the same DFT. FFTW can combine either codelet with stock kernels. The 21,838-gate count for the full 1,024-point Reflect circuit does not apply to these hybrid plans. We ran the same binaries on two Google Cloud VMs, one with an AMD EPYC 9B45 (Turin), the other with an Intel Xeon 6985P-C (Granite Rapids). Each forward transform used one pinned thread, interleaved doubles and a separate output array. We timed execution after warm-up, excluding planning.
+We implemented two radix-16 codelets for FFTW. The direct codelet computes a 16-point DFT using Reflect. The twiddle codelet first applies the twiddle factors, then computes the same DFT. FFTW can combine either codelet with stock kernels. The 21,838-gate count for the full 1,024-point Reflect circuit does not apply to these hybrid plans. The [M3 Max run](../codelet16/m3max/checks.txt) used NEON and interactive QoS without CPU pinning. For x86 we ran the same binaries on two Google Cloud VMs, one with an AMD EPYC 9B45 (Turin), the other with an Intel Xeon 6985P-C (Granite Rapids). Each server transform used one pinned thread, interleaved doubles and a separate output array. We timed execution after warm-up, excluding planning.
 
 ### Fixed plans
 
@@ -144,6 +145,8 @@ T was faster than stock radix 16 in all six cases. At 4,096 points on Turin, rep
 ### Automatic planning
 
 Ten processes each planned anew and timed 20 pairs in alternating order. We took the median paired saving in each process, then the median across processes. At 1,024 points, MEASURE selected Reflect in 10 of 10 forward plans on Turin and 9 of 10 on Granite Rapids. Registering both codelets saved 3.36% and 4.92% relative to stock FFTW, respectively. At 256 points the selection counts were 1 and 10, with savings of -0.40% and 3.14%. In a separate 256-point ESTIMATE comparison, removing the direct Reflect codelet increased times by 9.40% and 12.71%.
+
+On the M3 Max at 1,024 points, MEASURE selected a Reflect codelet in nine of ten forward plans. Seven processes favored the patch. The median paired reduction was 0.28%, with process medians from −1.25% to 1.23%. At 256 and 512 points the reductions were 1.31% and −2.20%, respectively. At 4,096 points no forward plan used Reflect, so the 0.87% difference cannot be attributed to execution of the codelet.
 
 ### Hardware counters
 

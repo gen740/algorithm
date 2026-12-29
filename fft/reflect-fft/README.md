@@ -59,9 +59,10 @@ At 1,024 points, the [full solver](https://github.com/gen740/fftw/tree/reflect/d
 
 | CPU | Patch | Stock (µs) | Patched (µs) | Reduction | Reflect plans |
 |---|---|---:|---:|---:|---:|
-| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
+| Apple M3 Max | Radix-16 | 1.329 | 1.328 | **0.28%** | 9/10 |
 | AMD EPYC 9B45 (Turin) | Radix-16 | 0.888 | 0.855 | **3.36%** | 10/10 |
 | Intel Xeon 6985P-C (Granite Rapids) | Radix-16 | 1.098 | 1.040 | **4.92%** | 9/10 |
+| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
 
 Reductions are medians of paired savings within each process, then across ten processes. [Timing methods and raw data](paper/RESULTS.md) · [Full solver](paper/RESULTS.md#full-fftw-solver) · [Radix-16 measurements](paper/RESULTS.md#radix-16-codelets)
 
