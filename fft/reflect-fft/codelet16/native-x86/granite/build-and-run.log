@@ -1,0 +1,81 @@
+0.02 clang version 21.1.8
+1.77 drivers
+7.68 200 compiled
+13.08 400 compiled
+22.33 600 compiled
+55.97 800 compiled
+92.9 1000 compiled
+127.71 stock linked
+129.86 prev avx2 VL=2 checked 101376 complex outputs worst_abs=2.4542249824e-15
+130.41 prev avx2-128 VL=1 checked 54912 complex outputs worst_abs=2.4542249824e-15
+130.41 candidate linked prev
+132.07 compact avx2 VL=2 checked 101376 complex outputs worst_abs=2.4542249824e-15
+132.62 compact avx2-128 VL=1 checked 54912 complex outputs worst_abs=2.4542249824e-15
+132.62 candidate linked compact
+134.28 rot avx2 VL=2 checked 101376 complex outputs worst_abs=2.4542249824e-15
+134.83 rot avx2-128 VL=1 checked 54912 complex outputs worst_abs=2.4542249824e-15
+134.83 candidate linked rot
+136.58 wide avx2 VL=2 checked 101376 complex outputs worst_abs=2.4542249824e-15
+137.14 wide avx2-128 VL=1 checked 54912 complex outputs worst_abs=2.4542249824e-15
+137.14 candidate linked wide
+138.87 wr avx2 VL=2 checked 101376 complex outputs worst_abs=2.4542249824e-15
+139.42 wr avx2-128 VL=1 checked 54912 complex outputs worst_abs=2.4542249824e-15
+139.42 candidate linked wr
+141.12 combo avx2 VL=2 checked 101376 complex outputs worst_abs=2.4542249824e-15
+141.71 combo avx2-128 VL=1 checked 54912 complex outputs worst_abs=2.4542249824e-15
+141.71 candidate linked combo
+141.71 build complete
+
+052246 pilot prev 70001
+052250 pilot compact 70001
+052253 pilot rot 70001
+052257 pilot wide 70001
+052300 pilot wr 70001
+052304 pilot combo 70001
+052307 pilot combo 71023
+052311 pilot wr 71023
+052314 pilot wide 71023
+052318 pilot rot 71023
+052321 pilot compact 71023
+052325 pilot prev 71023
+052328 pilot prev 75043
+052332 pilot compact 75043
+052335 pilot rot 75043
+052339 pilot wide 75043
+052342 pilot wr 75043
+052345 pilot combo 75043
+052349 pilot combo 77171
+052352 pilot wr 77171
+052356 pilot wide 77171
+052359 pilot rot 77171
+052403 pilot compact 77171
+052406 pilot prev 77171
+pilot prev [5.93, 3.96, 0.75, 1.28]
+pilot compact [-0.68, -0.04, 0.37, -0.99]
+pilot rot [6.95, 5.23, 0.63, 3.62]
+pilot wide [4.84, 3.87, 2.12, 1.78]
+pilot wr [7.61, 5.14, 2.83, 2.61]
+pilot combo [-0.41, 0.13, 0.62, -0.05]
+selected wr
+052409 stock wr 134117
+052413 direct wr 134117
+052416 direct wr 133657
+052420 stock wr 133657
+052423 stock wr 147409
+052426 direct wr 147409
+052430 direct wr 104849
+052433 stock wr 104849
+052437 stock wr 181123
+052440 direct wr 181123
+052443 direct wr 139547
+052447 stock wr 139547
+052450 stock wr 109871
+052454 direct wr 109871
+052457 direct wr 120371
+052501 stock wr 120371
+052504 stock wr 153521
+052507 direct wr 153521
+052511 direct wr 179543
+052514 stock wr 179543
+stock wr [7.25, 6.38, 3.5, 1.88]
+direct wr [2.44, 1.59, 1.77, -0.5]

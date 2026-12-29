@@ -8,8 +8,6 @@
 \fancyhead[L]{\small\textsc{Bridge and Reflect}}
 \fancyhead[R]{\small\textcolor{blue}{\nouppercase{\leftmark}}}
 \renewcommand{\sectionmark}[1]{\markboth{#1}{}}
-\renewcommand{\sourcefile}[2]{\href{https://github.com/gen740/algorithm/blob/main/fft/reflect-fft/#1}{#2}}
-\newcommand{\src}[2]{\sourcefile{#1}{#2}}
 \newcommand{\repo}[2]{\href{https://github.com/gen740/algorithm/blob/main/fft/reflect-fft/#1}{#2}}
 \begin{document}
 \thispagestyle{plain}
@@ -468,7 +466,7 @@ Then $\Delta p=d'-(t+s)y_2$ and $s\Delta q=(t+s)y_1-d'$.
 These three gates use neither $x_1$ nor $x_2$.
 
 \smallskip\noindent\textbf{Example at $N=64$.}
-Write $w_j$ for wire $j$ in the \src{reflect/README.md}{generated circuit}.
+Write $w_j$ for wire $j$ in the \repo{reflect/README.md}{generated circuit}.
 At $\theta=3\pi/32$, $(x_1,y_1,x_2,y_2)=(w_{596},w_{605},w_{601},-w_{588})$.
 The five values $(p_1,-q_2,d,\Delta p,t\Delta q)$ appear on wires
 $(714,716,720,721,722)$. The sign of $q_2$ is absorbed by the FMA for $d$.
@@ -527,7 +525,7 @@ Extra gates at $k=r/4$ ($N\ne32$) & --- & $+1$ & $+2$ & $+2$\\
 
 \paragraph{Operation count.}
 Let $\delta_m=0$ for $N=32$ and $\delta_m=1$ otherwise.
-Adding the children and the \src{lean/fma/ReflectMerge.lean}{merge} gives
+Adding the children and the \repo{lean/fma/ReflectMerge.lean}{merge} gives
 \[
 \begin{aligned}
  \mathcal{U}_m&=\mathcal{Z}_m+4+8(r/2-1)+\delta_m,\\
@@ -603,7 +601,7 @@ Decomposition & Method & $40=8\cdot5$ & $1{,}000=8\cdot125$ & $1{,}536=512\cdot3
 \bottomrule
 \end{tabular*}
 \end{center}
-The \src{bridge/PROOF.md}{specialized eight-point Bridge circuit} and
+The \repo{bridge/PROOF.md}{specialized eight-point Bridge circuit} and
 Reflect each cost 47 gates, compared with 49 for elementary Bridge.
 At $N=1{,}536$, replacing the three 512-point Bridge transforms in
 Good--Thomas with Reflect saves $3(9{,}925-9{,}728)=591$ gates.
@@ -632,7 +630,7 @@ all output addresses before the input values are known.
 Let $p$ denote a sequence of signed scalar gates and $W_p(x)$ the array
 of wires after executing $p$ on $x$. Let $o_R(k)$ and $o_I(k)$ be the
 addresses of the real and imaginary parts of bin $k$. Under the assumptions
-below, the \src{lean/fma/Indexed.lean}{Lean 4 theorem} \code{indexedDFT}
+below, the \repo{lean/fma/Indexed.lean}{Lean 4 theorem} \code{indexedDFT}
 asserts that for every $m\ge0$ and $N=2^m$,
 \[
  \exists\,p,o_R,o_I,\qquad
@@ -648,7 +646,7 @@ After $g$ gates, the next gate may read only indices below $2N+g$.
 The output wires contain the final values with all scales applied.
 
 \paragraph{Scalars and roots of unity.}
-The \src{lean/fma/AllPowers.lean}{algebraic construction} works in a
+The \repo{lean/fma/AllPowers.lean}{algebraic construction} works in a
 commutative ring with conjugation. The admissible scalars are precisely
 the elements fixed by conjugation. They include $1/2$ and the inverses
 of all nonzero scalars. We assume $-1\ne1$, $i^2=-1$ and
@@ -661,21 +659,21 @@ $w_j=\exp(2\pi i/2^{j+2})$. The Lean proof uses only the algebraic
 assumptions and leaves this analytic specialization to the reader.
 
 \paragraph{From partial outputs to addresses.}
-The \src{lean/fma/ReflectCircuit.lean}{simultaneous induction} constructs
+The \repo{lean/fma/ReflectCircuit.lean}{simultaneous induction} constructs
 the real and paired subcircuits, preserving access to every earlier wire.
-At the root, the \src{lean/fma/ReflectSpectrum.lean}{frequency coverage proof}
+At the root, the \repo{lean/fma/ReflectSpectrum.lean}{frequency coverage proof}
 identifies both coordinates of every bin. The proof then assigns addresses
 to those wires and checks the length of the resulting instruction sequence.
 
 \subsection{Bridge and the scope of the proofs}
-For elementary Bridge, \src{lean/fma/Witness.lean}{\code{bridgeCircuit}}
+For elementary Bridge, \repo{lean/fma/Witness.lean}{\code{bridgeCircuit}}
 constructs a circuit of cost $\mathcal{L}_m$ from the input coordinates and proves
 that it supplies every bin. The \code{RootTable} and \code{Factors}
 hypotheses provide the twiddle identities and admissible coefficients.
 For refined Bridge, Lean verifies the
-\src{lean/fma/Count.lean}{count recurrence} assuming the base costs
+\repo{lean/fma/Count.lean}{count recurrence} assuming the base costs
 and the two-gate saving. Appendix~\ref{sec:refine} and the
-\src{bridge/PROOF.md}{construction of the base circuits} justify these inputs.
+\repo{bridge/PROOF.md}{construction of the base circuits} justify these inputs.
 
 The Lean proofs cover exact arithmetic at lengths $2^m$.
 The arbitrary-length argument in Section~\ref{sec:lengths} is outside
@@ -692,11 +690,12 @@ for Reflect and 40,218 for refined Bridge. On a seeded input, Reflect's
 relative $\ell_2$ error was $7.35\times10^{-16}$ against a 50-digit reference.
 
 \paragraph{Patched FFTW.}
-We compared stock FFTW 3.3.11~\cite{fftw} with the same
-\href{https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16}{radix-16 patch}
-on all three CPUs. FFTW can combine Reflect codelets with stock kernels.
-We also tested a \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161}{full Reflect solver}
-on the M3 Max in a separate run. Only the full solver implements the 21,838-gate circuit.
+We added radix-16 Reflect codelets to FFTW 3.3.11~\cite{fftw} for
+\repo{codelet16/neon-fcma/reflect16.patch}{AArch64} and
+\repo{codelet16/native-x86/wr.patch}{x86-64}.
+The unmodified planner can combine these codelets with stock kernels.
+Only the \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161}{full Reflect solver},
+tested separately on the M3 Max, implements the 21,838-gate circuit.
 
 \begin{center}\small
 \textbf{1,024-point forward FFT with FFTW MEASURE ($\mu$s)}\par
@@ -706,9 +705,9 @@ on the M3 Max in a separate run. Only the full solver implements the 21,838-gate
 \toprule
 CPU & Patch & Stock & Patched & Reduction & Reflect plans\\
 \midrule
-Apple M3 Max & Radix-16 codelets & 1.329 & 1.328 & 0.28\% & 9/10\\
-AMD EPYC 9B45 (Turin) & Radix-16 codelets & 0.888 & 0.855 & 3.36\% & 10/10\\
-Intel Xeon 6985P-C (Granite Rapids) & Radix-16 codelets & 1.098 & 1.040 & 4.92\% & 9/10\\
+Apple M3 Max & Radix-16 codelets & 1.319 & 1.242 & 5.80\% & 10/10\\
+AMD EPYC 9B45 (Turin) & Radix-16 codelets & 0.838 & 0.822 & 1.83\% & 10/10\\
+Intel Xeon 6985P-C (Granite Rapids) & Radix-16 codelets & 1.062 & 0.989 & 3.50\% & 10/10\\
 \midrule
 Apple M3 Max & Full solver & 1.334 & 1.247 & 6.64\% & 10/10\\
 \bottomrule
@@ -718,10 +717,10 @@ We timed single-threaded execution on interleaved doubles, excluding planning.
 For each pair we computed $1-t_{\rm patched}/t_{\rm stock}$.
 We report median times and reductions over 20 pairs per process, then the
 median across ten processes. The last column counts plans that used Reflect.
-On the M3 Max the radix-16 patch was faster in seven of ten processes,
-with paired reductions ranging from $-1.25\%$ to $1.23\%$.
-The \repo{paper/RESULTS.md}{supplementary results on GitHub} include circuit checks,
-timing protocols and results at other sizes.
+At 1,024 points, all ten plans on each CPU used Reflect.
+In separate comparisons with the previous AVX2 codelets, the new codelets
+reduced execution time by 0.64\% on Turin and 1.77\% on Granite Rapids.
+The \repo{paper/RESULTS.md}{supplementary results} cover other sizes and build settings.
 
 \section{Discussion and conclusion}\markboth{Results and discussion}{}
 Bridge and Reflect both reduce the net merge cost to $7n/2+O(1)$.
@@ -744,8 +743,9 @@ worst-case error bound.
 \paragraph{Execution time.}
 Gate counts omit memory traffic and instruction dependencies.
 Both branches in Figure~\ref{fig:sharing} depend on $z$. Tiling can
-improve locality despite the extra arithmetic. On Turin at 256 points, the Reflect codelet improved the radix-16
-plan, while stock radix 4 remained faster.
+improve locality despite the extra arithmetic. At 256 points, the planner chose Reflect in only
+one of ten runs on Turin and in all ten on Granite Rapids. The respective
+time reductions were 0.10\% and 7.25\%.
 
 \clearpage
 \section*{Reproducibility}
@@ -783,7 +783,7 @@ in Table~\ref{tab:mixed} and checks their matrices.
 The \repo{paper/RESULTS.md}{supplementary results} link to the raw timings,
 selected plans and reproduction commands for each experiment.
 The \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect}{full solver}
-and the \repo{codelet16/README.md}{radix-16 codelets} use separate patches.
+and the \repo{paper/RESULTS.md}{radix-16 codelets} use separate patches.
 
 \paragraph{Acknowledgments.}
 The author thanks Astra for implementation support. OpenAI Codex helped
@@ -845,9 +845,9 @@ All other pairs retain their original form. At the root each omitted
 output costs one gate to recover, the same as computing it directly.
 
 \paragraph{Exact cost.}
-The \src{bridge/proof_steps.py}{16- and 32-point base circuits} support
+The \repo{bridge/proof_steps.py}{16- and 32-point base circuits} support
 either choice of $\delta$. Write $\mathcal{B}_m$ for the cost of
-\src{bridge/PROOF.md}{refined Bridge}. The base costs are
+\repo{bridge/PROOF.md}{refined Bridge}. The base costs are
 $\mathcal{B}_4=127$ and $\mathcal{B}_5=323$. The two gates saved per merge give
 \[
  \mathcal{B}_m=\mathcal{B}_{m-1}+2\mathcal{B}_{m-2}+\tfrac72\,2^m-5,\qquad m\ge6 .
@@ -932,7 +932,7 @@ Matching $(E^h_0,E^h_r)$ with $(-E^j_0,E^j_r)$ gives
 $s=E^a_0+E^b_0$ and $\epsilon\Delta E_r$ in three more.
 
 For $\delta=+1$ at bin $0$ or $-1$ at $N/2$, the
-\src{lean/fma/ReflectPorts.lean}{last three gates} are
+\repo{lean/fma/ReflectPorts.lean}{last three gates} are
 \[
  T=s+\delta\Delta B_0,\qquad T+2\delta B^b_0,\qquad \epsilon(2E^h_0-T).
 \]
@@ -980,8 +980,8 @@ The root also forms a cross-coordinate difference, giving $2(1+5)=12$
 and $2(2+5)=14$ gates, respectively.
 
 \paragraph{Initial counts.}
-The \src{lean/fma/ReflectSeeds.lean}{four-point} and
-\src{lean/fma/EightPorts.lean}{eight-point} costs
+The \repo{lean/fma/ReflectSeeds.lean}{four-point} and
+\repo{lean/fma/EightPorts.lean}{eight-point} costs
 $(\mathcal U_2,\mathcal V_2)=(4,13)$, $(\mathcal U_3,\mathcal V_3)=(13,44)$
 and $\mathcal R_3=47$ give $\mathcal Z_4=26$, $\mathcal U_4=39$,
 $\mathcal Z_5=83$ and hence $\mathcal R_4=124$, $\mathcal R_5=316$.

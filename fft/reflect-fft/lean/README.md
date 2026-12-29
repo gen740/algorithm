@@ -8,7 +8,7 @@ This proof concerns a different algorithm and cost model from the [power-of-two 
 
 ## Run the proof
 
-Use Lean 4.35.0, Python 3, a POSIX shell and curl. With Elan installed, run these commands from the repository root.
+Use Lean 4.35.0, Python 3, a POSIX shell and curl. With Elan installed, run these commands from `fft/reflect-fft/`.
 
 ```sh
 elan toolchain install leanprover/lean4:v4.35.0

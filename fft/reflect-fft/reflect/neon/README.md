@@ -29,7 +29,7 @@ The [full Bridge kernel](../../bridge/native/exact.hpp) takes split inputs. Its 
 
 ## Use the kernel
 
-Run from the repository root on macOS arm64 with Python 3.13+ and Apple Clang. The generator needs only the Python standard library. FFTW is used by the benchmark only.
+Run from `fft/reflect-fft/` on macOS arm64 with Python 3.13+ and Apple Clang. The generator needs only the Python standard library. FFTW is used by the benchmark only.
 
 ```sh
 python3 -B reflect/neon/generate.py > reflect.s

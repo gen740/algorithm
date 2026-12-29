@@ -4,7 +4,7 @@ An FFT construction for powers of two, using the same signed scalar FMA model as
 
 The [Apple arm64 NEON kernel](neon/README.md) computes one 1,024-point complex transform in 21,838 scalar operations. See the [matched comparison](neon/README.md#apple-m3-max-results) with Bridge and FFTW for both memory layouts.
 
-The [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect) adds optional Apple arm64 NEON and Linux x86-64 AVX2/FMA plans for both signs. [Supplementary Table 6](../paper/RESULTS.md#full-fftw-solver) compares execution before and after the patch at equal planning effort.
+For FFTW integration, see the [radix-16 patches](../codelet16/README.md) and the [full solver](../paper/RESULTS.md#full-fftw-solver).
 
 ## Trace the 64-point graph
 
@@ -29,7 +29,7 @@ The next stage absorbs the scale on $B$ into its coefficients.
 
 ## Run it
 
-Run from the repository root with Python 3.13 or newer and assertions enabled. The length is the number of samples. The output is the unnormalized DFT with **positive** exponent in natural order.
+Run from `fft/reflect-fft/` with Python 3.13 or newer and assertions enabled. The length is the number of samples. The output is the unnormalized DFT with **positive** exponent in natural order.
 
 ```sh
 python3 -B -m reflect 1024
@@ -130,7 +130,7 @@ T_m=T_{m-1}+2T_{m-2}+14(2^{m-2}-1)\quad(m\ge6).
 
 Thus the leading coefficient is $168/72=7/3$ and the linear coefficient is $-145/72$. The [two-register counter](count.py) uses only the last two totals. Every `short` plan checks both the graph inventory and the emitted count against it.
 
-Run `python3 -B lean/fma/check.py --reflect-audit` from the repository root with Lean 4.35.0. The optional [audit](audit.py) generates fresh real, paired and complex graphs at each power of two from 4 to 16,384. It solves and checks the orientation constraints and sends the three inventories to Lean for comparison. Python supplies the measurements. Lean checks equality with the model.
+Run `python3 -B lean/fma/check.py --reflect-audit` from `fft/reflect-fft/` with Lean 4.35.0. The optional [audit](audit.py) generates fresh real, paired and complex graphs at each power of two from 4 to 16,384. It solves and checks the orientation constraints and sends the three inventories to Lean for comparison. Python supplies the measurements. Lean checks equality with the model.
 
 The [direct policy](direct.py) assigns one bit per link before checking any equations. Most roles have fixed bits. A level-dependent link takes $q(m)=\lfloor m/2\rfloor\bmod 2$, so $q(m+2)=1-q(m)$. The policy stops on any failed equation. It never falls back to a solver.
 

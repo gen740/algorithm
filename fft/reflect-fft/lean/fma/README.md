@@ -2,7 +2,7 @@
 
 [Reflect](Indexed.lean) has a single circuit theorem for the DFT outputs and the exact cost at every power of two. [Bridge](Witness.lean) has a separate construction for its basic schedule. Count one signed real addition, subtraction, multiplication or FMA as one gate.
 
-## Run from the repository root
+## Run from `fft/reflect-fft/`
 
 ```sh
 elan toolchain install leanprover/lean4:v4.35.0

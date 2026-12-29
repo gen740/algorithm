@@ -1,9 +1,8 @@
 """Rebuild the integrated paper's tables and check the recorded operation counts."""
 import csv
+import json
 from pathlib import Path
 from statistics import median
-
-from tables import experiment
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -22,6 +21,63 @@ def macro(name, data):
     return '\\newcommand{\\' + name + '}{%\n' + '\n'.join(data) + '}\n'
 
 
+def experiment(name):
+    native = ROOT/'bridge/native/any'
+    modes = ('fftw_estimate', 'fftw_measure', 'fftw_patient', 'fftw_exhaustive')
+    layouts = ('split', 'interleaved')
+    root = native/name
+    info = json.loads((root/'build.json').read_text())
+    assert info['planner'] == 'all' and info['rounds'] == 9 and info['seeds'] == 3
+    assert info['initial'] and name in ('fixed_modes', 'x86_modes')
+    assert (root/'replayed.csv').read_bytes() == (native/'results/plans.csv').read_bytes()
+    plans = {(int(p['n']), p['layout'], p['method']): p for p in rows(root/'plans.csv')}
+    data = {}
+    for r in rows(root/'rows.csv'):
+        case = int(r['n']), r['layout']
+        samples = data.setdefault(case, {}).setdefault(r['method'], {})
+        key = int(r['seed']), int(r['round'])
+        assert key not in samples and 0 <= float(r['rel_l2_vs_fftw']) < 1e-10
+        samples[key] = float(r['ns']) / 1000
+    assert set(data) == {(n, layout) for n in info['lengths'] for layout in layouts}
+
+    summary = {}
+    for key, samples in data.items():
+        selected = samples['selected']
+        assert len(selected) == 27 and all(x.keys() == selected.keys() for x in samples.values())
+        assert plans[*key, 'selected']['tried'] == plans[*key, 'dedicated']['tried']
+        times = {m: median(v.values()) for m, v in samples.items()}
+        winner = min(modes, key=times.get)
+        ratio = median(samples[winner][k] / v for k, v in selected.items())
+        summary[key] = dict(times=times, winner=winner, ratio=ratio)
+    return summary
+
+
+def check_table(number, expected):
+    section = (HERE/'RESULTS.md').read_text().split(f'**Table {number}.**', 1)[1]
+    block = section.split('\n|', 1)[1].split('\n\n', 1)[0]
+    actual = [line.replace('**', '').strip('| ').split(' | ') for line in block.splitlines()[2:]]
+    if number == 3:
+        expected.append(['N log₂ N coefficient', '7/3', '7/3', '7/3', '5/2', '8/3'])
+    assert actual == expected, (number, actual, expected)
+
+
+def fixed_table():
+    times = {(r['cpu'], int(r['n']), r['plan']): float(r['ns'])
+             for r in rows(ROOT/'codelet16/fixed.csv') if r['sign'] == '-1' and r['samples'] == '16'}
+    data = []
+    for cpu, label in [('turin', 'Turin'), ('granite', 'Granite Rapids')]:
+        for n in (256, 512, 1024):
+            plans = ['4', '8', '16', 'T', 'TN']
+            data.append([label, f'{n:,}'] + [
+                '—' if plan == 'TN' and n != 256 else f'{times[cpu, n, plan]:,.1f}'
+                for plan in plans])
+    return data
+
+
+def cells_for(*values):
+    return [f'{v:,}' if isinstance(v, int) else v for v in values]
+
+
 def cpu_table():
     native = ROOT/'bridge/native'
     mac = experiment('fixed_modes')
@@ -34,7 +90,7 @@ def cpu_table():
     data = []
     for row in rows(native/'any/x86_64/exact/scheduled/strict/pooled.csv'):
         assert int(row['pairs']) == 135
-        data.append(tex_row('Core i9', row['layout'], 1024, 'Bridge', 22240,
+        data.append(cells_for('Core i9', row['layout'], 1024, 'Bridge', 22240,
                             f"{float(row['scheduled_us']):.3f}",
                             f"{float(row[row['best_fftw']+'_us']):.3f}",
                             f"{float(row['fftw_over_scheduled']):.3f}"))
@@ -55,7 +111,6 @@ def cpu_table():
     for name, method, gates in [('Reflect', 'reflect', 21838),
                                 ('Bridge', 'bridge', 22240),
                                 ('Tiled', 'fast_tile', 26368)]:
-        data.append(r'\addlinespace[2pt]')
         for layout, runs in trials.items():
             ours = runs[method]
             seeds = {s for s, _ in ours}
@@ -65,11 +120,10 @@ def cpu_table():
                 assert gates == ops[1024, layout, 'exact' if method == 'bridge' else 'selected']
             best = min((runs[m] for m in modes), key=lambda v: median(v.values()))
             ratio = median(best[k] / t for k, t in ours.items())
-            data.append(tex_row('M3 Max', layout, 1024, name, gates,
+            data.append(cells_for('M3 Max', layout, 1024, name, gates,
                                 f'{median(ours.values()):.3f}',
                                 f'{median(best.values()):.3f}', f'{ratio:.3f}'))
 
-    data.append(r'\addlinespace[2pt]')
     for layout in ('split', 'interleaved'):
         case = mac[65536, layout]
         times = case['times']
@@ -77,7 +131,7 @@ def cpu_table():
                    if (int(r['n']), r['layout'], r['method']) == (65536, layout, 'selected'))
         assert abs(float(row['fftw_us']) - times[case['winner']]) < 1e-6
         assert abs(float(row['fftw_over_method']) - case['ratio']) < 1e-6
-        data.append(tex_row('M3 Max', layout, 65536, 'Tiled',
+        data.append(cells_for('M3 Max', layout, 65536, 'Tiled',
                             ops[65536, layout, 'selected'], f"{times['selected']:.2f}",
                             f"{times[case['winner']]:.2f}", f"{case['ratio']:.3f}"))
 
@@ -89,7 +143,7 @@ def cpu_table():
     assert [round(median(batch[k].values()), 3) for k in
             ('pair', 'fftw_pair', 'fftw_pre_split')] == [1.487, 2.462, 1.418]
     assert round(median(batch['fftw_pair'][k]/v for k, v in pair.items()), 2) == 1.65
-    return macro('JointCPU', data)
+    return data
 
 
 def planner_table():
@@ -115,18 +169,17 @@ def planner_table():
             samples[key] = r
         assert set(samples) == {(2**m, sign, mode) for m in range(start, 14)
                                 for sign in (-1, 1) for mode in (modes if m <= 11 else modes[:2])}
-        if data:
-            data.append(r'\midrule')
         for m in range(start, 12):
             n = 2**m
-            cells = [label if m == start else '', n]
+            cells = [label, f'{n:,}']
             for mode in modes:
                 pair = [samples[n, s, mode] for s in (-1, 1)]
-                cells.extend(f"{float(r['paired_speedup']):.3f}" for r in pair)
+                value = " / ".join(f"{float(r['paired_speedup']):.3f}" for r in pair)
                 if mode != 'estimate':
-                    cells.append(sum(int(r['reflect_plans']) for r in pair))
-            data.append(tex_row(*cells))
-    return macro('JointPlanner', data)
+                    value += f" ({sum(int(r['reflect_plans']) for r in pair)})"
+                cells.append(value)
+            data.append(cells)
+    return data
 
 
 def render():
@@ -150,13 +203,13 @@ def render():
         assert 144*b == (336*m-233)*n + 360 + 152*(-1)**m
         assert 72*r == (168*m-145)*n + 504 - 8*(-1)**m
         assert 48*(b-r) == 19*n - 216 + 56*(-1)**m
-        costs.append(tex_row(n, r, b, basic, int(row['previous']), int(row['reference'])))
+        costs.append(cells_for(n, r, b, basic, int(row['previous']), int(row['reference'])))
 
     breakdown = []
     for name, row, key in [('Reflect', reflect[1024], 'ops'), ('Bridge', bridge[1024], 'flaps')]:
         add, fma = int(row['add']), int(row['fma'])
         assert add+fma == int(row[key])
-        breakdown.append(tex_row(name, add, fma, add+fma, add+2*fma))
+        breakdown.append(cells_for(name, add, fma, add+fma, add+2*fma))
 
     mixed = {}
     for row in rows(HERE/'mixed.csv'):
@@ -179,8 +232,12 @@ def render():
         if mode == 'pfa_old':
             counts.append(r'\addlinespace[3pt]')
         counts.append(tex_row(method, kernel, *(mixed[n, mode] for n in (40, 1000, 1536))))
-    return (macro('JointCounts', costs) + macro('JointFlops', breakdown)
-            + macro('JointMixed', counts) + cpu_table() + planner_table())
+    check_table(3, costs)
+    check_table(4, breakdown)
+    check_table(5, cpu_table())
+    check_table(6, planner_table())
+    check_table(7, fixed_table())
+    return macro('JointMixed', counts)
 
 
 if __name__ == '__main__':

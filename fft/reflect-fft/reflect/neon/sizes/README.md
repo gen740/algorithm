@@ -64,7 +64,7 @@ The [control timings](results/footprint.csv) rise sharply between three and four
 
 ## Reproduction
 
-From the repository root on Apple arm64, use Python 3.13+, Apple Clang, `otool` and double-precision FFTW. Set the two FFTW directories explicitly if pkg-config is unavailable.
+From `fft/reflect-fft/` on Apple arm64, use Python 3.13+, Apple Clang, `otool` and double-precision FFTW. Set the two FFTW directories explicitly if pkg-config is unavailable.
 
 ```sh
 export FFTW_INCLUDE="$(pkg-config --variable=includedir fftw3)"

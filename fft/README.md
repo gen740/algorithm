@@ -1,6 +1,8 @@
 # FFT circuits and arithmetic counts
 
-[All subjects](../README.md) · [Reflect](reflect-fft/README.md) · [Bridge](reflect-fft/BRIDGE.md) · [Paper](reflect-fft/paper/main.pdf) · [Prior work](reflect-fft/bridge/PRIOR-ART.md)
+[All subjects](../README.md) · [Paper (PDF)](reflect-fft/paper/main.pdf) · [FFTW benchmarks](reflect-fft/paper/RESULTS.md) · [Measured patches](reflect-fft/codelet16/README.md)
+
+For the construction, start with the [Reflect diagram](reflect-fft/README.md#one-shared-value-saves-one-operation) or [Bridge butterflies](reflect-fft/BRIDGE.md#bridge-computation-graph). To run a small example, [generate a 64-point FFT](reflect-fft/README.md#try-reflect).
 
 ## Choose the arithmetic model
 
@@ -29,17 +31,9 @@ We use the unnormalized positive-exponent DFT in natural order. Real inputs retu
 
 [Scaled Reflect](scaled-reflect/README.md) lowers the two-cost count to 39,118 FLOPs at the same depth. Its separate deletion check shows why further unit-cost savings require new intermediate directions in the binary linear model.
 
-## Two complementary checks
+## Verification
 
-**Generated programs.** The checker reads the emitted instructions, counts the gates and checks the two CSV tables. Real Diamond uses the original ABFMA format. Its C, F and Y instructions are a subset of version 3, so only the header changes. The [independent matrix checker](reflect-fft/reflect/matrix.py) uses integer arithmetic in the cyclotomic representation with $z^{512}=-1$. A coefficient bound makes the packed comparison exact. Equality on all real basis inputs proves equality for every input by linearity. This covers the four Diamond and Reflect programs before rounding. [Scaled Reflect](scaled-reflect/rescale.py) uses the same matrix checker in a separate run.
-
-**All powers of two.** For the complex transform, [indexedDFT](reflect-fft/lean/fma/Indexed.lean) gives a finite circuit, valid addresses for every output and the exact operation count under the [scalar and root assumptions](reflect-fft/lean/fma/README.md#scalar-and-root-assumptions). For $N=2^m$ with $m\ge3$,
-
-$$
-72T_m=(168m-145)2^m+504-8(-1)^m.
-$$
-
-The leading coefficient is $7/3$, compared with $8/3$ for [Linzer–Feig](https://doi.org/10.1090/S0025-5718-1993-1159169-0). The Lean theorem constructs a circuit. The Python generator is checked separately at the stated size. Neither result proves optimality or a runtime advantage.
+The [matrix checker](reflect-fft/reflect/matrix.py) verifies the generated 1,024-point circuits before rounding. The [Lean theorem](reflect-fft/lean/fma/README.md#reflect) proves correctness and the exact count for the abstract complex Reflect circuit at powers of two from eight onward. See the [proof assumptions](reflect-fft/lean/fma/README.md#scalar-and-root-assumptions) and [numerical tests](reflect-fft/paper/RESULTS.md#numerical-comparisons).
 
 ## Reproduce
 
@@ -52,6 +46,4 @@ python3 -B lean/fma/check.py
 python3 -B -m unittest reflect.test_reflect
 ```
 
-The [implementation](reflect-fft/reflect/README.md) includes C++ emission, a [64-point wiring example](reflect-fft/reflect/README.md#trace-the-64-point-graph), [accuracy samples](reflect-fft/reflect/accuracy.csv) and [CPU measurements](reflect-fft/reflect/neon/README.md). The [arbitrary-length proof](reflect-fft/lean/README.md) uses a separate cost model.
-
-The [upstream snapshot](https://github.com/gen740/fft/tree/a5706fe9da45fa083807403189e8ec266ca56374) retains its [MIT notice](reflect-fft/LICENSE). Here we added the cross-check above and translated the arbitrary-length benchmark guide. Run commands in the imported documentation from `fft/reflect-fft/` unless stated otherwise.
+The [upstream snapshot](https://github.com/gen740/fft/tree/a5706fe9da45fa083807403189e8ec266ca56374) retains its [MIT notice](reflect-fft/LICENSE).

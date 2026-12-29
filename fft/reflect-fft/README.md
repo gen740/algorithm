@@ -4,7 +4,7 @@ For a power-of-two complex FFT, [Bridge](BRIDGE.md) and Reflect use $(7/3)N\log_
 
 Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, Reflect saves **402 operations** over Bridge (21,838 vs. 22,240).
 
-[**Main paper (14 pages)**](paper/main.pdf) · [Supplementary results](paper/RESULTS.md) · [LaTeX](paper/main.tex) · [Implementation](reflect/README.md) · [Lean 4 proof](lean/fma/Indexed.lean) · [Prior work](bridge/PRIOR-ART.md) · [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect)
+[**Paper (PDF)**](paper/main.pdf) · [FFTW benchmarks](paper/RESULTS.md) · [Run an example](#try-reflect) · [Lean proof](lean/fma/README.md#reflect) · [Prior work](bridge/PRIOR-ART.md)
 
 ## One shared value saves one operation
 
@@ -16,7 +16,7 @@ Here $c=1+t^2$. Squares are inputs. Each circle costs one operation. [Trace wire
 
 ## Try Reflect
 
-Run from the repository root with Python 3.13 or newer. The generator uses only the standard library.
+Run from `fft/reflect-fft/` with Python 3.13 or newer. The generator uses only the standard library.
 
 ```sh
 python3 -B -m reflect 1024
@@ -40,31 +40,13 @@ For $N=2^m$ the output is $X_k=\sum_{j=0}^{N-1} x_j e^{2\pi i jk/N}$, unnormaliz
 
 When an FMA counts twice, Reflect uses **40,438 FLOPs** at 1,024 points (3,238 adds or subtracts and 18,600 FMAs). That is 220 more FLOPs than Bridge. [Reflect counts](reflect/reference.csv) · [Baseline counts](bridge/results/counts.csv)
 
-## CPU time at 1,024 points
-
-The [NEON implementation](reflect/neon/README.md) keeps all **21,838 operations** in a single double-precision transform. On an Apple M3 Max, Reflect beat the fastest of four FFTW modes with interleaved data and trailed it with split data. Both layouts were faster than the full Bridge circuit.
-
-| Layout | **Reflect** | Bridge (22,240) | FFTW | FFTW / Reflect |
-|---|---:|---:|---:|---:|
-| Interleaved | **1.267 µs** | 2.201 µs | 1.439 µs | 1.149× |
-| Split | **1.605 µs** | 1.736 µs | 1.410 µs | 0.882× |
-
-Times are medians of 168 matched rounds per layout, excluding planning. Ratios are medians of per-round ratios. The 26,368-operation tiled kernel was fastest on split data at 1.150 µs. [All kernels and raw timings](reflect/neon/README.md#apple-m3-max-results) · [Core i9 Bridge results](bridge/native/any/x86_64/exact/scheduled/README.md) · [Two transforms at once](bridge/native/batch/README.md)
-
-In a [separate sweep from 32 to 8,192 points](reflect/neon/sizes/README.md), interleaved Reflect beat FFTW through 1,024 points. At 2,048 points the fully unrolled code grew to 255 KiB and fell behind FFTW. The tiled kernel was faster at larger sizes.
-
 ## Reflect inside FFTW
 
-At 1,024 points, the [full solver](https://github.com/gen740/fftw/tree/reflect/dft/reflect) executes the 21,838-gate circuit. The [radix-16 patch](codelet16/reflect16.patch) lets FFTW mix Reflect codelets with stock kernels. The table compares single-threaded forward FFTs with MEASURE, excluding planning.
+At 1,024 points, FFTW selected a Reflect radix-16 codelet in all ten forward `MEASURE` plans on each of the three CPUs. The planner can combine these small kernels with stock FFTW kernels. The [full solver](paper/RESULTS.md#full-fftw-solver) runs the complete 21,838-operation circuit in a separate experiment.
 
-| CPU | Patch | Stock (µs) | Patched (µs) | Reduction | Reflect plans |
-|---|---|---:|---:|---:|---:|
-| Apple M3 Max | Radix-16 | 1.329 | 1.328 | **0.28%** | 9/10 |
-| AMD EPYC 9B45 (Turin) | Radix-16 | 0.888 | 0.855 | **3.36%** | 10/10 |
-| Intel Xeon 6985P-C (Granite Rapids) | Radix-16 | 1.098 | 1.040 | **4.92%** | 9/10 |
-| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
-
-Reductions are medians of paired savings within each process, then across ten processes. [Timing methods and raw data](paper/RESULTS.md) · [Full solver](paper/RESULTS.md#full-fftw-solver) · [Radix-16 measurements](paper/RESULTS.md#radix-16-codelets)
+* [Compare stock and patched FFTW](paper/RESULTS.md) for Apple M3 Max, AMD Turin and Intel Granite Rapids.
+* [Get the measured patches and reproduce the timings](codelet16/README.md) for AArch64 and x86-64.
+* [Compare standalone kernels](reflect/neon/README.md) on Apple Silicon or [check other lengths](reflect/neon/sizes/README.md).
 
 ## Reflect schedule and verification
 
@@ -87,11 +69,9 @@ For an independent check of all 4,194,304 real matrix coefficients of the 1,024-
 
 **Floating-point accuracy.** For one seeded complex input per length, `short` in binary64 had relative L2 error $7.35\times10^{-16}$ at 1,024 points and $3.34\times10^{-15}$ at 65,536 points. The [test](reflect/check_accuracy.py) compares all outputs against a separate radix-2 FFT using 50-digit decimal arithmetic. These [sample errors](reflect/accuracy.csv) give no worst-case bound. Reproduce with `python3 -B reflect/check_accuracy.py`.
 
-## Paper and related work
+## Further reading
 
-[**A Complex FFT with Leading Coefficient 7/3 under Unit-Cost Fused Multiply-Add**](paper/main.pdf) presents Bridge and Reflect together. Section 5 extends both to arbitrary lengths. The leading coefficient stays $7/3$ for $N=d2^m$ with fixed odd $d$. The general bound is $O(N\log N)$. Sections 6 and 7 cover the Lean proofs, circuit checks and CPU measurements.
-
-[Build and verify the paper](paper/README.md) · [Earlier drafts](paper/README.md#earlier-drafts) · [Bridge computation graph](BRIDGE.md#bridge-computation-graph) · [Bridge proofs](bridge/SHORT-PROOF.md) · [Bridge CPU benchmarks](BRIDGE.md#how-fast-is-the-22240-operation-circuit) · [Arbitrary-length Lean proof](lean/README.md)
+[Paper by section and build instructions](paper/README.md) · [Bridge construction](BRIDGE.md) · [Arbitrary lengths](paper/README.md#arbitrary-lengths) · [FFT overview](../README.md)
 
 > [!NOTE]
 > **AI contribution**

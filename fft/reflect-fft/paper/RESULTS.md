@@ -1,21 +1,36 @@
 # Bridge and Reflect · Supplementary results
 
-[Paper](main.pdf) · [Arithmetic counts](#arithmetic-counts) · [Circuit checks](#circuit-checks) · [Standalone kernels](#standalone-kernels) · [Full FFTW solver](#full-fftw-solver) · [Radix-16 codelets](#radix-16-codelets)
+[Paper, p. 10](main.pdf#page=10) · [Recompute the timings](README.md#radix-16-codelets) · [Patches and raw data](../codelet16/README.md) · [Reflect overview](../README.md)
 
 ## 1,024-point forward FFT
 
-With FFTW MEASURE, the full Reflect solver reduced execution time on the M3 Max by **6.64%**. We tested the same radix-16 patch on all three CPUs in separate runs from the full solver. The 21,838-gate count applies only to the full circuit.
+The first three rows compare stock FFTW with tuned radix-16 codelets under `FFTW_MEASURE`. The last row measures the full 21,838-operation circuit in a separate run. **Reduction** gives the time saved relative to stock. **Reflect plans** counts how often the planner selected Reflect in ten independent runs.
 
 | CPU | Patch | Stock (µs) | Patched (µs) | Reduction | Reflect plans |
 |---|---|---:|---:|---:|---:|
-| Apple M3 Max | Radix-16 | 1.329 | 1.328 | **0.28%** | 9/10 |
-| AMD EPYC 9B45 (Turin) | Radix-16 | 0.888 | 0.855 | **3.36%** | 10/10 |
-| Intel Xeon 6985P-C (Granite Rapids) | Radix-16 | 1.098 | 1.040 | **4.92%** | 9/10 |
-| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
+| [Apple M3 Max](../codelet16/neon-fcma/README.md) | Radix-16 | 1.319 | 1.242 | **5.80%** | 10/10 |
+| [AMD EPYC 9B45 (Turin)](../codelet16/native-x86/README.md) | Radix-16 | 0.838 | 0.822 | **1.83%** | 10/10 |
+| [Intel Xeon 6985P-C (Granite Rapids)](../codelet16/native-x86/README.md) | Radix-16 | 1.062 | 0.989 | **3.50%** | 10/10 |
+| Apple M3 Max | [Full solver](#full-fftw-solver) | 1.334 | 1.247 | **6.64%** | 10/10 |
 
-All runs used a single thread, interleaved doubles and separate input and output arrays. Planning time is excluded. For each process we take the median of 20 paired timings and of the 20 reductions $1-t_{patched}/t_{stock}$. We then take the median of each statistic across ten processes. The reduction can differ from the ratio of the displayed medians. Table 6 below pools pairs for the full solver across processes.
+All runs used a single thread, interleaved doubles and separate input and output arrays. Planning time is excluded. For each process we take the median of 20 paired timings and of the 20 reductions $1-t_{patched}/t_{stock}$. We then take the median of each statistic across ten processes. The reduction can differ from the ratio of the displayed medians. [Table 6](#full-fftw-solver) pools pairs for the full solver across processes. [Raw M3 Max solver timings](https://github.com/gen740/fftw/blob/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect/results/arm64/rows.csv).
 
-[Apple radix-16 timings](../codelet16/m3max/auto/regss/rows.csv) · [Apple full solver timings](https://github.com/gen740/fftw/blob/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect/results/arm64/rows.csv) · [Turin timings](../codelet16/turin/auto/regss/rows.csv) · [Granite Rapids timings](../codelet16/granite/auto/regss/rows.csv)
+[Apple timings at other lengths](../codelet16/neon-fcma/README.md) · [x86 comparisons](#radix-16-codelets) · [Standalone kernels](#standalone-kernels) · [Arithmetic counts](#arithmetic-counts) · [Circuit checks](#circuit-checks)
+
+## Radix-16 codelets
+
+The [AArch64 patch](../codelet16/neon-fcma/reflect16.patch) uses FCMLA and compact twiddle tables. A [second set of ten processes](../codelet16/neon-fcma/README.md) on the same M3 Max gave a 7.00% reduction at 1,024 points.
+
+The [x86-64 patch](../codelet16/native-x86/wr.patch) specializes a row stride of 128 doubles and uses signed fused operations for quarter turns. We compiled FFTW locally on each VM with Clang 21.1.8 and `-O3 -march=native -ffp-contract=fast`. FFTW's dedicated AVX-512 codelets were disabled. Four pilot seeds selected the same variant on both CPUs. Ten new seeds tested it against stock and separately against the previous AVX2 codelets. Each cell below gives the median paired reduction in forward MEASURE execution time.
+
+| N | Turin vs stock | Turin vs previous | Granite Rapids vs stock | Granite Rapids vs previous |
+|---:|---:|---:|---:|---:|
+| 256 | 0.10% | 0.44% | 7.25% | 2.44% |
+| 512 | 0.35% | 0.21% | 6.38% | 1.59% |
+| 1,024 | 1.83% | 0.64% | 3.50% | 1.77% |
+| 4,096 | 3.69% | 0.80% | 1.88% | −0.50% |
+
+At 1,024 points the tuned codelets beat the previous version in 8/10 processes on Turin and 10/10 on Granite Rapids. At 4,096 points on Granite Rapids the new version took 0.50% longer than the previous version. The [native build logs and measurements](../codelet16/native-x86/README.md) also cover ESTIMATE and the inverse transform.
 
 ## Arithmetic counts
 
@@ -117,7 +132,9 @@ Pooling all 200 pairs for the 1,024-point forward transform with MEASURE on the 
 
 At 4,096 and 8,192 points, ESTIMATE and MEASURE always chose standard FFTW plans in both builds. Median paired ratios ranged from 0.984 to 1.012.
 
-## Radix-16 codelets
+## Earlier codelets and fixed-plan diagnostics
+
+The following experiments used the original patch and a common x86 binary. Use the direct comparisons above to isolate the effect of the AVX2 changes.
 
 [Compare with FFTW](https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16) · [Patch](../codelet16/reflect16.patch) · [Raw data and methods](../codelet16/README.md) · [Automatic plans](../codelet16/auto.csv) · [Counters](../codelet16/counters.csv)
 

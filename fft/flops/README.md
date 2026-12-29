@@ -6,6 +6,8 @@ At 4,096 complex points the circuit uses **162,540 FLOPs**, saving
 380 against the 162,920 reported by faster-fft in the version below.
 At 1,024 the saving is 36 FLOPs. These are finite-size results.
 
+[Run the mixed plan](#run-the-mixed-plan) · [Compare counts](#direct-comparison-for-the-original-move-plan) · [Recursion](#recursion) · [Real FFT and DCT-II](#real-input-and-unitary-dct-ii) · [DCT-I](#dct-i-by-transposition) · [DCT-IV and MDCT](#dct-iv-and-mdct)
+
 ## Why the count drops
 
 The new `mixed` plan makes a four-point block useful even when it saves
