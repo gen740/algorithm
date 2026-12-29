@@ -2,7 +2,7 @@
 
 **Public disclosure and priority.** One purpose of this repository is to document our contributions for future questions of scientific priority. To cite a result, link to the earliest public version that contains the specific construction and its supporting evidence. Later refinements have their own history. A commit date alone cannot establish first public disclosure or worldwide priority. We welcome references to earlier or equivalent work in [the prior-work notes](NOVELTY.md).
 
-This archive pairs algorithms with the data and proofs needed to check their cost. Start with the [74 matrix shapes](matrix-multiplication/catalogue/README.md) or the [25 sorting networks](sorting-network/README.md). Each row below links to a worked example and its evidence.
+This archive pairs algorithms with the data and proofs needed to check their cost. Start with the [74 matrix shapes](matrix-multiplication/catalogue/README.md) or the [28 sorting networks](sorting-network/README.md). Each row below links to a worked example and its evidence.
 
 [Matrix products](matrix-multiplication/README.md) · [Differentiation](automatic-differentiation/README.md) · [Sorting](sorting-network/README.md) · [Convolution](convolution/README.md) · [FFT](fft/README.md) · [FFT FLOPs](fft/flops/README.md) · [Bilinear complexity](bilinear-complexity/README.md)
 
@@ -35,7 +35,7 @@ The first three rows count scalar products inside a matrix multiplication. Later
 
 ## Sorting and signal processing
 
-[Sorting catalogue](sorting-network/README.md) covers 21 widths. Depth is the longest dependency path. Reducing the comparator count can increase depth.
+[Sorting catalogue](sorting-network/README.md) covers 23 widths. Depth is the longest dependency path. Reducing the comparator count can increase depth.
 
 | Study | Result | Evidence and limits | Comparison |
 |---|---|---|---|
@@ -44,6 +44,7 @@ The first three rows count scalar products inside a matrix multiplication. Later
 | [100 inputs](sorting-network/100-input/README.md) | 1,031 / 32 → **1,025 / 28** or **1,029 / 26** | 97 optimal for a fixed prefix. All 35 reachable states at a 12-wire join. [Lean](lean/README.md) | [SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) · [Akiba](https://hexagonmath.org/2612.05751v1) |
 | [Expected swaps](sorting-network/100-input/swaps.md) | **27.52% and 30.23% fewer** | Exact under input relabeling for uniform distinct permutations. Same size and depth | [Dobbelaere](https://bertdobbelaere.github.io/sorting_networks_avgswaps.html) |
 | [112–4,096 inputs](sorting-network/large/README.md) | 192 keeps 2,527 comparators at 37 rather than 40 layers. At 4,096 save 20 and 7 | Also two below the earlier 37-layer construction at 192. Tradeoffs at 761, 768 and 1,536 | [SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) · [Akiba](https://hexagonmath.org/2612.05751v1) |
+| [224 and 256 inputs](sorting-network/grid/README.md) | **3,103 / 38**, **3,629 / 36** and **3,649 / 35** | Save 34, 22 and 6 comparisons at fixed depth. [Exact checks](sorting-network/grid/check.py) | [SortForge](https://github.com/sortforge/sortforge/blob/ee56ffc54d3c01e831dd446a7a3c6887c7933ec9/records/sorting/README.md) · [Pursley](https://github.com/brianpursley/sorting-networks/blob/v1.3.0/README.md) |
 | [16,384–524,288 inputs](sorting-network/large/README.md) | Largest **43,848,909 / 212** | Saves 1,566 and 3. Repeating the 2,048 improvement down 256 columns accounts for 1,536 | [Young Merge](https://doi.org/10.5281/zenodo.25304469) · [Akiba](https://hexagonmath.org/2612.05751v1) |
 | [One convolution for typed overlaps](convolution/typed-match/README.md) | Preserve 67 predicates with maximum input code **19 → 7** | [Six collides](lean/Proofs/TypedMatch.lean). With minimum cost and ties at lengths 1–4 the optima are 7, 12, 18, 19 | [Predicates](convolution/typed-match/joint.tsv) · [Bringmann et al.](https://doi.org/10.1137/1.9781611977073.119) |
 | [Folded 2×2 patch](convolution/folded-patch/README.md) | Eight outputs | [Minimum 9 over integers, 8 with division by 2 and 3](lean/Proofs/Patch.lean) | [Wang et al.](https://doi.org/10.3390/e27050506) |

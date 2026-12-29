@@ -18,6 +18,7 @@ For the following results we found no equal or better external construction in t
 * [Plurality](discoveries/plurality/README.md) asks for a representative of the unique largest colour or a tie. For 4k+2 balls with k ≥ 2 the construction attains the lower endpoint of [Gerbner, Lenger and Vizer, Theorem 3(i)](https://arxiv.org/pdf/1708.05864#page=4). Recovering the entire partition is a different problem.
 * [Hamming queries](discoveries/hamming/README.md) improve seven entries relative to the [fixed composition baseline](discoveries/hamming/queries/capacity.tsv) using one additional component size. Compare with [Cohen's table](https://github.com/shmulc8/crack-the-test/blob/main/experiments/finite-bounds/bounds.csv). The question count excludes a final guess.
 * [Selecting six of fourteen](discoveries/selection/README.md) allows arbitrary order on the six designated wires. The 33-comparator witness narrows [Oliveira's interval](https://arxiv.org/pdf/2612.27521#page=8) to 32–33.
+* [Sorting 224 and 256 inputs](sorting-network/grid/README.md) saves 34, 22 and 6 comparators against the specified depth-matched entries. With a looser depth cap there are already smaller circuits.
 
 ## Claims worth comparing
 
@@ -40,7 +41,7 @@ For the following results we found no equal or better external construction in t
 | [One puncture](convolution/punctured-xor/README.md) | Dimension-independent rank and six integer examples | [Commutation and padding imply the rank](bilinear-complexity/slice-bases/prior-art.md). Integer minima open |
 | [Negacyclic](convolution/wrap-three/README.md) | [Exact scale condition](lean/Proofs/Wrap.lean) for four versus five products | Short consequence of field bounds and explicit plans |
 | [Rectangles](matrix-multiplication/catalogue/README.md) | 55 direct improvements, seven below rational comparison | Uses earlier components and dated baselines |
-| [Sorting](sorting-network/README.md) | 25 circuits at 21 widths and two conditional optima at 100 | Repeated components. No global optimality claim |
+| [Sorting](sorting-network/README.md) | 28 circuits at 23 widths and two conditional optima at 100 | Repeated components. No global optimality claim |
 | [Walsh](fft/partial-walsh/README.md) | Reuse across an eight-point boundary | Local Lean identity and [exact 1,024-point matrix checks](fft/reflect-fft/check.py). |
 | [Scaled Reflect](fft/scaled-reflect/README.md) | Rescale individual wires to reduce the number of fused products | Variant of Reflect. The lower bound is restricted to its original wire directions. No priority claim. |
 | [Reflect](fft/README.md) | Complex leading coefficient 7/3 with unit-cost FMA | [Previously published construction](https://github.com/gen740/fft). No claim of minimality. |
