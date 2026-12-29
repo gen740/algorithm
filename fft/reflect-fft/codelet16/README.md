@@ -12,7 +12,7 @@ Each patch adds radix-16 kernels to FFTW 3.3.11. Use the patch for your architec
 | AMD Turin | [AVX2](native-x86/wr.patch) | [Native build](native-x86/README.md) | [CSV](native-x86/turin/results/stock/wr/rows.csv) | [CSV](native-x86/turin/results/stock/wr/plans.csv) |
 | Intel Granite Rapids | [AVX2](native-x86/wr.patch) | [Native build](native-x86/README.md) | [CSV](native-x86/granite/results/stock/wr/rows.csv) | [CSV](native-x86/granite/results/stock/wr/plans.csv) |
 
-The [full solver](../paper/RESULTS.md#full-fftw-solver) runs the complete Reflect circuit. It has a [separate implementation](https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect).
+The [reflect16 diff](https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16) matches the x86-64 patch above. The M3 Max measurements used the [NEON patch](neon-fcma/reflect16.patch).
 
 ## Original codelets
 

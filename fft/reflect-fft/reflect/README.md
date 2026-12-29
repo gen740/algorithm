@@ -6,7 +6,7 @@ An FFT construction for powers of two, using the same signed scalar FMA model as
 
 The [Apple arm64 NEON kernel](neon/README.md) computes one 1,024-point complex transform in 21,838 scalar operations. See the [matched comparison](neon/README.md#apple-m3-max-results) with Bridge and FFTW for both memory layouts.
 
-For FFTW integration, see the [radix-16 patches](../codelet16/README.md) and the [full solver](../paper/RESULTS.md#full-fftw-solver).
+For FFTW integration, see the [radix-16 patches and timings](../codelet16/README.md).
 
 ## Trace the 64-point graph
 

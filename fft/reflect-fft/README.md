@@ -1,16 +1,16 @@
 # Reflect FFT
 
-For a power-of-two complex FFT, [Bridge](BRIDGE.md) and Reflect use $(7/3)N\log_2 N+O(N)$ real operations when each fused multiply-add (FMA) counts as one. The [Linzer–Feig construction](https://doi.org/10.1090/S0025-5718-1993-1159169-0) has leading coefficient $8/3$ under the same convention.
+For a power-of-two complex FFT, [Bridge](BRIDGE.md) and [Reflect](reflect/README.md) use $(7/3)N\log_2 N+O(N)$ real operations when each fused multiply-add (FMA) counts as one. The [Linzer–Feig construction](https://doi.org/10.1090/S0025-5718-1993-1159169-0) has leading coefficient $8/3$ under the same convention.
 
 Reflect pairs two real transforms and shares intermediate values across rotations. It keeps Bridge’s $7/3$ coefficient and reduces the linear term. At **1,024 points**, Reflect saves **402 operations** over Bridge (21,838 vs. 22,240).
 
-[**Paper (PDF)**](paper/main.pdf) · [FFTW benchmarks](paper/RESULTS.md) · [**Read dft.py**](dft.py) · [Lean proof](lean/fma/README.md#reflect) · [Prior work](bridge/PRIOR-ART.md)
+[**Paper (PDF)**](paper/main.pdf) · [FFTW benchmarks](paper/RESULTS.md) · [Short NumPy example](dft_numpy.py) · [Count operations](dft.py) · [Lean proof](lean/fma/README.md#reflect) · [Prior work](bridge/PRIOR-ART.md)
 
 ## Try Reflect
 
 [dft_numpy.py](dft_numpy.py) is a **short NumPy version of Reflect**. Run it with `python3 dft_numpy.py`. [The rotation in §4.2](dft_numpy.py#L36-L50) uses the same intermediate `d` for both differences. This example applies the scales explicitly and checks all 1,024 outputs against `n * np.fft.ifft(x)` for the positive-exponent convention.
 
-To count operations, [dft.py](dft.py) computes the same 1,024-point transform with [split radix](dft.py#L12) and [Reflect](dft.py#L48). Keep [utility.py](utility.py) beside it and run with Python 3.13+. No external packages are required.
+[dft.py](dft.py) counts real operations for the same 1,024-point transform with [split radix](dft.py#L12) and [Reflect](dft.py#L48). Keep [utility.py](utility.py) beside it and run with Python 3.13+. No external packages are required.
 
 ```console
 $ python3 dft.py
@@ -50,10 +50,10 @@ When an FMA counts twice, Reflect uses **40,438 FLOPs** at 1,024 points (3,238 a
 
 ## Reflect inside FFTW
 
-At 1,024 points, FFTW selected a Reflect radix-16 codelet in all ten forward `MEASURE` plans on each of the three CPUs. The planner can combine these small kernels with stock FFTW kernels. The [full solver](paper/RESULTS.md#full-fftw-solver) runs the complete 21,838-operation circuit in a separate experiment.
+We [patched FFTW 3.3.11](https://github.com/FFTW/fftw3/compare/master...gen740:fftw:reflect16) to add Reflect radix-16 codelets for NEON and AVX2. The standard FFTW planner can combine these codelets with stock kernels. At 1,024 points, it selected a Reflect codelet in all ten forward `MEASURE` plans on each of the three CPUs.
 
 * [Compare stock and patched FFTW](paper/RESULTS.md) for Apple M3 Max, AMD Turin and Intel Granite Rapids.
-* [Get the measured patches and reproduce the timings](codelet16/README.md) for AArch64 and x86-64.
+* [Reproduce the timings](codelet16/README.md#tuned-codelets) with the exact patches for [AArch64](codelet16/neon-fcma/reflect16.patch) and [x86-64](codelet16/native-x86/wr.patch).
 * [Compare standalone kernels](reflect/neon/README.md) on Apple Silicon or [check other lengths](reflect/neon/sizes/README.md).
 
 ## Reflect schedule and verification
