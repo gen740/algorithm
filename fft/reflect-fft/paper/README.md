@@ -6,18 +6,21 @@ gen740 · 14 pages · [Supplementary results](RESULTS.md) · [LaTeX](main.tex) �
 
 | Pages | Sections | Contents |
 |---|---|---|
-| 1–2 | 1–2 | The cost model and the two savings in a split-radix merge |
-| 3–6 | 3. Bridge | Complementary outputs, a 16-point example and the refined circuit |
-| 7–8 | 4. Reflect | Paired real transforms, a [64-point example](../reflect/README.md#trace-the-64-point-graph) and the exact count |
-| 9 | 5. Arbitrary lengths | Good–Thomas for both circuits, the mixed Bridge recurrence and Bluestein for large odd factors |
-| 10 | 6. Formal verification | [Lean proof scope](../lean/fma/README.md) and assumptions |
-| 11–12 | 7. Results | Gate counts, ordinary FLOPs, numerical checks and standalone kernels |
-| 12–13 | 7.4–8. Reflect inside FFTW and discussion | Planner choices and execution times before and after the patch on Apple and Intel |
-| 14 | Reproducibility | Verification commands, acknowledgments and references |
+| 1 | 1. Introduction | Unit-cost FMA and the leading and linear coefficients |
+| 2 | 2. Fast Fourier Transform | Radix-2 butterflies, the split-radix decomposition and their operation counts |
+| 3–5 | 3. Bridge | Shared sums and rotations, and exact operation counts (Theorem 1, p. 5) |
+| 6–7 | 4. Reflect | Paired real transforms, a [64-point example](../reflect/README.md#trace-the-64-point-graph) and the exact count (Theorem 2, p. 7) |
+| 8 | 5. Arbitrary lengths | Good–Thomas for both circuits, the mixed Bridge recurrence and Bluestein for large odd factors |
+| 9 | 6. Formal verification | [Lean proof scope](../lean/fma/README.md) and assumptions |
+| 10 | [7. Results and 8. Discussion](main.pdf#page=10) | Operation counts and 1,024-point FFTW MEASURE timings with the [full solver](https://github.com/gen740/fftw/tree/reflect) and the separate [codelet patch](../codelet16/reflect16.patch) |
+| 11 | Reproducibility | Verification commands, acknowledgments and references |
+| 12 | [Appendix A](main.pdf#page=12) | Refined Bridge at the π/4 rotation and the derivation of its exact count |
+| 13 | [Appendix B](main.pdf#page=13) | A 16-point example of elementary Bridge and its gate count |
+| 14 | [Appendix C](main.pdf#page=14) | Reflect merge gate counts and initial values |
 
 ## Build the main paper
 
-From the repository root, use Python 3.13+ and a recent TeX Live with pdfLaTeX, newtx, microtype, TikZ and the standard AMS packages. The generated files are included. To compile without regenerating tables, skip the Python step.
+Run the commands on this page from [fft/reflect-fft](../). Use Python 3.13+ and a recent TeX Live with pdfLaTeX, newtx, microtype, TikZ and the standard AMS packages. The generated files are included. To compile without regenerating tables, skip the Python step.
 
 ```sh
 python3 -B paper/main_tables.py
@@ -26,13 +29,13 @@ pdflatex -halt-on-error main.tex
 pdflatex -halt-on-error main.tex
 ```
 
-The generator checks the formulas against the saved counts and builds Table 5 from the benchmark archives. At 1,024 points, the [M3 Max comparison](../reflect/neon/README.md) times Reflect, Bridge, tiled kernels and four FFTW modes in matched rounds. Run the [benchmark](../reflect/neon/README.md#reproduce-the-comparison) to repeat it. The [earlier M3 Max results](../bridge/native/any/fixed_modes/summary.csv) supply the 65,536-point timings. The [paired NEON experiment](../bridge/native/batch/README.md) reports throughput for two simultaneous transforms.
+The generator checks the formulas against the saved counts and builds [supplementary Table 5](RESULTS.md#standalone-kernels) from the benchmark archives. At 1,024 points, the [M3 Max comparison](../reflect/neon/README.md) times Reflect, Bridge, tiled kernels and four FFTW modes in matched rounds. Run the [benchmark](../reflect/neon/README.md#reproduce-the-comparison) to repeat it. The [earlier M3 Max results](../bridge/native/any/fixed_modes/summary.csv) supply the 65,536-point timings. The [paired NEON experiment](../bridge/native/batch/README.md) reports throughput for two simultaneous transforms.
 
 ### Reproduce Table 6
 
 Table 6 compares stock and patched FFTW in the same planning mode. The table generator checks the [arm64](fftw/arm64.csv) and [x86-64](fftw/x86_64.csv) summaries, including the number of pairs, planner selections and control sizes. The [FFTW fork at the measured revision](https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect) contains the source, compiler options, raw timings, plans, instruction counts and numerical checks. The test runs one out-of-place complex transform per call with interleaved doubles and one execution thread. Each process makes one plan per build, sign, size and mode. Its 20 pairs share that decision.
 
-To reproduce the table from the archived raw data, run these commands from the root of this repository. Use the [native build instructions](https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect#reproduce) for a new timing run.
+To reproduce the table from the archived raw data, run these commands from the FFT directory. Use the [native build instructions](https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect#reproduce) for a new timing run.
 
 ~~~sh
 git clone -b reflect https://github.com/gen740/fftw.git ../fftw
@@ -44,11 +47,15 @@ done
 python3 -B paper/main_tables.py
 ~~~
 
+### Reproduce Table 7
+
+The [codelet experiment](../codelet16/README.md) uses a separate patch. Run `python3 -B codelet16/analyze.py` and `python3 -B paper/codelet_tables.py` to rebuild [supplementary Table 7](RESULTS.md#radix-16-codelets) from the raw timing and plan logs. The [automatic plans](../codelet16/auto.csv) and [performance counters](../codelet16/counters.csv) support the [radix-16 comparisons](RESULTS.md#radix-16-codelets).
+
 ## Arbitrary lengths
 
 For fixed odd $d$, both kernels retain the leading coefficient $7/3$ at lengths $d2^m$. With unrestricted $d$ the bound is $O(N\log N)$. The [convolution check](check_lengths.py) uses Bluestein for each odd factor above one. It compares Bridge and Reflect against direct summation on the same 72 seeded inputs, including the prime length 1,009. Bridge uses archived dyadic circuits through 65,536 points.
 
-Table 2 uses radix-three and radix-five leaves. The [experiment](../bridge/appendix/experiment.py) checks each real basis input in floating point and every matrix entry in two prime fields. Run from the repository root with Python assertions enabled and clang++ with C++20 support.
+Table 2 uses radix-three and radix-five leaves. The [experiment](../bridge/appendix/experiment.py) checks each real basis input in floating point and every matrix entry in two prime fields. Run from the FFT directory with Python assertions enabled and clang++ with C++20 support.
 
 ```sh
 python3 -B paper/check_lengths.py
@@ -97,7 +104,7 @@ The [single-transform AVX2 experiment](../bridge/native/any/x86_64/exact/results
 
 ## Check the mathematics and evidence
 
-The optional Lean checks use Lean 4.35.0 and its standard library. Their [scope](../lean/fma/README.md) distinguishes the recursive Fourier identities and abstract schedule counts from the emitted circuit checks below. From the repository root, with Python assertions enabled, run the following.
+The optional Lean checks use Lean 4.35.0 and its standard library. Their [scope](../lean/fma/README.md) distinguishes the recursive Fourier identities and abstract schedule counts from the emitted circuit checks below. From the FFT directory, with Python assertions enabled, run the following.
 
 ```sh
 python3 -B lean/fma/check.py --reflect-audit

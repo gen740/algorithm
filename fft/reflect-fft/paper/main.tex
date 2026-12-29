@@ -8,9 +8,9 @@
 \fancyhead[L]{\small\textsc{Bridge and Reflect}}
 \fancyhead[R]{\small\textcolor{blue}{\nouppercase{\leftmark}}}
 \renewcommand{\sectionmark}[1]{\markboth{#1}{}}
-\renewcommand{\sourcefile}[2]{\href{https://github.com/gen740/fft/blob/b4be2c1996b340790c1ef7d59bb2093f35748e1f/#1}{#2}}
+\renewcommand{\sourcefile}[2]{\href{https://github.com/gen740/algorithm/blob/main/fft/reflect-fft/#1}{#2}}
 \newcommand{\src}[2]{\sourcefile{#1}{#2}}
-\newcommand{\repo}[2]{\href{https://github.com/gen740/fft/blob/main/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/gen740/algorithm/blob/main/fft/reflect-fft/#1}{#2}}
 \begin{document}
 \thispagestyle{plain}
 \begingroup
@@ -28,144 +28,137 @@ A Complex FFT with Leading Coefficient $7/3$\par}
 
 \begin{abstract}
 \noindent
-We construct two complex FFTs that reduce the leading coefficient of the
-Linzer--Feig split-radix operation count from $8/3$ to $7/3$ when a fused
-multiply-add counts as one real operation. Bridge keeps complementary
-outputs of two subtransforms. Reflect pairs real transforms and shares
-intermediate values across their rotations. For $N=2^m$ with $m\ge3$,
-the exact cost of Reflect is
+We present Bridge and Reflect, two fast Fourier transform (FFT) algorithms
+for complex inputs of length $N=2^m$. Counting a fused multiply-add (FMA)
+as one real operation, they reduce the coefficient of $N\log_2 N$ from
+$8/3$ in the Linzer--Feig FFT to $7/3$.
+Bridge reuses complementary butterfly outputs. Reflect shares intermediate
+values between rotations in two real FFTs. For $m\ge3$, Reflect uses
 \[
- R_m=\frac{7}{3}N\log_2 N-\frac{145}{72}N+7-\frac{(-1)^m}{9}.
+ \mathcal{R}_m=\frac{7}{3}N\log_2 N-\frac{145}{72}N+7-\frac{(-1)^m}{9}
 \]
-At 1,024 points this gives 21,838 operations, compared with 22,240 for
-refined Bridge and 25,488 for Linzer--Feig. A Lean 4 proof verifies the
-count and all outputs of one Reflect circuit for each length under
-explicit root assumptions. The leading coefficient persists for lengths
-$d2^m$ with fixed odd $d$. We also give an $O(N\log N)$ construction
-for arbitrary lengths.
+real operations. At 1,024 points, the counts are 21,838 for Reflect,
+22,240 for a refined version of Bridge and 25,488 for Linzer--Feig.
+Under algebraic assumptions on the roots of unity, we prove in Lean 4
+that one circuit of cost $\mathcal{R}_m$ computes all bins.
+Both algorithms retain the coefficient $7/3$ for $N=d2^m$ with fixed odd $d$
+and cost $O(N\log N)$ for arbitrary lengths.
 \end{abstract}
 
 \section{Introduction}
-A butterfly computes $U+V$ and $U-V$. If the next stage already has
-$U+V$ and access to $V$, it can absorb the correction $-2V$ when it
-needs the difference. This observation saves work only if the next stage
-can use the available operands and leave the same opportunity for its
-own parent. We give two ways to maintain that property through an FFT.
-
-\paragraph{From one merge to the leading term.}
-A conjugate-pair FFT splits a problem of length $n=4r$ into one child
-of length $2r$ and two of length $r$. A direct merge costs $16r-4$
-real operations above the three full children. Bridge keeps opposite
-outputs of the two shorter children, saving $r$ operations. A retained
-value at each frequency then saves another $r-1$ in the rotations.
-These steps reduce the leading coefficient of $N\log_2 N$ from $8/3$
-to $5/2$ and then to $7/3$.
-
-\paragraph{The linear term.}
-Bridge explains how to achieve $7/3$ with just two base cases.
-Reflect reorganizes the recursion around pairs of real transforms.
-It improves the linear coefficient from $-233/144$ in refined Bridge to
-$-145/72$. The leading term stays fixed. At 1,024 points the resulting
-circuit saves 402 gates but uses 220 more conventional FLOPs.
-
-\paragraph{Scope.}
-Sections~\ref{sec:prelim}--\ref{sec:reflect} derive the circuits.
-Section~\ref{sec:lengths} separates the fixed-factor result from the
-general-length bound. Sections~\ref{sec:lean} and~\ref{sec:results}
-distinguish formal proofs, checks on generated circuits and CPU timings.
-The counts give constructive upper bounds. At 1,024 points, FFTW's
-MEASURE planner chose Reflect in all 20 trials on an Apple M3 Max and
-in none on an Intel Core i9-9880H (Table~\ref{tab:planner}).
-
-\clearpage
-\section{Preliminaries}\label{sec:prelim}
-\paragraph{Setting.}
-Write $\om_n=\exp(2\pi i/n)$. We compute the unnormalized complex DFT
-\begin{equation}\label{eq:dft}
- (F_N x)_k=\sum_{\ell=0}^{N-1} x_\ell\,\om_N^{\ell k},
- \qquad 0\le k<N .
-\end{equation}
-Each signed real addition, subtraction, multiplication or fused
-multiply-add (FMA) costs one gate~\cite{caprioli}. We charge all arithmetic
-on data, including final scaling. Wiring and precomputing constants are free.
-A \emph{wire} holds an input or a previous result. A \emph{scaled wire}
-$\lambda v$ represents $v$ with a known multiplier. A consumer such as
-$U-2\lambda v$ absorbs that multiplier in one FMA.
-
-\subsection{Four output bins share the same odd-child values}
-At a node of length $n=4r\ge8$, let $X=F_n x$. Partition the input
-indices into even indices and the two odd residue classes. Set
+We count each real addition, subtraction, multiplication or fused
+multiply-add (FMA) as one \emph{gate}~\cite{caprioli}. Signs, wiring and
+precomputed constants are free. We count all arithmetic on the input
+data, including final scaling. For complex FFTs of length
+$N=2^m$, we compare the coefficients in
 \[
- E=F_{2r}\bigl((x_{2j})_j\bigr),\qquad
+ T(N)=\alpha N\log_2 N+\beta N+O(1).
+\]
+The split-radix FFT of Linzer and Feig~\cite{linzerfeig} has $\alpha=8/3$.
+Combining the Walsh--Hadamard decomposition of Alman and Rao~\cite{almanrao}
+with Sussman's multiply-add bound~\cite{sussmanwht} gives $\alpha=5/2$.
+
+We present two FFT algorithms, Bridge and Reflect, with $\alpha=7/3$.
+Bridge retains complementary outputs of two butterflies in a split-radix
+FFT. It uses the retained values to form two sums and to simplify the
+rotations that follow (Section~\ref{sec:construction}).
+
+Reflect shares intermediate values between the FFTs of the real and
+imaginary parts of the input (Section~\ref{sec:reflect}). This reduces
+the linear coefficient $\beta$ from $-233/144$ for refined Bridge
+to $-145/72$. At 1,024 points, Reflect uses 402 fewer operations.
+If each FMA counts as two floating-point operations (FLOPs), the same
+circuit uses 220 more FLOPs than refined Bridge.
+\clearpage
+\section{Fast Fourier Transform}\label{sec:prelim}
+Let $\om_n=\exp(2\pi i/n)$. For $x\in\mathbb C^N$, the unnormalized
+discrete Fourier transform (DFT) is
+\begin{equation}\label{eq:dft}
+ (F_N x)_k=\sum_{\ell=0}^{N-1}x_\ell\,\om_N^{\ell k},\qquad 0\le k<N.
+\end{equation}
+Direct evaluation sums $N$ terms for each of $N$ outputs and costs
+$\Theta(N^2)$ arithmetic operations.
+
+\subsection{The radix-2 FFT}
+Let $N=2^m$ and let $n$ denote the length at a recursive step.
+Write $X=F_n x$ for the local DFT. Splitting the input into even and
+odd samples gives two DFTs of length $n/2$,
+\[
+ E=F_{n/2}\bigl((x_{2j})_j\bigr),\qquad
+ O=F_{n/2}\bigl((x_{2j+1})_j\bigr).
+\]
+Since $\om_n^2=\om_{n/2}$ and $\om_n^{n/2}=-1$, each pair $E_k,O_k$
+gives two outputs through a \emph{butterfly},
+\[
+ X_k=E_k+\om_n^k O_k,\qquad
+ X_{k+n/2}=E_k-\om_n^k O_k,\qquad 0\le k<n/2.
+\]
+The $n/2$ butterflies cost $\Theta(n)$ operations. Thus the operation
+count satisfies $T(n)=2T(n/2)+\Theta(n)$. Each of the $\log_2 N$
+levels costs $\Theta(N)$, giving $T(N)=\Theta(N\log_2 N)$.
+
+\subsection{The split-radix FFT}\label{sec:split}
+Let $n=4r\ge8$. For $0\le k<r$, take the radix-2 butterflies at $k$
+and $k+r$. Their even inputs are $E_k$ and $E_{k+r}$. Denote the
+corresponding odd contributions by $P$ and $Q$.
+\begin{equation}\label{eq:pairs}
+\begin{aligned}
+ X_k     &=E_k+P,     & X_{k+2r}&=E_k-P,     & P&=\om_n^k O_k,\\
+ X_{k+r} &=E_{k+r}+Q, & X_{k+3r}&=E_{k+r}-Q, & Q&=\om_n^{k+r} O_{k+r}.
+\end{aligned}
+\end{equation}
+The conjugate-pair split~\cite{almanrao,johnsonfrigo} keeps $E$ and replaces $O$ by two length-$r$ transforms,
+\[
  D=F_r\bigl((x_{4j+1})_j\bigr),\qquad
  G=F_r\bigl((x_{(4j-1)\bmod n})_j\bigr).
 \]
-In particular the first sample of $G$ is $x_{n-1}$. Substitution
-into~\eqref{eq:dft}, using $\om_n^2=\om_{2r}$ and $\om_n^4=\om_r$, gives
+Since $\om_n^{(4j\pm1)k}=\om_r^{jk}\om_n^{\pm k}$, the twiddle factors at bin $k$
+are $\om_n^{\pm k}$. Increasing $k$ by $r$ leaves $D_k,G_k$ unchanged
+and multiplies the factors by $i$ and $-i$, respectively. Thus
 \[
- X_\ell=E_{\ell\bmod 2r}+\om_n^\ell D_{\ell\bmod r}
-               +\om_n^{-\ell}G_{\ell\bmod r}.
+ P=\om_n^kD_k+\om_n^{-k}G_k,\qquad
+ Q=i\om_n^kD_k-i\om_n^{-k}G_k.
 \]
-Fix $0\le k<r$. Denote $\om_n^k=\alpha+i\beta$ and set
-$B_k=D_k+G_k$, $C_k=D_k-G_k$. Suppress the subscript $k$ on
-$B,C$ when only one bin is in use. At $\ell=k+r$ the odd factors
-pick up $i$ and $-i$ respectively. A shift by $2r$ negates both.
-Thus the four outputs are
-\begin{equation}\label{eq:pairs}
-\begin{aligned}
- P&=\alpha B+i\beta C,  & (X_k,X_{k+2r})&=(E_k+P,E_k-P),\\
- Q&=-\beta B+i\alpha C, & (X_{k+r},X_{k+3r})&=(E_{k+r}+Q,E_{k+r}-Q).
-\end{aligned}
-\end{equation}
-These four ranges partition the bins~\cite{almanrao,johnsonfrigo}.
-
-\paragraph{Reference cost.}
-Forming $B,C$ costs $4r$ gates. For $k>0$, factor out the coefficient
-of larger magnitude from each coordinate of $P,Q$, leaving one FMA per coordinate.
-At zero, $P=B$ and $Q=iC$ need only routing and signs. Eight final gates
-per $k$ absorb all scales. This gives $4r+4(r-1)+8r=16r-4$.
-
-\paragraph{Prior work.}
-Linzer and Feig~\cite{linzerfeig} obtain a leading coefficient of $8/3$.
-Moving the sums before the odd transforms exposes Walsh
-transforms~\cite{almanrao}. Sussman's multiply-add bound~\cite{sussmanwht}
-on both coordinates then gives $5/2$. Bridge leaves the sums after
-the transforms. Its first saving alone also gives $5/2$.
-
-\begin{center}\small
-\captionof{table}{Net cost of a merge at $n=4r$. The sums column deducts the omitted
-child gates. The last column gives the leading coefficient if the same rule is used at every level.}\label{tab:progress}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
-\toprule
-Rule & Sums & Diff.\ and rotations & Outputs & Total & $n=16$ & Coeff.\\\midrule
-Direct & $2r$ & $2r+4(r-1)$ & $8r$ & $16r-4$ & 60 & $8/3$\\
-Share $S$ & $3r-2r$ & $2r+4(r-1)$ & $8r$ & $15r-4$ & 56 & $5/2$\\
-Also share $z$ & $3r-2r$ & $2+5(r-1)$ & $8r$ & $14r-3$ & 53 & $7/3$\\
-\bottomrule
-\end{tabular*}
-\end{center}
-
+Writing $\om_n^{\pm k}=\cos\theta\pm i\sin\theta$ with $\theta=2\pi k/n$ gives
+$P=(D_k+G_k)\cos\theta+i(D_k-G_k)\sin\theta$.
+With $B=B_k=D_k+G_k$ and $C=C_k=D_k-G_k$, we obtain the rotation
+\[
+ \begin{pmatrix}P\\Q\end{pmatrix}
+ =\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}
+ \begin{pmatrix}B\\iC\end{pmatrix}
+ =\begin{pmatrix}B\cos\theta+iC\sin\theta\\-B\sin\theta+iC\cos\theta\end{pmatrix}.
+\]
+Forming $B,C$ costs $4r$ gates. For $k>0$, factoring out
+$\max(\cos\theta,\sin\theta)$ leaves one FMA per real coordinate of $P,Q$.
+At $k=0$, $P=B$ and $Q=iC$ cost no gates.
+The butterflies $E_k\pm P$ and $E_{k+r}\pm Q$ absorb the scale in eight
+gates per $k$. The merge costs $4r+4(r-1)+8r=16r-4=4n-4$ gates.
+\paragraph{Leading coefficient.}
+We compute $E,D,G$ recursively at lengths $n/2,n/4,n/4$, respectively.
+A merge costing $\gamma n+O(1)$ gives
+\[
+ T(n)=T(n/2)+2T(n/4)+\gamma n+O(1).
+\]
+With $f(n)=n\log_2 n$, we have $f(n)-f(n/2)-2f(n/4)=3n/2$.
+Thus $T(N)=(2\gamma/3)N\log_2 N+O(N)$. For the direct merge,
+$\gamma=4$ and $\alpha=8/3$.
 \clearpage
 \section{Bridge}\label{sec:construction}
-\begin{theorem}[Two- and four-point bases]\label{thm:simple}
-For $N=2^m$, $m\ge1$, the transform~\eqref{eq:dft} has a real circuit of cost
-\begin{equation}\label{eq:simple}
- L_m=\left(\frac73m-\frac{19}{18}\right)N+\frac32+\frac{(-1)^m}{18}.
-\end{equation}
-In each real coordinate the outputs at frequencies $j$ and $j+N/2$
-for $0\le j<N/2$ are separate final gates $U+V$ and $U-V$. Here $U$ is a wire and
-$V$ is a wire times a precomputed constant. Neither gate feeds any
-other gate of the transform.
-\end{theorem}
 
-The independence of the last gates lets a parent omit either side of
-each pair while retaining both operands. We first use this freedom to
-share a sum and then reuse the surviving child outputs in the rotations.
+The split-radix FFT in Section~\ref{sec:split} rotates $(B_k,iC_k)$ through $-\theta$ to obtain $(P,Q)$.
+Given the sum $B_k=D_k+G_k$, either $D_k$ or $G_k$ determines the difference
+$C_k=D_k-G_k$. Elementary Bridge computes all of $E$, the first half of $D$
+and the second half of $G$.
 
 \subsection{Sharing a sum between two frequencies}\label{sec:sums}
-The output pairs of an odd child are $r/2$ bins apart.
-Choose $0\le j<r/2$ and set $j'=j+r/2$. In one real coordinate
-the induction hypothesis gives
+For $0\le j<r/2$, let $j'=j+r/2$. We compute $B_j$ and $B_{j'}$ together
+without forming $G_j$ or $D_{j'}$. In each odd transform, bins $j$ and $j'$
+come from the same butterfly.
+
+Consider one real coordinate. Assume each butterfly computes $U+V$ and
+$U-V$ in separate gates. Neither output is used within the child transform.
+The operands are a \emph{wire} $U$ and a \emph{scaled wire} $V=\lambda v$,
+where $U$ and $v$ are inputs or earlier results and $\lambda$ is a known constant.
 \[
 \begin{array}{c@{\qquad}c@{\qquad}c}
  & j & j'\\[2pt]
@@ -173,27 +166,55 @@ the induction hypothesis gives
  G & G_j=U_G+V_G & \color{blue}G_{j'}=U_G-V_G .
 \end{array}
 \]
-Keep the blue diagonal. Since $G_j=G_{j'}+2V_G$ and $D_{j'}=D_j-2V_D$,
-each column sum differs from the diagonal sum by just one scaled wire.
-
-\begin{lemma}[Complementary outputs]\label{lem:opposite}
-After deleting the gates for $D_{j'}$ and $G_j$, three gates
-produce both column sums. At each frequency one of the two original
-child outputs remains available.
-\end{lemma}
-\begin{proof}
-Compute
+Keep $D_j$ and $G_{j'}$, shown in blue. Since $G_j=G_{j'}+2V_G$ and
+$D_{j'}=D_j-2V_D$, both column sums contain $D_j+G_{j'}$.
+We compute it once.
 \begin{equation}\label{eq:children}
  S=D_j+G_{j'},\qquad B_j=S+2V_G,\qquad B_{j'}=S-2V_D .
 \end{equation}
-Substitution gives $B_j=D_j+G_j$ and $B_{j'}=D_{j'}+G_{j'}$.
-Both corrections use the original scaled wires.
-\end{proof}
+Each correction uses one FMA since $S\pm2V=S+(\pm2\lambda)v$.
 
-\input{diagonal}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small,
+ gate/.style={draw=blue,fill=blue!4,line width=.6pt,rounded corners=2pt,
+              minimum width=3.55cm,minimum height=8mm,
+              execute at begin node={\hspace*{5.5mm}}},
+ number/.style={circle,fill=blue,text=white,inner sep=0pt,
+                minimum size=4.6mm,font=\sffamily\bfseries\footnotesize},
+ edgefrom/.style={->,draw=ink,line width=.7pt},
+ reuse/.style={->,draw=amber,line width=.8pt}]
+\node[gate,text=blue] (g) at (0,.84) {$G_{j'}=U_G-V_G$};
+\node[gate,text=blue] (d) at (0,-.84) {$D_j=U_D+V_D$};
+\node[gate,fill=blue!11] (s) at (4.85,0) {$S=D_j+G_{j'}$};
+\node[gate] (bj) at (9.7,.84) {$B_j=S+2V_G$};
+\node[gate] (bk) at (9.7,-.84) {$B_{j'}=S-2V_D$};
+\foreach \boxname/\gateid in {g/1,d/2,s/3,bj/4,bk/5}
+  \node[number] at ([xshift=3.55mm]\boxname.west) {\gateid};
+\draw[edgefrom] (-2.7,.84) node[left] {$U_G$} -- (g.west);
+\draw[edgefrom] (-2.7,-.84) node[left] {$U_D$} -- (d.west);
+\draw[edgefrom] (g.east) -- ([yshift=5pt]s.west);
+\draw[edgefrom] (d.east) -- ([yshift=-5pt]s.west);
+\draw[edgefrom] ([yshift=5pt]s.east) -- (bj.west);
+\draw[edgefrom] ([yshift=-5pt]s.east) -- (bk.west);
+\draw[reuse] (-2.7,1.92) node[left,text=amber] {$V_G$} -| (bj.north);
+\draw[reuse] (-2.7,-1.92) node[left,text=amber] {$V_D$} -| (bk.south);
+\draw[reuse] (0,1.92) -- (g.north);
+\draw[reuse] (0,-1.92) -- (d.south);
+\fill[amber] (0,1.92) circle (1.5pt) (0,-1.92) circle (1.5pt);
+\end{tikzpicture}
+\captionof{figure}{One real coordinate of $B_j$ and $B_{j'}$.
+Gate 3 adds the outputs of gates 1 and 2.
+Gates 4 and 5 combine this sum with $V_G$ and $V_D$, respectively.}\label{fig:pair}
+\end{center}
 
-Make the same choice for both coordinates. At each $k$, call the
-retained complex value $K$. The identity $C=D_k-G_k$ becomes
+The direct computation uses four butterfly gates and two additions.
+Figure~\ref{fig:pair} uses two butterfly gates, one addition and two FMAs.
+The saving is one gate per pair per coordinate, or $2(r/2)=r$ gates in total,
+reducing the merge cost from $16r-4$ to $15r-4$.
+
+We keep the same diagonal for both coordinates. Let $K_j=D_j$ and
+$K_{j'}=G_{j'}$. The retained value $K=K_k$ determines the sign
+$\epsilon$ in $C=\epsilon(B-2K)$.
 \begin{equation}\label{eq:retained}
 \begin{array}{c|ccc}
 \text{frequency}&K&\epsilon&C=\epsilon(B-2K)\\ \hline
@@ -201,58 +222,52 @@ retained complex value $K$. The identity $C=D_k-G_k$ becomes
 r/2\le k<r&G_k&+1&B-2G_k .
 \end{array}
 \end{equation}
-For each coordinate, Figure~\ref{fig:pair} replaces four child outputs
-and two sums with two child outputs and three gates. Saving one gate
-on each of $r/2$ pairs in both coordinates saves $r$ gates.
-
-Thus the net merge cost so far is $15r-4$. The second saving uses
-the same diagonal choice to avoid forming $C$ at nonzero frequencies.
 \clearpage
 \subsection{Sharing a term between two rotations}\label{sec:rotation}
-At $k=0$, use two real gates for $C=2D_0-B$. For $0<k<r$,
-both $\alpha$ and $\beta$ are positive. Write
-$B=a+ib$, $C=c+id$, $K=x+iy$. The available wires are $a,b,x,y$.
-The desired coordinates, obtained by expanding~\eqref{eq:pairs}, are
+At $k=0$ we compute $C=2D_0-B$ in two real gates. For $0<k<r$,
+write $B=a+ib$, $C=c+id$ and $K=x+iy$. We have wires for $a,b,x,y$.
+With $R,I$ denoting real and imaginary parts, the rotation in Section~\ref{sec:split} gives
 \begin{equation}\label{eq:matrix}
 \begin{pmatrix}P_R& P_I\\ Q_R& Q_I\end{pmatrix}
 =
+\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}
+\begin{pmatrix}a&b\\-d&c\end{pmatrix}
+=
 \begin{pmatrix}
- \alpha a-\beta d & \alpha b+\beta c\\
- -\beta a-\alpha d & \alpha c-\beta b
+ a\cos\theta-d\sin\theta & b\cos\theta+c\sin\theta\\
+ -a\sin\theta-d\cos\theta & -b\sin\theta+c\cos\theta
 \end{pmatrix}.
 \end{equation}
 
-\begin{lemma}[Five scalar gates]\label{lem:five}
-At a nonzero frequency the four entries of~\eqref{eq:matrix} can
-be represented by four scaled wires using five gates on $a,b,x,y$.
-\end{lemma}
-\begin{proof}
-First take $\alpha\ge\beta$ and put $t=\beta/\alpha$.
-Look at the diagonal $P_R/\alpha=a-td$ and $Q_I/\alpha=c-tb$.
-Substituting $c=\epsilon(a-2x)$ and $d=\epsilon(b-2y)$ yields
+For $0<\theta\le\pi/4$, put $t=\tan\theta$. Divide the diagonal
+entries by $\cos\theta$ and substitute $c=\epsilon(a-2x)$ and
+$d=\epsilon(b-2y)$ from~\eqref{eq:retained}. Then
 \[
- \frac{P_R}{\alpha}=\underbrace{a-\epsilon t b}_{\text{common}}+2\epsilon t y,
+ \frac{P_R}{\cos\theta}=\underbrace{a-\epsilon t b}_{\text{common}}+2\epsilon t y,
  \qquad
- \epsilon\frac{Q_I}{\alpha}=\underbrace{a-\epsilon t b}_{\text{common}}-2x.
+ \epsilon\frac{Q_I}{\cos\theta}=\underbrace{a-\epsilon t b}_{\text{common}}-2x.
 \]
-This explains the diagonal choice. When $\beta>\alpha$ use the
-other diagonal, $Q_R/\beta$ and $-P_I/\beta$. To cover both, let
-$h=\max(\alpha,\beta)$, $t=\min(\alpha,\beta)/h$, and take
-$\eta=+1$ for $\alpha\ge\beta$ and $\eta=-1$ otherwise.
-The three gates in the left half of Figure~\ref{fig:sharing} give
+For $\pi/4<\theta<\pi/2$, the off-diagonal entries share a term after
+division by $\sin\theta$. The scale $h$, ratio $t$ and sign $\eta$ are
+\[
+ (h,t,\eta)=
+ \begin{cases}
+   (\cos\theta,\tan\theta,+1),&0<\theta\le\pi/4,\\
+   (\sin\theta,\cot\theta,-1),&\pi/4<\theta<\pi/2.
+ \end{cases}
+\]
+The first three gates of Bridge (Figure~\ref{fig:sharing}, right) compute
 \begin{equation}\label{eq:three}
  z=\eta a-\epsilon t b,\quad
  p=z+2\epsilon t y=\eta a-td,\quad
  q=\epsilon z-2\eta\epsilon x=\eta c-tb .
 \end{equation}
-For the remaining two entries, reuse the $d$ term of $p$ and
-the $c$ term of $q$. Changing just the coefficients of $a,b$ gives
+Two more gates adjust the coefficient of $a$ in $p$ and that of $b$ in $q$.
 \begin{equation}\label{eq:two}
  u=p-\eta(1+t^2)a=t(-d-\eta t a),\qquad
  v=q+(t+1/t)b=(b+\eta t c)/t .
 \end{equation}
-Since $0<t\le1$, these coefficients exist. Substituting
-$(\alpha,\beta)=(h,ht)$ or $(ht,h)$ in~\eqref{eq:matrix} identifies the wires.
+Substituting $(\cos\theta,\sin\theta)=(h,ht)$ or $(ht,h)$ into~\eqref{eq:matrix} gives
 \begin{equation}\label{eq:rotated}
 \begin{array}{c|cccc}
  &P_R & P_I & Q_R & Q_I\\ \hline
@@ -260,341 +275,326 @@ $(\alpha,\beta)=(h,ht)$ or $(ht,h)$ in~\eqref{eq:matrix} identifies the wires.
  \eta=-1 &(h/t)u &-hq & hp &-ht\,v
 \end{array}
 \end{equation}
-Each of $z,p,q,u,v$ is a signed sum with at most one multiplier.
-All four scales enter the final gates of~\eqref{eq:pairs}.\qedhere
-\end{proof}
-\input{five}
-
-\paragraph{Net saving.}
-Computing $C$ explicitly would cost two gates before computing the four
-rotation coordinates. The five-gate block saves one gate at every
-$k>0$, hence $r-1$ gates per merge. All four final scale factors enter
-as coefficients of the output butterflies.
-\clearpage
-\subsection{Closing the induction and counting every output}\label{sec:count}
-\begin{proof}[Proof of Theorem~\ref{thm:simple}]
-At length two the two complex outputs are $x_0\pm x_1$,
-costing four scalar gates. At length four form $x_0\pm x_2$ and
-$x_1\pm x_3$. The final pairs are
-\[
- (x_0+x_2)\pm(x_1+x_3),\qquad
- (x_0-x_2)\pm i(x_1-x_3).
-\]
-Multiplication by $i$ exchanges coordinates and changes a sign,
-so the cost is $8+8=16$. In both bases all final gates are independent.
-
-Suppose the result holds for $2r$ and $r$, where $n=4r=2^m$.
-Keep the even child's full output. Lemma~\ref{lem:opposite} omits
-one scalar output per pair of each odd child. Each odd child has
-$r/2$ pairs in each coordinate, so each costs $L_{m-2}-r$.
-The sums and retained values supply exactly the four input wires
-of Lemma~\ref{lem:five}. Use the two-gate rule at zero.
-
-Every coordinate of $P,Q$ is now a scaled wire. For example,
-when $\eta=+1$ the real parts of $X_{k+r},X_{k+3r}$ are
-$\Re E_{k+r}\pm(h/t)u$. Both gates read the same earlier wires.
-Neither depends on any other final output. This proves the invariant
-for all $n$ scalar pairs of the parent. At the root we execute both
-gates of every pair, returning all $2n$ coordinates at unit scale.
-
-The count including the pruned children is therefore
-\begin{equation}\label{eq:recurrence}
-\begin{aligned}
- L_m&=L_{m-1}+2(L_{m-2}-r)
-       +\underbrace{3r}_{\text{sums}}
-       +\underbrace{2+5(r-1)}_{\text{rotations}}
-       +\underbrace{8r}_{\text{outputs}}\\
-    &=L_{m-1}+2L_{m-2}+\tfrac72\,2^m-3,\qquad m\ge3 .
-\end{aligned}
-\end{equation}
-To read off the coefficient, let $f(n)=n\log_2 n$. The two child sizes give
-\[
- f(n)-f(n/2)-2f(n/4)=n/2+2(n/4)\cdot2=3n/2.
-\]
-Thus a merge costing $cn+O(1)$ contributes $(2c/3)n\log_2 n+O(n)$
-over the recursion. Table~\ref{tab:progress} has $c=4,15/4,7/2$, giving
-$8/3,5/2,7/3$. For the last row the constant solution for $-3$ is
-$3/2$. The homogeneous terms $2^m$ and $(-1)^m$ with $L_1=4$ and
-$L_2=16$ give~\eqref{eq:simple}.
-\end{proof}
-
-\paragraph{Tracing one pair at 16 points.}
-Take $x_5=x_{15}=1$ and all other inputs zero. Here $r=4$, $D_k=i^k$
-and $G_k=1$. Keep $D_1=i$ and $G_3=1$. With $V_D=i$ and $V_G=0$,
-equation~\eqref{eq:children} gives $S=B_1=1+i$, $B_3=1-i$.
-At $k=1$, $K=i$ and $(a,b,x,y)=(1,1,0,1)$.
-Take $(\epsilon,\eta)=(-1,+1)$, $h=\cos(\pi/8)$ and $t=\sqrt2-1$.
-Equations~\eqref{eq:three} and~\eqref{eq:two} give
-\[
- z=1+t,\quad p=1-t,\quad q=-1-t,\quad
- u=-t-t^2,\quad v=1/t-1 .
-\]
-The first row of~\eqref{eq:rotated} gives
-$P=h(1-t)(1+i)$ and $Q=-h(1+t)(1+i)$. Since the even inputs
-vanish, $(X_1,X_5,X_9,X_{13})=(P,Q,-P,-Q)$. This can be
-checked directly, for instance
-\[
- X_1=\om_{16}^{5}+\om_{16}^{15}
-    =i(h+iht)+(h-iht)=h(1-t)(1+i).
-\]
-At $k=3$ the same $t$ occurs with $(\epsilon,\eta)=(+1,-1)$.
-The second row of~\eqref{eq:rotated} supplies bins $3,7,11,15$.
-The other frequency pair $0,2$ exercises zero and the equal angle.
-
-We charge every gate, including those whose value happens to vanish.
-The first two merges cost $L_3=16+2(4)+25=49$ and
-$L_4=49+2(16)+53=134$.
-
-\clearpage
-\subsection{Refined Bridge at the equal angle}\label{sec:refine}
-The elementary construction leaves both final gates independent.
-A weaker condition suffices when a parent asks for the same side
-$\delta\in\{+1,-1\}$ of every pair in a child. Retain $Y_\delta$ and
-a scaled correction $H$ such that
-\[
- Y_{-\delta}=\sigma Y_\delta+H,\qquad \sigma\in\{+1,-1\}.
-\]
-The sign $\sigma$ must agree for corresponding pairs of the two odd
-children, regardless of which side each keeps. For $U\pm V$ take
-$\sigma=1$ and $H=-2\delta V$. The alternative $\sigma=-1$, $H=2U$
-allows a second saving. With matching signs, the three gates
-\[
- S=D_j+\sigma G_{j'},\qquad B_j=S+H_G,\qquad B_{j'}=\sigma S+H_D
-\]
-still give both column sums. The retained complex values $K$ remain
-available, so the rotation in Lemma~\ref{lem:five} is unchanged.
-
-\paragraph{The exceptional pair.}
-At $k=r/2$ we have $t=1$ and $h=1/\sqrt2$. The even child's
-$E_k,E_{k+r}$ come from its zero-angle merge, so their operands are
-available. Write their values in one coordinate as $E_0'=U+V$ and
-$E_1'=U-V$. We need the same sign of the two pairs
-$Y^P_\delta=E_0'+\delta P$ and $Y^Q_\delta=E_1'+\delta Q$,
-taking the indicated coordinate of $P,Q$.
-
-\paragraph{Real coordinate.}
-By~\eqref{eq:rotated}, $P_R=hp$ and $Q_R=h(p-2a)$. Keep $E_1'$ and
-$p$, and compute
-\[
- w=E_1'+\delta hp,\qquad Y^P_\delta=w+2V,\qquad
- Y^Q_\delta=w-2\delta ha .
-\]
-This omits $E_0'$ and $u$ at the cost of $w$. The opposite outputs are
-$Y^P_\delta-2\delta hp$ and $2E_1'-Y^Q_\delta$.
-
-\paragraph{Imaginary coordinate.}
-Here $P_I=h(q+2b)$ and $Q_I=hq$. Keep $E_0'$ and $q$, and compute
-\[
- w=E_0'+\delta hq,\qquad Y^P_\delta=w+2\delta hb,\qquad
- Y^Q_\delta=w-2V .
-\]
-This omits $E_1'$ and $v$ at the cost of $w$. Recover the other sides as
-$2E_0'-Y^P_\delta$ and $Y^Q_\delta-2\delta hq$. Thus each coordinate
-saves one gate. The recovery signs are $(+1,-1)$ for the real coordinate
-and $(-1,+1)$ for the imaginary coordinate, independent of $\delta$.
-Zero-angle pairs retain their ordinary form. The root completes both sides.
-
-\paragraph{Exact cost.}
-The \src{bridge/BASE-PROOF.md}{base circuits} admit both requests
-at lengths 16 and 32. With $B_4=127$ and $B_5=323$, the
-\src{bridge/SHORT-PROOF.md}{refined construction} gives
-\begin{align}
- B_m&=B_{m-1}+2B_{m-2}+\tfrac72\,2^m-5 &&(m\ge6),\notag\\
- B_m&=\left(\tfrac73m-\tfrac{233}{144}\right)2^m+\tfrac52+
-           \tfrac{19}{18}(-1)^m &&(m\ge4).\label{eq:bridge}
-\end{align}
-Subtracting from~\eqref{eq:simple} yields $L_m-B_m=9N/16-1-(-1)^m$.
-At 1,024 points this saves 574 gates, bringing the total to 22,240.
-\clearpage
-\section{Reflect}\label{sec:reflect}
-Bridge keeps one complex output of each odd child per frequency pair.
-Reflect changes the unit of recursion. It treats the real and imaginary
-parts of the input as two real transforms. This lets the same rotation
-act on both copies before they are combined.
-
-\subsection{Pairing real transforms}
-Write $x=a+ib$ with real $a,b$, and let their transforms at $k$ be
-$C_a+iS_a$ and $C_b+iS_b$. Conjugate symmetry of each real transform gives
-\begin{equation}
- X_{\pm k}=(C_a\mp S_b)+i(C_b\pm S_a).
- \label{eq:pair}
-\end{equation}
-The two signs recover both bins for arbitrary complex input. For $k=0,N/2$
-the sine components vanish and we return each bin once. At an
-internal node we request sums and differences of real transforms.
-For the same rotation $L$ on both copies, $L(u\pm v)=Lu\pm Lv$.
-At the root, the crossed combinations in~\eqref{eq:pair} replace these
-sums and differences. We exploit this freedom before forming both
-outputs of either rotation.
-
-\subsection{Sharing a value across rotations}
-Factor out the cosine at an interior angle $\theta$ and put $t=\tan\theta$.
-In the following local block the letters denote scalar wires.
-With signs as in the example below, a direct implementation forms
-\[
- P=x+ty,\quad Q=y-tx,\qquad S=w+tz,\quad U=tw-z.
-\]
-The consumer needs $A=P+U$ and $B=Q+S$. Keep only $P,S$, set
-$c=1+t^2$, and compute
-\begin{equation}
- D=P+tS,\qquad A=D-cz,\qquad tB=D-cx.\label{eq:five}
-\end{equation}
-Indeed, expanding $D$ gives $x+ty+tw+t^2z$. Subtracting $cz$ leaves
-$P+tw-z$, and subtracting $cx$ leaves $t(y-tx+S)$.
-A subsequent FMA using $bB$ takes $(b/t)(tB)$ instead. This requires
-$t\ne0$ and a consumer that can absorb the scale.
-
+Each of $z,p,q,u,v$ costs one gate. The butterflies $E_k\pm P$ and
+$E_{k+r}\pm Q$ absorb the four scales.
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=.72cm,wire/.style={draw=ink!60,line width=.85pt},
-gate/.style={circle,fill=ink,inner sep=2.4pt},lab/.style={font=\small}]
-\foreach \shift/\name in {0/Direct,7.7/Reflect}{
+\begin{tikzpicture}[x=1cm,y=.79cm,>=Latex,font=\small,
+ op/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=5mm},
+ old/.style={op,draw=amber,text=amber,fill=amber!6},
+ shared/.style={op,draw=blue,fill=blue!10,text=blue},
+ dep/.style={->,draw=ink!80,line width=.55pt,shorten >=.3pt},
+ inwire/.style={rectangle,fill=ink,inner sep=1.65pt}]
+\foreach \shift/\version in {0/0,7.55/1}{
  \begin{scope}[xshift=\shift cm]
- \node[anchor=west,font=\bfseries] at (-.55,1.05) {\name};
- \foreach \j/\v in {0/x,1/y,2/w,3/z}{
- \node[fill=ink,rectangle,inner sep=2pt,label=left:$\v$] (i\j) at (0,-\j) {};}
- \node[gate,label=above:$P$] (p) at (2,-1) {};
- \node[gate,label=above:$S$] (s) at (2,-2) {};
- \draw[wire] (i0)--(p)--(i1) (i2)--(s)--(i3);
- \ifdim\shift pt=0pt
- \node[gate,fill=amber,label=above:{\color{amber}$Q$}] (q) at (2,0) {};
- \node[gate,fill=amber,label=above:{\color{amber}$U$}] (u) at (2,-3) {};
- \node[gate,label=right:$B$] (b) at (5.6,0) {};
- \node[gate,label=right:$A$] (a) at (5.6,-3) {};
- \draw[wire] (i1)--(q)--(i0) (i2)--(u)--(i3) (q)--(b)--(s) (p)--(a)--(u);
+ \node[anchor=west,ink,font=\small\bfseries] at (-.70,2.15)
+   {\ifnum\version=0 Separate rotations (6 gates)\else Bridge (5 gates)\fi};
+ \foreach \id/\level in {a/1.5,y/.50,x/-.50,b/-1.5}
+  \node[inwire,label=left:$\id$] (\id) at (0,\level) {};
+ \ifnum\version=0
+  \node[old] (d) at (2,.50) {$d$};
+  \node[old] (c) at (2,-.50) {$c$};
+  \foreach \id/\level/\out in {u/1.5/Q_R,p/.5/P_R,q/-.5/Q_I,v/-1.5/P_I}
+   \node[op,label=right:{$\out/h$}] (\id) at (4.84,\level) {};
+  \draw[dep] (y)--(d); \draw[dep] (x)--(c);
+  \draw[dep,amber] (a)--(c); \draw[dep,amber] (b)--(d);
+  \foreach \j/\k/\ang in {a/u/164,a/p/164,b/q/196,b/v/196,d/u/196,d/p/196,c/q/164,c/v/164}
+    \draw[dep] (\j)--(\k.\ang);
  \else
- \node[gate,fill=blue,label=above:{\color{blue}$D$}] (d) at (3.6,-1.5) {};
- \node[gate,label=right:$tB$] (b) at (5.6,0) {};
- \node[gate,label=right:$A$] (a) at (5.6,-3) {};
- \draw[wire] (i0)--(b) (i3)--(a);
- \draw[blue,very thick] (p)--(d)--(s) (b)--(d)--(a);
+  \node[shared] (z) at (1.55,0) {$z$};
+  \node[op] (p) at (3.03,.5) {$p$};
+  \node[op] (q) at (3.03,-.5) {$q$};
+  \node[op] (u) at (4.84,1.5) {$u$};
+  \node[op] (v) at (4.84,-1.5) {$v$};
+  \foreach \j/\k/\ang in {a/z/136,b/z/224,z/p/203,z/q/157}
+   \draw[dep,blue,line width=.85pt] (\j)--(\k.\ang);
+  \foreach \j/\k/\ang in {a/u/167,b/v/193,y/p/165,x/q/195,p/u/205,q/v/155}
+   \draw[dep] (\j)--(\k.\ang);
+  \foreach \j/\val in {p/hp=P_R,q/hq=Q_I,u/{(h/t)u=Q_R},v/htv=P_I}
+   \node[anchor=west] at (\j.east) {$\val$};
  \fi
  \end{scope}}
 \end{tikzpicture}
-\captionof{figure}{Each circle costs one gate. Sharing $D$ replaces $Q,U$ and reduces six gates to five. The square inputs already exist in both schedules.}
+\captionof{figure}{For $K=D$ and $0<\theta\le\pi/4$, the two rotations share $z=a+tb$
+in place of $c=2x-a$ and $d=2y-b$. Each circle is one gate.
+The final butterflies absorb the scales.}\label{fig:sharing}
 \end{center}
 
-\paragraph{Trace at $N=64$.}
-In the \src{reflect/README.md}{generated C++ example}, $t=\tan(3\pi/32)$.
-The four inputs are wires 596, 605, 588 and 601 in that order.
-Wires 714 and 716 hold $P,S$. Wire 720 supplies $D$ to both 721 and 722,
-which hold $A,tB$. The same wire must be available wherever a later
-correction needs it. The generator checks these choices jointly.
+For $k>0$, sharing $z$ saves one gate. Together with the $r$ gates saved in Section~\ref{sec:sums},
+this reduces the merge cost by $r+(r-1)=2r-1$ gates (Table~\ref{tab:progress}).
 
+\begin{center}\small
+\captionof{table}{Merge costs at $n=4r$. The sums column deducts the omitted child gates.
+The last column gives $\alpha=2\gamma/3$ for a merge costing $\gamma n+O(1)$.}\label{tab:progress}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+Rule & Sums & Diff.\ and rotations & Outputs & Total & $n=16$ & $\alpha$\\\midrule
+Direct & $2r$ & $2r+4(r-1)$ & $8r$ & $16r-4$ & 60 & $8/3$\\
+Share sums & $3r-2r$ & $2r+4(r-1)$ & $8r$ & $15r-4$ & 56 & $5/2$\\
+Also share rotations & $3r-2r$ & $2+5(r-1)$ & $8r$ & $14r-3$ & 53 & $7/3$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\clearpage
+\subsection{Operation count}\label{sec:count}
+Each final butterfly in~\eqref{eq:pairs} computes its two outputs independently
+from the same operands, so the omission rule in Section~\ref{sec:sums}
+applies recursively to both odd transforms.
 
-\paragraph{A second choice.}
-When only $y,w$ remain available for corrections, let $s=1/t$.
-The alternative $D'=P-sS$ gives
+Let $\mathcal{L}_m$ count the gates of elementary Bridge for $N=2^m$.
+The base counts are $\mathcal{L}_1=4$ and $\mathcal{L}_2=16$
+(see Appendix~\ref{sec:example} for a 16-point example).
+The last row of Table~\ref{tab:progress} already deducts the omitted gates
+in $D$ and $G$. With $r=N/4$, the merge therefore adds $14r-3$ gates
+to the cost of three full transforms.
+\begin{equation}\label{eq:recurrence}
+ \mathcal{L}_m=\underbrace{\mathcal{L}_{m-1}}_{E}
+ +\underbrace{2\mathcal{L}_{m-2}}_{D,\ G}
+ +\underbrace{\tfrac72 N-3}_{\text{merge}},\qquad m\ge3 .
+\end{equation}
+By Section~\ref{sec:prelim}, $\gamma=7/2$ gives the leading coefficient
+$\alpha=2\gamma/3=7/3$. Solving the recurrence with the two base counts gives
+\begin{equation}\label{eq:simple}
+ \mathcal{L}_m=\frac73 N\log_2 N-\frac{19}{18}N+\frac32+\frac{(-1)^m}{18},
+ \qquad m\ge1.
+\end{equation}
+
+\paragraph{Refined Bridge.}
+At $\theta=\pi/4$, sharing an intermediate value with the even transform
+saves two gates per merge. Together with the 16- and 32-point base circuits
+in Appendix~\ref{sec:refine}, this reduces the 1,024-point count from 22,814 to 22,240.
+
+\begin{theorem}[Bridge]\label{thm:simple}
+For $N=2^m$ with $m\ge1$, elementary Bridge computes all $N$ bins
+of~\eqref{eq:dft} with the gate count in~\eqref{eq:simple}.
+For $m\ge4$, refined Bridge computes all $N$ bins with gate count
+\begin{equation}\label{eq:bridge}
+ \mathcal{B}_m=\tfrac73 N\log_2 N-\tfrac{233}{144}N+\tfrac52+
+           \tfrac{19}{18}(-1)^m.
+\end{equation}
+\end{theorem}
+\clearpage
+\section{Reflect}\label{sec:reflect}
+\begingroup
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+
+Reflect splits a complex FFT into two real FFTs of the same length.
+The two FFTs use the same rotation angles, so we can pair their rotations
+and share an intermediate value when forming sums and differences.
+
+\subsection{Decomposition into two real FFTs}
+Write $x=a+ib$ with $a,b\in\mathbb{R}^N$. By linearity,
+$X=F_Nx=\widehat a+i\widehat b$, where $\widehat a=F_Na$ and $\widehat b=F_Nb$.
+Since $\widehat a_{-k}=\overline{\widehat a_k}$ and
+$\widehat b_{-k}=\overline{\widehat b_k}$, we have
+\begin{equation}
+ X_{\pm k}=(\Re \widehat a_k\mp\Im \widehat b_k)+i(\Re \widehat b_k\pm\Im \widehat a_k).
+ \label{eq:pair}
+\end{equation}
+At $k=0,N/2$, the indices $k$ and $-k$ coincide modulo $N$ and both
+transforms are real. For $0<k<N/2$, the real parts of $X_k$ and $X_{-k}$
+require the difference and sum of $\Re\widehat a_k$ and $\Im\widehat b_k$.
+The imaginary parts pair $\Re\widehat b_k$ with $\Im\widehat a_k$.
+
+\subsection{Sharing an intermediate value between rotations}\label{sec:shared}
+Each real FFT uses the butterflies $E_k\pm P$ and $E_{k+r}\pm Q$.
+By~\eqref{eq:matrix}, rotating $(\Re B,-\Im C)$ and $(\Im B,\Re C)$
+through $-\theta$ gives $(P_R,Q_R)$ and $(P_I,Q_I)$, respectively.
+Take one rotation from each real transform and label their local inputs
+$(x_j,y_j)$, $j=1,2$. In this section $t=\tan\theta$ for $0<\theta<\pi/2$.
+Dividing the rotated coordinates by $\cos\theta$ gives
 \[
- A=D'+(t+s)w,\qquad sB=-D'+(t+s)y .
+ p_j=x_j+t y_j,\qquad q_j=y_j-t x_j,\qquad j=1,2.
 \]
-Both choices cost five gates. Their use depends on which operands
-survive the preceding merge and which scales the following one accepts.
+To recover both sums and differences, we retain $p_1,q_2$ and form
+$\Delta p=p_1-p_2$ and $\Delta q=q_1-q_2$.
+The sums are then $2p_1-\Delta p$ and $2q_2+\Delta q$.
+The direct circuit in Figure~\ref{fig:reflect} uses four gates for the rotations
+and two for the differences.
+Expanding the differences gives
+\[
+ \Delta p=x_1+t y_1-t y_2-x_2,\qquad
+ t\Delta q=-t^2x_1+t y_1-t y_2+t^2x_2.
+\]
+Both expressions contain $t y_1-t y_2$. The retained outputs give
+$d=p_1-tq_2=x_1+t y_1-t y_2+t^2x_2$ in one FMA.
+With $c=1+t^2$, the complete computation takes five FMAs.
+\begin{equation}
+ p_1=x_1+t y_1,\quad q_2=y_2-t x_2,\quad
+ d=p_1-tq_2,\quad \Delta p=d-cx_2,\quad t\Delta q=d-cx_1.
+ \label{eq:five}
+\end{equation}
+Thus the differences of the original $P$ and $Q$ coordinates are
+$(\cos\theta)\Delta p$ and $(\cos\theta/t)(t\Delta q)$, respectively.
+The next butterfly absorbs both scales.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.84cm,wire/.style={draw=ink!60,line width=.85pt},
+gate/.style={circle,fill=ink,inner sep=2.4pt}]
+\foreach \shift/\name in {0/Direct,7.85/Reflect}{
+ \begin{scope}[xshift=\shift cm]
+ \node[anchor=west,font=\bfseries] at (-.55,1.1) {\name};
+ \foreach \j/\v in {0/x_1,1/y_1,2/y_2,3/x_2}{
+ \node[fill=ink,rectangle,inner sep=2pt,label=left:$\v$] (i\j) at (0,-\j) {};}
+ \node[gate] (p) at (1.8,-1) {};
+ \node[gate] (s) at (1.8,-2) {};
+ \draw[wire] (i0)--(p)--(i1) (i2)--(s)--(i3);
+ \ifdim\shift pt=0pt
+ \node[gate,fill=amber,label=above:{\color{amber}$q_1$}] (q) at (1.8,0) {};
+ \node[gate,fill=amber,label=below:{\color{amber}$p_2$}] (u) at (1.8,-3) {};
+ \node[gate,label=right:$\Delta q$] (b) at (5,0) {};
+ \node[gate,label=right:$\Delta p$] (a) at (5,-3) {};
+ \draw[wire] (i1)--(q)--(i0) (i2)--(u)--(i3) (q)--(b)--(s) (p)--(a)--(u);
+ \else
+ \node[gate,fill=blue] (d) at (3.35,-1.5) {};
+ \node[blue] at (2.32,-1.5) {$d$};
+ \node[gate,label=right:$t\Delta q$] (b) at (5,0) {};
+ \node[gate,label=right:$\Delta p$] (a) at (5,-3) {};
+ \draw[wire] (i0)--(b) (i3)--(a);
+ \draw[blue,very thick] (p)--(d)--(s) (b)--(d)--(a);
+ \fi
+ \foreach \v/\sym in {p/p_1,s/q_2}{
+   \draw[->,>=Latex,blue,thick] (\v) -- ++(3.2,0)
+      node[right,text=blue] {$\sym$};}
+ \end{scope}}
+\end{tikzpicture}
+\captionof{figure}{Both circuits retain $p_1$ and $q_2$. Reflect replaces $q_1$ and $p_2$
+with the shared value $d$. The two circuits differ by one gate and the scale on $\Delta q$.}
+\label{fig:reflect}
+\end{center}
+
+\small\noindent\textbf{Alternative corrections.}
+If only $y_1,y_2$ remain available after forming $p_1,q_2$, set $s=1/t$ and $d'=p_1+s q_2$.
+Then $\Delta p=d'-(t+s)y_2$ and $s\Delta q=(t+s)y_1-d'$.
+These three gates use neither $x_1$ nor $x_2$.
+
+\smallskip\noindent\textbf{Example at $N=64$.}
+Write $w_j$ for wire $j$ in the \src{reflect/README.md}{generated circuit}.
+At $\theta=3\pi/32$, $(x_1,y_1,x_2,y_2)=(w_{596},w_{605},w_{601},-w_{588})$.
+The five values $(p_1,-q_2,d,\Delta p,t\Delta q)$ appear on wires
+$(714,716,720,721,722)$. The sign of $q_2$ is absorbed by the FMA for $d$.
+The next stage computes $w_{738}=w_{711}-(\cos\theta/t)w_{722}$.
+\endgroup
 
 \clearpage
-\subsection{Construct the circuit from partial outputs}\label{sec:reflectcount}
-\begin{theorem}
-For $N=2^m$, $m\ge3$, a circuit computes all complex DFT bins using
-\begin{equation}
- R_m=\left(\frac73 m-\frac{145}{72}\right)2^m+7-\frac{(-1)^m}{9}
- \label{eq:cost}
-\end{equation}
-signed scalar gates, including all output scaling.
-\end{theorem}
-\begin{proof}
-Write $N=4r$. We induct on two kinds of partial transforms.
-A real child (cost $U_m$) leaves each output pair $a\pm b$ as its
-operands, with a known scale allowed on $b$. It returns the quarter-frequency
-bin directly. A paired child ($V_m$) forms the sum and difference of
-two real transforms. For each of these it retains one of the DC and
-Nyquist outputs, plus a correction for recovering the other. At the
-quarter frequency it retains the difference and one operand per coordinate.
-The eight-point pair returns that bin in full.
+\subsection{Recursive construction and operation count}\label{sec:reflectcount}
+\begingroup
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
 
-\paragraph{Compatibility.}
-For pairs $(u,v)$ and $(w,z)$, keep $u,z$. If $u+v,w+z$ are
-available up to scale, three gates suffice.
+Let $N=2^m=4r$ with $m\ge4$. For each real input, we split the samples
+as in Section~\ref{sec:split}. The even samples give a real FFT $E$ of
+length $2r$. We transform the two odd subsequences together, since the
+rotations use $B=D+G$ and $C=D-G$.
+
+Write $\mathcal{U}_m$ and $\mathcal{V}_m$ for the costs of the real and
+paired transforms at length $N$. Both leave some butterfly outputs for the
+parent to complete. The children of each real input therefore cost
+$\mathcal{Z}_m=\mathcal{U}_{m-1}+\mathcal{V}_{m-2}$.
+The complex FFT costs $\mathcal{R}_m$ and combines two such inputs
+using~\eqref{eq:pair}.
+
+\paragraph{Cost per frequency group.}
+For $0<k<r/2$, the four bins $k+jr$ ($0\le j<4$) and their negatives
+form a group of eight. The paired and complex merges each use two pairs
+of rotations per group. The paired merge combines corresponding coordinates
+of the two transforms. The complex merge pairs real and imaginary coordinates
+as in~\eqref{eq:pair}. For each pair, equation~\eqref{eq:five} takes
+five gates. The even sums take five more and the final butterflies take ten.
+Thus an ordinary group costs
 \[
- d=u-cz,\qquad u+cw=d+c(w+z),\qquad v+cz=(u+v)-d.
+ 2\bigl(\underbrace{5}_{\text{rotations}}+
+        \underbrace{5}_{\text{even sums}}+
+        \underbrace{10}_{\text{outputs}}\bigr)=40\ \text{gates}.
 \]
-For difference corrections use $d=u+cz$ and subtract $c(z-w)$ or $u-v$.
-The parent chooses the DC or Nyquist side for the paired sum. The
-difference uses the same side at lengths four and eight. This relation
-flips each time the length quadruples. Choosing opposite first sides
-in the two odd children then supplies matching corrections. The
-\src{lean/fma/ReflectPorts.lean}{endpoint construction} verifies both choices.
+At $k=0$ and $k=r/2$ each group contains only four bins.
+The group at $k=r/4$ is already counted among the interior groups.
+It needs one extra gate per real input unless $N=32$.
+Appendix~\ref{sec:reflectmerge} derives the gate counts per group.
 
-\paragraph{Counting.}
-Let $Z=U_{m-1}+V_{m-2}$ and $e=[m=5]$. The bases
-$(U_2,V_2)=(4,13)$ and $(U_3,V_3)=(13,44)$ omit the unused gates.
-For $m\ge4$ the \src{lean/fma/ReflectMerge.lean}{merges} cost
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Group & Number of groups & Real & Paired & Complex\\
+\midrule
+$k=0$ & 1 & 4 & 14 & 16\\
+$0<k<r/2$ & $r/2-1$ & 8 & 40 & 40\\
+$k=r/2$ & 1 & 0 & 12 & 14\\
+\midrule
+Extra gates at $k=r/4$ ($N\ne32$) & --- & $+1$ & $+2$ & $+2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Operation count.}
+Let $\delta_m=0$ for $N=32$ and $\delta_m=1$ otherwise.
+Adding the children and the \src{lean/fma/ReflectMerge.lean}{merge} gives
 \[
 \begin{aligned}
- U_m&=Z+4+8(r/2-1)+(1-e),\\
- V_m&=2Z+26+40(r/2-1)+2(1-e),\\
- R_m&=2Z+30+40(r/2-1)+2(1-e).
+ \mathcal{U}_m&=\mathcal{Z}_m+4+8(r/2-1)+\delta_m,\\
+ \mathcal{V}_m&=2\mathcal{Z}_m+26+40(r/2-1)+2\delta_m,\\
+ \mathcal{R}_m&=2\mathcal{Z}_m+30+40(r/2-1)+2\delta_m.
 \end{aligned}
 \]
-The constants cover DC and $\pi/4$. A real node completes two pairs
-in four gates. A paired node spends five on the even endpoints, six
-on the odd endpoints, three retaining the selected sides and twelve
-at $\pi/4$. The complex root completes eight child outputs, spends
-eight gates combining them and fourteen at $\pi/4$.
+Subtracting gives $\mathcal{V}_m=\mathcal{R}_m-4$ and
+$2\mathcal{U}_m=\mathcal{R}_m-3N+2$. Substituting these identities
+for the two child costs in $\mathcal{Z}_m$ yields
+\[
+ \mathcal{R}_m=\mathcal{R}_{m-1}+2\mathcal{R}_{m-2}
+ +\tfrac72 N-14,\qquad m\ge6.
+\]
+Solving as in Section~\ref{sec:count} with $\mathcal{R}_4=124$ and
+$\mathcal{R}_5=316$ gives the following count.
 
-At each $0<k<r/2$, a real
-merge uses four even outputs and four rotation gates. For two copies,
-four retained rotation outputs feed two rows of 18 gates each
-(five even, three rotation corrections, ten final). At $k=r/4$ the
-partial quarter bin costs one more gate per copy unless $r=8$.
-The four indices $k+jr$ for $0\le j<4$ and their negatives form
-disjoint groups. Together with the endpoint groups they cover all
-$N$ bins by~\eqref{eq:pair}.
-
-Thus $V_m=R_m-4$ and $2U_m=R_m-3N+2$ for $m\ge4$.
-Substitution gives $R_m=R_{m-1}+2R_{m-2}+7N/2-14$ for $m\ge6$.
-Equation~\eqref{eq:cost} satisfies this recurrence and the initial
-counts $R_4=124$, $R_5=316$. The separate eight-point circuit gives $R_3=47$.
-\end{proof}
+\begin{theorem}[Reflect]
+For $N=2^m$ with $m\ge3$, Reflect computes all $N$ bins of~\eqref{eq:dft} with gate count
+\begin{equation}
+ \mathcal{R}_m=\tfrac73 N\log_2 N-\tfrac{145}{72}N+7-\tfrac{(-1)^m}{9}.
+ \label{eq:cost}
+\end{equation}
+\end{theorem}
+\endgroup
 
 \clearpage
 \section{Extension to arbitrary lengths}\label{sec:lengths}
-Let $N=qd$, $q=2^m$, with $d$ odd. Write $A(d)$ for the cost of a chosen
-odd transform and $K(q)$ for the cost of either Bridge or Reflect.
-Take $A(1)=K(1)=0$. We first extend both circuits by composition.
+Write $N=qd$ with $q=2^m$ and $d$ odd. Let $K(q)$ be the
+cost of Bridge or Reflect at length $q$, and let $A(d)$ be the cost of
+a DFT of length $d$. Set $A(1)=K(1)=0$.
 
 \paragraph{Coprime factors.}
-In the Good--Thomas decomposition~\cite{good}, label input $j$ by
-$(j\bmod q,j\bmod d)$ and output $k$ by $k=ud+vq\bmod N$,
-$0\le u<q$, $0\le v<d$. Both maps are bijective since $\gcd(q,d)=1$.
+In the Good--Thomas decomposition~\cite{good}, index input $j$ by
+$(j\bmod q,j\bmod d)$. Index output $k$ by the unique pair $(u,v)$ with
+$k\equiv ud+vq\pmod N$, $0\le u<q$ and $0\le v<d$. Both maps are
+bijective because $\gcd(q,d)=1$.
 The identity
 \[
  \om_N^{jk}=\om_q^{(j\bmod q)u}\om_d^{(j\bmod d)v}
 \]
 gives $q$ transforms of length $d$ followed by $d$ of length $q$.
-No twiddle factors are needed between stages. The cost is
+No twiddle factors are needed between stages. Substituting $K(q)=\tfrac73 q\log_2 q+O(q)$ gives
 \[
- C(N)=qA(d)+dK(q)
+ T(N)=qA(d)+dK(q)
      =\tfrac73 N\log_2 N
        +N\left(\frac{A(d)}{d}-\tfrac73\log_2 d\right)+O(N).
 \]
-Here $K(q)=\tfrac73 q\log_2 q+O(q)$ for either circuit.
-For fixed $d$ the term in parentheses is constant, so the leading coefficient is $7/3$.
+For fixed $d$, the term
+in parentheses is constant, so the coefficient of $N\log_2 N$ remains $7/3$.
 
-
-\paragraph{What transfers to the mixed recursion.}
-There is also a direct extension of the Bridge merge. At $n=d2^j$,
-$j\ge3$, the odd children have even length $r=n/4$. Their frequencies
-still pair at distance $r/2$. Use $2d$ and $4d$ bases with independent
-final butterflies. Lemmas~\ref{lem:opposite} and~\ref{lem:five} then give
+\paragraph{A direct split-radix extension for Bridge.}
+Let $M_j$ be the cost of elementary Bridge at length $n=d2^j$.
+For $j\ge3$ the odd children have even length $r=n/4$, so their
+frequencies still pair at distance $r/2$. At lengths $2d$ and $4d$,
+a final radix-two step supplies independent output butterflies.
+The merge in Sections~\ref{sec:sums} and~\ref{sec:rotation} gives
 \[
  M_j=M_{j-1}+2M_{j-2}+\tfrac72 d2^j-3,\qquad
  M_m=\tfrac73 N\log_2 N+O_d(N).
 \]
-This argument uses Bridge's output pairs. For Reflect we use the coprime
-decomposition above, which needs only a complete power-of-two transform.
+This recursion requires independent output butterflies. Good--Thomas
+requires only the full DFT and applies to both algorithms.
 
 \begin{center}\small
-\captionof{table}{Gates for mixed lengths with radix-three and radix-five leaves.
-The last three rows change only the power-of-two kernel.}\label{tab:mixed}
+\captionof{table}{Real operation counts for mixed lengths using radix-three and
+radix-five base cases. In the Good--Thomas rows only the FFT of length $q$ changes.}\label{tab:mixed}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
 \toprule
 Decomposition & Method & $40=8\cdot5$ & $1{,}000=8\cdot125$ & $1{,}536=512\cdot3$\\
@@ -603,8 +603,10 @@ Decomposition & Method & $40=8\cdot5$ & $1{,}000=8\cdot125$ & $1{,}536=512\cdot3
 \bottomrule
 \end{tabular*}
 \end{center}
-Both eight-point kernels cost 47 gates. At 1,536 points, the three
-512-point calls save $3(9{,}925-9{,}728)=591$ gates with Reflect.
+The \src{bridge/PROOF.md}{specialized eight-point Bridge circuit} and
+Reflect each cost 47 gates, compared with 49 for elementary Bridge.
+At $N=1{,}536$, replacing the three 512-point Bridge transforms in
+Good--Thomas with Reflect saves $3(9{,}925-9{,}728)=591$ gates.
 
 \paragraph{Large odd factors and primes.}
 For $d>1$ put $s_j=e^{\pi i j^2/d}$. Using
@@ -614,268 +616,142 @@ $2jk=j^2+k^2-(k-j)^2$ gives Bluestein's convolution~\cite{bluestein}
  \qquad P=2^{\lceil\log_2(2d-1)\rceil}.
 \]
 Zero-pad $s_jx_j$ to length $P$. Place $\overline{s_\ell}$ at $\ell\bmod P$
-for $|\ell|<d$, with zeros elsewhere. All lags are distinct modulo $P$.
-Precompute the kernel spectrum divided by $P$. Two opposite-sign
-transforms (reverse the bin order modulo $P$ for the negative sign) and
-pointwise products give $A(d)\le 2K(P)+O(P)$. Since $P<4d$, the total
-cost is $O(N\log N)$ even for primes. This estimate gives no uniform
-$7/3$ coefficient as $d$ grows.
+for $|\ell|<d$, with zeros elsewhere. These lags are distinct modulo $P$.
+Precompute the kernel spectrum divided by $P$. The convolution needs
+two length-$P$ transforms of opposite signs and $O(P)$ scalar operations.
+Reversing the output indices modulo $P$ changes the sign of the exponent.
+Thus $A(d)\le 2K(P)+O(P)$. Since $P<4d$, the overall cost is
+$O(N\log N)$ even for primes. The argument gives no uniform coefficient
+of $7/3$ when $d$ grows.
 
 \clearpage
 \section{Formal verification}\label{sec:lean}
-A formula for one Fourier bin does not specify how the computation
-shares work with other bins. In particular, proving each bin computable
-in $g$ gates would permit a different circuit for each bin. The stronger
-statement fixes one circuit and its output wires before quantifying over
-the input. The count is the number of gates in that shared computation.
-
-\subsection{Reflect as a finite program}
-Let $p$ be a sequence of signed scalar gates, $W_p(x)$ the final array
-of wires and $o_R,o_I$ output addresses. In mathematical notation the
-\src{lean/fma/Indexed.lean}{Lean 4 theorem} \code{indexedDFT} states,
-for each $m\ge0$ and $N=2^m$,
+\subsection{One Reflect circuit for all output bins}
+For each length $N=2^m$, the proof constructs one circuit and fixes
+all output addresses before the input values are known.
+Let $p$ denote a sequence of signed scalar gates and $W_p(x)$ the array
+of wires after executing $p$ on $x$. Let $o_R(k)$ and $o_I(k)$ be the
+addresses of the real and imaginary parts of bin $k$. Under the assumptions
+below, the \src{lean/fma/Indexed.lean}{Lean 4 theorem} \code{indexedDFT}
+asserts that for every $m\ge0$ and $N=2^m$,
 \[
  \exists\,p,o_R,o_I,\qquad
- |p|=R_m\quad\land\quad
+ |p|=\mathcal{R}_m\quad\land\quad
  \forall x\;\forall k<N,\quad
  \begin{pmatrix}W_p(x)_{o_R(k)}\\ W_p(x)_{o_I(k)}\end{pmatrix}
  =
  \begin{pmatrix}\Re(F_Nx)_k\\ \Im(F_Nx)_k\end{pmatrix}.
 \]
-Here $R_0=0$, $R_1=4$, $R_2=16$, and~\eqref{eq:cost} applies for $m\ge3$.
-The initial array contains just the $2N$ scalar input coordinates.
-After $g$ gates each operand index is less than $2N+g$. The two addresses
-return the coordinates directly, without a final deferred multiplication.
+Here $\mathcal{R}_0=0$, $\mathcal{R}_1=4$, $\mathcal{R}_2=16$, and~\eqref{eq:cost} applies for $m\ge3$.
+The initial array contains only the $2N$ real input coordinates.
+After $g$ gates, the next gate may read only indices below $2N+g$.
+The output wires contain the final values with all scales applied.
 
-\paragraph{Scalars and roots.}
-The \src{lean/fma/AllPowers.lean}{root construction} uses a commutative
-ring with conjugation. Scalars are the fixed elements, with a half and
-reciprocals of nonzero scalars. It assumes $-1\ne1$, $i^2=-1$ and unit
-roots $w_0=i$, $w_{j+1}^2=w_j$. The proof derives their orders and
-the nonzero denominators needed for rotations. Over the complex numbers
-we take $w_j=\exp(2\pi i/2^{j+2})$. This last specialization is mathematical.
-The Lean development uses the standard library without an analytic
-construction of the complex exponential.
+\paragraph{Scalars and roots of unity.}
+The \src{lean/fma/AllPowers.lean}{algebraic construction} works in a
+commutative ring with conjugation. The admissible scalars are precisely
+the elements fixed by conjugation. They include $1/2$ and the inverses
+of all nonzero scalars. We assume $-1\ne1$, $i^2=-1$ and
+\[
+ w_j\overline{w_j}=1,\qquad w_0=i,\qquad w_{j+1}^2=w_j.
+\]
+Lean derives the orders of these roots and proves that the denominators
+in the rotations are nonzero. Over $\mathbb C$ we take
+$w_j=\exp(2\pi i/2^{j+2})$. The Lean proof uses only the algebraic
+assumptions and leaves this analytic specialization to the reader.
 
 \paragraph{From partial outputs to addresses.}
-The \src{lean/fma/ReflectCircuit.lean}{simultaneous induction} appends
-child runs while preserving all earlier wires. It completes the root,
-uses \src{lean/fma/ReflectSpectrum.lean}{frequency coverage} to select
-both coordinates of each bin and identifies the cost of the actual run.
-The address construction then realizes it as one finite sequence.
+The \src{lean/fma/ReflectCircuit.lean}{simultaneous induction} constructs
+the real and paired subcircuits, preserving access to every earlier wire.
+At the root, the \src{lean/fma/ReflectSpectrum.lean}{frequency coverage proof}
+identifies both coordinates of every bin. The proof then assigns addresses
+to those wires and checks the length of the resulting instruction sequence.
 
 \subsection{Bridge and the scope of the proofs}
 For elementary Bridge, \src{lean/fma/Witness.lean}{\code{bridgeCircuit}}
-constructs one run from the input projections with all bins available and
-cost $L_m$. Its \code{RootTable} and \code{Factors} assumptions supply
-the twiddle identities and admissible coefficients. For refined Bridge,
-Lean verifies the \src{lean/fma/Count.lean}{schedule count} separately
-from the algebra. The schedule takes the base costs and two-gate saving
-as inputs. Section~\ref{sec:refine} and the
-\src{bridge/PROOF.md}{wiring argument} justify those choices.
+constructs a circuit of cost $\mathcal{L}_m$ from the input coordinates and proves
+that it supplies every bin. The \code{RootTable} and \code{Factors}
+hypotheses provide the twiddle identities and admissible coefficients.
+For refined Bridge, Lean verifies the
+\src{lean/fma/Count.lean}{count recurrence} assuming the base costs
+and the two-gate saving. Appendix~\ref{sec:refine} and the
+\src{bridge/PROOF.md}{construction of the base circuits} justify these inputs.
 
-These theorems cover exact dyadic circuits. The arbitrary-length
-composition in Section~\ref{sec:lengths} is a paper proof. We check
-generated programs separately. The results do not certify the Python
-implementations, compiler output or floating-point error.
+The Lean proofs cover exact arithmetic at lengths $2^m$.
+The arbitrary-length argument in Section~\ref{sec:lengths} is outside
+their scope. We test the generators, compiled kernels and numerical
+accuracy separately (Section~\ref{sec:results}).
 
 \clearpage
 \section{Results}\label{sec:results}
-\subsection{Arithmetic counts}
-At 1,024 points, Reflect saves 3,650 gates over Linzer--Feig and 402
-over refined Bridge. For $m\ge4$, subtracting~\eqref{eq:cost}
-from~\eqref{eq:bridge} gives
-\[
- B_m-R_m=\tfrac{19}{48}N-\tfrac92+\tfrac76(-1)^m.
-\]
-This saving grows linearly, so its fraction of the full cost tends to zero.
+\markboth{Results and discussion}{}
+\paragraph{Arithmetic cost.}
+With one gate per FMA, a 1,024-point complex DFT takes 21,838 gates with
+Reflect, 22,240 with refined Bridge and 25,488 with Linzer--Feig. Counting each FMA twice gives 40,438 FLOPs
+for Reflect and 40,218 for refined Bridge. On a seeded input, Reflect's
+relative $\ell_2$ error was $7.35\times10^{-16}$ against a 50-digit reference.
+
+\paragraph{Patched FFTW.}
+Our FFTW fork \href{https://github.com/gen740/fftw/tree/reflect}{\textbf{gen740/fftw} (branch \code{reflect})}
+registers Reflect as an optional solver for the entire transform.
+We compared \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161}{revision \code{4dc458a6}}
+with stock FFTW 3.3.11~\cite{fftw}. A \repo{codelet16/reflect16.patch}{separate patch}
+lets FFTW combine radix-16 Reflect codelets with stock kernels.
+Only the full solver implements the 21,838-gate circuit.
 
 \begin{center}\small
-\captionof{table}{Real gates for the full complex DFT. Reflect uses the
-\code{short} schedule. Bridge uses its refined bases unless marked elementary.
-Walsh denotes the earlier \src{bridge/BASE-CASES.md}{Walsh-based circuit}.}
-\label{tab:counts}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r>{\bfseries}rrrrr@{}}
+\textbf{1,024-point forward FFT with FFTW MEASURE ($\mu$s)}\par
+\smallskip
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr>{\bfseries}rr@{}}
 \toprule
-$N$ & Reflect $R_m$ & Bridge $B_m$ & Elementary $L_m$ & Walsh & Linzer--Feig\\
+CPU & Patch & Stock & Patched & Reduction & Reflect plans\\
 \midrule
-\JointCounts
-\midrule
-$N\log_2N$ coeff. & $\mathbf{7/3}$ & $7/3$ & $7/3$ & $5/2$ & $8/3$\\
+Apple M3 Max & Full solver & 1.334 & 1.247 & 6.64\% & 10/10\\
+AMD EPYC 9B45 (Turin) & Radix-16 codelets & 0.888 & 0.855 & 3.36\% & 10/10\\
+Intel Xeon 6985P-C (Granite Rapids) & Radix-16 codelets & 1.098 & 1.040 & 4.92\% & 9/10\\
 \bottomrule
 \end{tabular*}
 \end{center}
+We timed single-threaded execution on interleaved doubles, excluding planning.
+For each pair we computed $1-t_{\rm patched}/t_{\rm stock}$.
+We report median times and reductions over 20 pairs per process, then the
+median across ten processes. The last column counts plans that used Reflect.
+The \repo{paper/RESULTS.md}{supplementary results on GitHub} include circuit checks,
+timing protocols and results at other sizes.
 
-\paragraph{Ordinary FLOPs.}
-Reflect trades 1,024 additions or subtractions for 622 extra FMAs
-at 1,024 points. Counting an FMA twice reverses the ranking.
-At 65,536 points, Reflect uses 4,390,006 FLOPs and Bridge uses 4,343,130.
-
-\begin{center}\small
-\captionof{table}{One 1,024-point transform. The two right columns count each
-FMA once and twice, respectively.}\label{tab:flops}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Circuit & Add/sub & FMA & Gates & FLOPs\\
-\midrule
-\JointFlops
-\bottomrule
-\end{tabular*}
-\end{center}
-
-\subsection{Checks on generated programs}
-The \src{reflect/matrix.py}{Reflect matrix check} compares all 4,194,304
-real coefficients of the 1,024-point program with the DFT in exact arithmetic.
-The \src{reflect/audit.py}{graph audit} compares real, paired and complex
-counts with Lean at powers of two through 16,384. For Bridge, the
-\src{bridge/cyclotomic.py}{exact matrix check} covers powers of two from
-2 through 1,024, and a \src{bridge/check.py}{structural check} reaches
-65,536. For Table~\ref{tab:mixed}, we
-\repo{paper/mixed.csv}{checked} every real basis input in floating point
-and all matrix entries in two prime fields. The mixed Bridge recurrence
-was checked on
-\src{bridge/appendix/recurrence.csv}{41 lengths including bases}.
-
-\paragraph{Numerical comparisons.}
-On one seeded input per size, the relative $\ell_2$ errors of Reflect
-against a \src{reflect/check_accuracy.py}{50-digit radix-two reference}
-were $7.35\times10^{-16}$ at 1,024 and $3.34\times10^{-15}$ at 65,536.
-For the \repo{paper/check_lengths.py}{convolution route}, we compared both
-kernels with direct summation on the same 72 seeded inputs, one per length.
-The largest relative discrepancies were $1.49\times10^{-15}$ for Bridge
-and $2.13\times10^{-15}$ for Reflect, both at the prime length 1,009.
-
-\clearpage
-\subsection{Standalone kernels on two CPUs}
-At 1,024 points, \repo{reflect/neon/README.md}{Reflect on the Apple M3 Max}
-uses both NEON lanes for one transform. The binary executes 9,300 vector
-FMAs and 1,619 vector additions or subtractions, giving 21,838 real
-operations. Split data require extra lane loads and stores. The full
-Bridge kernel includes layout conversion for interleaved data.
-
-\begin{center}\small
-\captionof{table}{Single-threaded complex transforms in double precision.
-Times are medians in $\mu$s, excluding planning. The last column gives
-the median paired ratio $t_{\rm FFTW}/t_{\rm ours}$. Values above one
-favor our kernel. Split arrays store real and imaginary parts separately.}\label{tab:cpu}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrlrrrr@{}}
-\toprule
-CPU & Layout & $N$ & Kernel & Gates & Ours & FFTW & Ratio\\
-\midrule
-\JointCPU
-\bottomrule
-\end{tabular*}
-\end{center}
-
-For each case we chose the FFTW mode with the lowest execution median
-among ESTIMATE, MEASURE, PATIENT and EXHAUSTIVE~\cite{fftw}.
-The \src{bridge/native/any/x86_64/exact/scheduled/strict/pooled.csv}{Core i9-9880H AVX2 runs}
-used 135 matched rounds per layout. On the M3 Max we used
-\repo{reflect/neon/results/rows.csv}{168 rounds across eight processes}
-at 1,024 points and \src{bridge/native/any/fixed_modes/summary.csv}{27 rounds}
-at 65,536. In an earlier comparison over 19 lengths, the two-lane plans
-beat FFTW in 33 of 38 cases on the M3 Max and
-\src{bridge/native/any/x86_modes/modes.csv}{6 of 38 on the i9}.
-Small margins may reflect timing noise.
-
-\paragraph{Two transforms at once.}
-A separate \src{bridge/native/batch/README.md}{M3 Max experiment}
-placed one 1,024-point Bridge transform in each NEON lane, preserving
-22,240 gates per transform. Over 51 rounds, the median time per transform
-was $1.487\,\mu$s versus $2.462\,\mu$s for FFTW guru (PATIENT) with
-the same strides, a paired speedup of $1.65\times$. With the inputs
-already in separate contiguous arrays, FFTW took $1.418\,\mu$s.
-
-\subsection{Reflect inside FFTW}\label{sec:planner}
-We added Reflect as an optional solver to the FFTW planner. We built
-\href{https://github.com/FFTW/fftw3/commit/a7b679c528330cf6258253d6dcf5ec90552e6c93}{upstream FFTW}
-and the \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect}{patched library}
-with the same FFTW 3.3.11 codelets and compiler flags on each machine.
-Each run used one thread, aligned interleaved doubles and separate input
-and output arrays in natural order. We used NEON on the M3 Max and
-enabled SSE2, AVX and AVX2 on the Core i9. At 1,024 points the AVX2 kernel packs the
-same 21,838 gates into 852 vector adds or subtracts and 4,904 vector FMAs,
-mixing two and four lanes. For the negative exponent we store bin $k$
-at $(-k)\bmod N$. The maximum relative $\ell_2$ error against a direct DFT
-was below $2.34\times10^{-15}$ on both CPUs over all real basis vectors
-and four random inputs per supported size and sign.
-
-Table~\ref{tab:planner} compares the two libraries at the same planning
-mode. ESTIMATE can stop as soon as it finds a direct solver such as
-Reflect. The other modes time competing plans. We cleared FFTW's saved
-planning decisions before each plan, randomized planning order,
-then alternated execution order on identical inputs. Each process supplied
-20 timed pairs after warm-up. Each timing averages $2^{20}/N$ calls to
-\code{fftw\_execute}. We excluded planning time and retained every pair,
-including those for which the planner chose an ordinary FFTW kernel.
-
-\clearpage
-\begin{center}\small
-\captionof{table}{Stock FFTW time divided by patched time, median over
-paired rounds. Ratios above one favor the patch. F and B denote forward and
-backward transforms. The columns marked R count plans using Reflect across
-both signs, out of 20 for MEASURE and 6 each for PATIENT and EXHAUSTIVE.
-ESTIMATE used Reflect in all 20 plans per row.}\label{tab:planner}
-\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrrrr@{}}
-\toprule
-CPU & $N$ & \multicolumn{2}{c}{\footnotesize ESTIMATE}
- & \multicolumn{3}{c}{\footnotesize MEASURE}
- & \multicolumn{3}{c}{\footnotesize PATIENT}
- & \multicolumn{3}{c}{\footnotesize EXHAUSTIVE}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(l){11-13}
- & & F & B & F & B & R & F & B & R & F & B & R\\
-\midrule
-\JointPlanner
-\bottomrule
-\end{tabular*}
-\end{center}
-
-\paragraph{Where Reflect helps.}
-For a 1,024-point forward transform with MEASURE on the M3 Max, the
-patch cut the median from $1.336$ to $1.246\,\mu$s. All ten processes
-favored the patch. On the Core i9 the same transform with ESTIMATE took
-$2.812\,\mu$s before and $2.113\,\mu$s after. MEASURE found faster plans in both builds
-($1.471$ and $1.472\,\mu$s). On this CPU the timing-based modes chose
-Reflect only at 16 and 32 points. At 16 points, MEASURE reduced the
-forward median from $15.38$ to $12.80$ ns.
-
-\paragraph{Controls.}
-At 4,096 and 8,192 points the patched library used ordinary FFTW plans
-in all ESTIMATE and MEASURE runs. Median paired ratios ranged from $0.984$ to $1.012$.
-Plan choice and timing variation can thus move the ratio away from one
-even when both libraries execute ordinary FFTW kernels.
-
-\section{Discussion and conclusion}
-Bridge retains complementary outputs and Reflect shares work across
-paired real transforms. Both recurrences charge $7n/2+O(1)$ gates per merge.
-Their base cases and endpoint rules determine the different linear terms.
+\section{Discussion and conclusion}\markboth{Results and discussion}{}
+Bridge and Reflect both reduce the net merge cost to $7n/2+O(1)$.
+Their base cases and endpoint rules give different linear terms.
+For $N=d2^m$ the coefficient $7/3$ persists for fixed odd $d$.
+For unrestricted $d$, Bluestein's construction gives $O(N\log N)$
+without a uniform coefficient of $7/3$.
 
 \paragraph{Numerical stability.}
-In~\eqref{eq:rotated}, $h/t$ can amplify cancellation in $u$.
+In~\eqref{eq:rotated}, $h/t$ can amplify rounding errors in $u$.
 For Bridge at 65,536 points, restoring explicit differences at small
 angles added 12,766 gates and reduced the largest relative $\ell_2$
 discrepancy against vDSP on ten signals from $9.55\times10^{-15}$
-to $6.40\times10^{-16}$. Reflect has a similar risk in $D-cx$.
-Its \code{guard} policy skips selected fusions and uses 22,176 gates
-at 1,024 points. These experiments give no worst-case error bound.
+to $6.40\times10^{-16}$. Reflect risks cancellation in $d-cx_1$ in~\eqref{eq:five}.
+On the 1,024-point input of Section~\ref{sec:results}, the \code{guard}
+schedule used 22,176 gates and reduced the relative error from
+$7.35\times10^{-16}$ to $2.67\times10^{-16}$. These tests give no
+worst-case error bound.
 
-\paragraph{Limits of the model.}
+\paragraph{Execution time.}
 Gate counts omit memory traffic and instruction dependencies.
-For example, both branches in Figure~\ref{fig:sharing} wait for $z$.
-The tiled plan spends extra arithmetic to improve locality and
-SIMD utilization. The $7/3$ bound holds for a fixed odd factor. For
-unrestricted lengths the convolution gives $O(N\log N)$ without that
-uniform constant.
+Both branches in Figure~\ref{fig:sharing} depend on $z$. Tiling can
+improve locality despite the extra arithmetic. On Turin at 256 points, the Reflect codelet improved the radix-16
+plan, while stock radix 4 remained faster.
 
 \clearpage
 \section*{Reproducibility}
 \markboth{Reproducibility and references}{}
-The \href{https://github.com/gen740/fft}{repository} contains the
-\repo{paper/README.md}{build instructions}, the programs and the data behind
-the tables. Run these checks from the repository root with Python 3.13
-or newer and Lean 4.35.0. The mixed-length matrix checks also need
-a C++20 compiler. Keep Python assertions enabled.
+The \href{https://github.com/gen740/algorithm/tree/main/fft/reflect-fft}{FFT directory}
+contains the \repo{paper/README.md}{build instructions}, programs and data.
+Run the commands below from that directory with Python 3.13 or newer
+and Lean 4.35.0. Keep Python assertions enabled. The mixed-length
+matrix checks also require \code{clang++} with C++20 support.
 
 \paragraph{Proofs and base cases.}
 \begin{verbatim}
@@ -883,8 +759,9 @@ python3 -B lean/fma/check.py --reflect-audit
 python3 -B bridge/proof_steps.py --bases
 \end{verbatim}
 The first command compiles the Lean modules in a fresh directory and
-checks the axiom reports. The second checks the scalar identities, both
-requests at the refined bases and the count recurrences through $m=64$.
+checks their axiom dependencies. The second checks the scalar identities,
+both choices of retained outputs in the refined Bridge base cases and
+the count recurrences through $m=64$.
 
 \paragraph{Generated circuits.}
 \begin{verbatim}
@@ -892,15 +769,18 @@ python3 -B -m reflect 1024 --matrix
 python3 -B paper/check_lengths.py
 python3 -B paper/main_tables.py
 \end{verbatim}
-The first command checks every real coefficient and can require substantial
-memory. The second uses the same seed for both kernels. The third rebuilds
-the tables from stored counts and timings and checks the closed forms. The
-\repo{paper/README.md}{mixed-length protocol} regenerates the circuits
-and checks their matrices independently. The
-\src{bridge/native/any/REPRODUCE.md}{native protocol} documents the CPU
-measurements in Table~\ref{tab:cpu}. The
-\href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect}{FFTW fork}
-provides build scripts, the test harness and raw timings for Table~\ref{tab:planner}.
+The first command checks the full 1,024-point Reflect matrix and can
+require substantial memory. The second tests Bluestein's construction
+with the same inputs for both algorithms. The third regenerates Table~\ref{tab:mixed} and the supplementary tables for counts and timings
+from stored counts and timings and checks the closed forms.
+The \repo{paper/README.md}{mixed-length protocol} regenerates the circuits
+in Table~\ref{tab:mixed} and checks their matrices.
+
+\paragraph{Benchmark data.}
+The \repo{paper/RESULTS.md}{supplementary results} link to the raw timings,
+selected plans and reproduction commands for each experiment.
+The \href{https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect}{full solver}
+and the \repo{codelet16/README.md}{radix-16 codelets} use separate patches.
 
 \paragraph{Acknowledgments.}
 The author thanks Astra for implementation support. OpenAI Codex helped
@@ -909,4 +789,198 @@ develop the Lean proofs and draft the manuscript. The author's search
 algorithm selected the circuits without calling a language model.
 
 \input{references}
+\clearpage
+\appendix
+\section{Refined Bridge at the \texorpdfstring{$\pi/4$}{pi/4} rotation}\label{sec:refine}
+In~\eqref{eq:children} we retained one output of each butterfly in the two odd children. Write the retained output as $Y_\delta=U+\delta V$,
+where $\delta=+1$ selects the lower bin and $\delta=-1$ the upper bin.
+The parent requests the same side $\delta$ throughout that child.
+It suffices to retain $Y_\delta$ and a scaled correction $H$ such that
+\[
+ Y_{-\delta}=\sigma Y_\delta+H,\qquad \sigma\in\{+1,-1\}.
+\]
+The two odd children must use the same $\sigma$ for corresponding pairs,
+independently of which side each retains. We may use $\sigma=1$,
+$H=-2\delta V$ or $\sigma=-1$, $H=2U$. Let $H_D,H_G$ be the corrections
+for $D_j,G_{j'}$, respectively. With matching signs, the three gates
+\[
+ S=D_j+\sigma G_{j'},\qquad B_j=S+H_G,\qquad B_{j'}=\sigma S+H_D
+\]
+still give both column sums. The retained complex values $K$ remain
+available, so the five gates in Section~\ref{sec:rotation} still apply.
+
+\paragraph{The special frequency.}
+At $k=r/2$ the angle is $\pi/4$, so $t=1$ and $h=1/\sqrt2$.
+In the length-$2r$ even transform, $E_k,E_{k+r}$ form the $Q$ pair
+of~\eqref{eq:pairs} at local index zero.
+In one coordinate write these values as $E_0'=U+V$ and $E_1'=U-V$.
+Both operands are available. We need $Y^P_\delta=E_0'+\delta P$
+and $Y^Q_\delta=E_1'+\delta Q$, using the corresponding coordinate
+of $P$ and $Q$.
+
+\paragraph{Real coordinate.}
+By~\eqref{eq:rotated}, $P_R=hp$ and $Q_R=h(p-2a)$. Keep $E_1'$ and
+$p$, and compute
+\[
+ w=E_1'+\delta hp,\qquad Y^P_\delta=w+2V,\qquad
+ Y^Q_\delta=w-2\delta ha .
+\]
+The gate for $w$ replaces those for $E_0'$ and $u$.
+The omitted outputs are $Y^P_\delta-2\delta hp$ and $2E_1'-Y^Q_\delta$.
+
+\paragraph{Imaginary coordinate.}
+Here $P_I=h(q+2b)$ and $Q_I=hq$. Keep $E_0'$ and $q$, and compute
+\[
+ w=E_0'+\delta hq,\qquad Y^P_\delta=w+2\delta hb,\qquad
+ Y^Q_\delta=w-2V .
+\]
+The gate for $w$ replaces those for $E_1'$ and $v$. The omitted outputs are
+$2E_0'-Y^P_\delta$ and $Y^Q_\delta-2\delta hq$. Each coordinate saves
+one gate. The recovery signs $(\sigma_P,\sigma_Q)$ are $(+1,-1)$ for
+the real part and $(-1,+1)$ for the imaginary part, independent of $\delta$.
+All other pairs retain their original form. At the root each omitted
+output costs one gate to recover, the same as computing it directly.
+
+\paragraph{Exact cost.}
+The \src{bridge/proof_steps.py}{16- and 32-point base circuits} support
+either choice of $\delta$. Write $\mathcal{B}_m$ for the cost of
+\src{bridge/PROOF.md}{refined Bridge}. The base costs are
+$\mathcal{B}_4=127$ and $\mathcal{B}_5=323$. The two gates saved per merge give
+\[
+ \mathcal{B}_m=\mathcal{B}_{m-1}+2\mathcal{B}_{m-2}+\tfrac72\,2^m-5,\qquad m\ge6 .
+\]
+Solving as in Section~\ref{sec:count} gives~\eqref{eq:bridge}.
+Subtracting this count from~\eqref{eq:simple}
+gives a saving of $9N/16-1-(-1)^m$ gates, or 574 at 1,024 points.
+\clearpage
+\section{Elementary Bridge at 16 points}\label{sec:example}
+We trace the pair $j=1$, $j'=3$ through the merge in
+Sections~\ref{sec:sums} and~\ref{sec:rotation}.
+
+\paragraph{Shared sum.}
+Take $x_2=x_5=x_{15}=1$ and all other inputs zero.
+Here $r=4$, $E_k=\om_8^k$, $D_k=i^k$ and $G_k=1$.
+Keep $D_1=i$ and $G_3=1$. With $V_D=i$ and $V_G=0$,
+equation~\eqref{eq:children} gives $S=B_1=1+i$, $B_3=1-i$.
+
+\paragraph{Rotation and outputs.}
+At $k=1$, $K=i$ and $(a,b,x,y)=(1,1,0,1)$.
+Take $(\epsilon,\eta)=(-1,+1)$, $h=\cos(\pi/8)$ and $t=\sqrt2-1$.
+Equations~\eqref{eq:three} and~\eqref{eq:two} give
+\[
+ z=1+t,\quad p=1-t,\quad q=-1-t,\quad
+ u=-t-t^2,\quad v=1/t-1 .
+\]
+The first row of~\eqref{eq:rotated} gives
+$P=h(1-t)(1+i)$ and $Q=-h(1+t)(1+i)$. The even inputs to~\eqref{eq:pairs} are $E_1=\om_8$ and $E_5=-\om_8$, so
+\[
+ (X_1,X_9)=(\om_8+P,\om_8-P),\qquad
+ (X_5,X_{13})=(-\om_8+Q,-\om_8-Q).
+\]
+For instance, direct summation gives
+$X_1=\om_{16}^2+\om_{16}^5+\om_{16}^{15}=\om_8+h(1-t)(1+i)$.
+At $k=3$ the same $t$ occurs with $(\epsilon,\eta)=(+1,-1)$.
+The second row of~\eqref{eq:rotated} supplies bins $3,7,11,15$.
+The remaining pair, $k=0,2$, corresponds to angles $0$ and $\pi/4$.
+
+\paragraph{Gate count.}
+At length two, $x_0\pm x_1$ costs four real gates.
+At length four, forming $x_0\pm x_2$ and $x_1\pm x_3$ costs eight gates.
+The final butterflies
+\[
+ (x_0+x_2)\pm(x_1+x_3),\qquad (x_0-x_2)\pm i(x_1-x_3)
+\]
+cost eight more, since multiplication by $i$ only swaps coordinates and changes a sign.
+Equation~\eqref{eq:recurrence} counts all gates, including those whose outputs vanish for this input.
+Using the merge costs $14r-3$ for $r=2$ and $r=4$ gives
+\[
+\begin{aligned}
+ \mathcal{L}_3 &= 16 + 2(4) + 25 = 49,\\
+ \mathcal{L}_4 &= 49 + 2(16) + 53 = 134.
+\end{aligned}
+\]
+\clearpage
+\section{Gate counts for the Reflect merge}\label{sec:reflectmerge}
+\begingroup
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+
+
+\paragraph{Retained outputs.}
+With $N=4r$ as in Section~\ref{sec:reflectcount}, a real transform of length $n$ supplies bin $n/4$ and the operands
+of each remaining butterfly, up to scale on the second operand.
+A paired transform supplies $B,C$ except at $0,n/4,n/2$.
+It retains one endpoint ($0$ or $n/2$) of each spectrum and supplies
+$B_0+B_{n/2}$ and $C_0-C_{n/2}$ up to scale. The parent chooses the
+$B$ endpoint. The $C$ endpoint agrees at lengths four and eight and
+switches between matching and opposite on each quadrupling.
+
+\paragraph{Endpoints ($k=0$).}
+Given $u,z$ and scaled $u+v,w+z$, compute
+$T=u+z$, $u-w=T-(w+z)$ and $v-z=(u+v)-T$.
+With $u-v,z-w$ instead, use $T=u-z$, $T+(z-w)$ and $T-(u-v)$.
+
+Write $\Delta B=B^a-B^b$ for inputs $a,b$, and similarly for $C,E$.
+Retain $B^a_L,B^b_0$ with $L=r/2$. The $C$ endpoints are also opposite,
+so six gates give $\Delta B,\Delta C$ at $0,L$.
+Let $h$ retain $C_L$, let $j$ be the other input and set $\epsilon=1$
+if $h=a$, $-1$ otherwise. Form $E^h_0,E^j_r$ in two gates.
+Matching $(E^h_0,E^h_r)$ with $(-E^j_0,E^j_r)$ gives
+$s=E^a_0+E^b_0$ and $\epsilon\Delta E_r$ in three more.
+
+For $\delta=+1$ at bin $0$ or $-1$ at $N/2$, the
+\src{lean/fma/ReflectPorts.lean}{last three gates} are
+\[
+ T=s+\delta\Delta B_0,\qquad T+2\delta B^b_0,\qquad \epsilon(2E^h_0-T).
+\]
+The last two retain sides $\delta,-\epsilon\delta$ of the sum and difference,
+which reverses the child endpoint relation. At $N/4$ the inputs contribute
+$E_r+iC_0$, so their sum is $\epsilon$ times their difference plus
+$2(E^j_r+iC^j_0)$. This gives $6+5+3=14$ gates.
+The real merge completes two pairs in four gates. The root completes
+eight outputs and combines them in eight more.
+
+\paragraph{Interior outputs.}
+A real merge uses four gates each for even outputs and rotations. Let $R,I$ denote the real and imaginary rows of $(P,Q)$ for each input. Pair $(R_a,R_b),(I_b,I_a)$ internally and $(R_a,-I_b),(R_b,I_a)$ at the root by~\eqref{eq:pair}.
+For each rotation pair in a paired or complex merge, two even outputs
+and~\eqref{eq:children} give both even sums in five gates.
+Write $e_j\pm g_j$ for the even and rotated contributions in copy $j$.
+Given $s=e_1+e_2$ and $\Delta g=g_1-g_2$, form
+$Y_\pm=s\pm(g_1+g_2)$ and $Z_\pm=e_1-e_2\pm\Delta g$ from left to right.
+Each row takes five gates, ten per pair.
+\[
+\begin{array}{c|ccccc}
+ \text{Retained}&T&Y_+&Y_-&Z_+&Z_-\\ \hline
+ p: e_1,g_1&s-\Delta g&T+2g_1&2s-Y_+&2e_1-T&Z_+-2\Delta g\\
+ q: e_2,g_2&s+\Delta g&T+2g_2&2s-Y_+&T-2e_2&Z_+-2\Delta g
+\end{array}
+\]
+
+\paragraph{Correction ($k=r/4$).}
+The odd child supplies $C$ and scaled corrections $B=\sigma C+H_R+iH_I$,
+$\sigma=\pm1$. Either diagonal of~\eqref{eq:matrix} takes three gates.
+\[
+\begin{aligned}
+ w&=C_R-\sigma t C_I,& (P_R,Q_I)/\cos\theta&=(\sigma w+H_R,w-tH_I),\\
+ w'&=C_I+\sigma t C_R,&(Q_R,P_I)/\cos\theta&=(-w'-tH_R,\sigma w'+H_I).
+\end{aligned}
+\]
+This costs one extra gate per input unless $r=8$, when both $B,C$ are available.
+Use $y=-C_I,C_R$ in the alternative of Section~\ref{sec:shared}.
+A real merge recovers the remaining entries using $q/t=(t+1/t)y-p$ and $tp=(1+t^2)y-q$.
+
+\paragraph{Rotation by $\pi/4$ ($k=r/2$).}
+The real merge needs no gates.
+The paired merge reuses $\Delta B_L,\Delta C_L$ from $k=0$ up to scale,
+so each coordinate needs only $s$ and five output gates.
+The root also forms a cross-coordinate difference, giving $2(1+5)=12$
+and $2(2+5)=14$ gates, respectively.
+
+\paragraph{Initial counts.}
+The \src{lean/fma/ReflectSeeds.lean}{four-point} and
+\src{lean/fma/EightPorts.lean}{eight-point} costs
+$(\mathcal U_2,\mathcal V_2)=(4,13)$, $(\mathcal U_3,\mathcal V_3)=(13,44)$
+and $\mathcal R_3=47$ give $\mathcal Z_4=26$, $\mathcal U_4=39$,
+$\mathcal Z_5=83$ and hence $\mathcal R_4=124$, $\mathcal R_5=316$.
+\endgroup
 \end{document}

@@ -4,7 +4,7 @@ An FFT construction for powers of two, using the same signed scalar FMA model as
 
 The [Apple arm64 NEON kernel](neon/README.md) computes one 1,024-point complex transform in 21,838 scalar operations. See the [matched comparison](neon/README.md#apple-m3-max-results) with Bridge and FFTW for both memory layouts.
 
-The [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect) adds optional Apple arm64 NEON and Linux x86-64 AVX2/FMA plans for both signs. [Table 6](../paper/README.md#reproduce-table-6) compares execution before and after the patch at equal planning effort.
+The [FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect) adds optional Apple arm64 NEON and Linux x86-64 AVX2/FMA plans for both signs. [Supplementary Table 6](../paper/RESULTS.md#full-fftw-solver) compares execution before and after the patch at equal planning effort.
 
 ## Trace the 64-point graph
 
@@ -24,6 +24,8 @@ Here $c=1+t^2$. The inputs $(x,y,w,z)$ are wires 596, 605, 588 and 601 respectiv
 Expanding the last two rows gives $A=P+(tw-z)$ and $B=(y-tx)+S$.
 The sign convention here uses the positive wire 601. It corresponds to replacing $z$ by $-z$ in the general identity below with $\sigma=+1$.
 The next stage absorbs the scale on $B$ into its coefficients.
+
+[Section 4.2 of the paper](../paper/main.pdf#page=6) uses $(x_1,y_1,x_2,y_2)=(x,y,z,-w)$. The five rows above correspond to $(p_1,-q_2,d,\Delta p,t\Delta q)$ in equation (13).
 
 ## Run it
 

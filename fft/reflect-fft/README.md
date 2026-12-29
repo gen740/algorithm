@@ -55,16 +55,15 @@ In a [separate sweep from 32 to 8,192 points](reflect/neon/sizes/README.md), int
 
 ## Reflect inside FFTW
 
-The [experimental FFTW fork](https://github.com/gen740/fftw/tree/reflect/dft/reflect) adds an optional NEON or AVX2/FMA solver. At **1,024 points**, the following medians time the same forward transform before and after the patch. Each row uses one planning mode, one thread and interleaved complex doubles. Planning time is excluded.
+At 1,024 points, the [full solver](https://github.com/gen740/fftw/tree/reflect/dft/reflect) executes the 21,838-gate circuit. The [radix-16 patch](codelet16/reflect16.patch) lets FFTW mix Reflect codelets with stock kernels. The table compares single-threaded forward FFTs with MEASURE, excluding planning.
 
-| CPU | Planner | Stock FFTW | Patched FFTW | Reflect selected |
-|---|---|---:|---:|---:|
-| Apple M3 Max | ESTIMATE | 1.585 µs | 1.250 µs | 10/10 |
-| Apple M3 Max | MEASURE | 1.336 µs | 1.246 µs | 10/10 |
-| Intel Core i9-9880H | ESTIMATE | 2.812 µs | 2.113 µs | 10/10 |
-| Intel Core i9-9880H | MEASURE | 1.471 µs | 1.472 µs | 0/10 |
+| CPU | Patch | Stock (µs) | Patched (µs) | Reduction | Reflect plans |
+|---|---|---:|---:|---:|---:|
+| Apple M3 Max | Full solver | 1.334 | 1.247 | **6.64%** | 10/10 |
+| AMD EPYC 9B45 (Turin) | Radix-16 | 0.888 | 0.855 | **3.36%** | 10/10 |
+| Intel Xeon 6985P-C (Granite Rapids) | Radix-16 | 1.098 | 1.040 | **4.92%** | 9/10 |
 
-On the Core i9, MEASURE selected Reflect at 16 and 32 points only. At 16 points the forward median fell from 15.38 to 12.80 ns. On the M3 Max it selected Reflect for both signs in every 1,024-point run. [Table 6 and reproduction steps](paper/README.md#reproduce-table-6) cover both signs and all four planning modes. [Raw data and selected plans](https://github.com/gen740/fftw/tree/4dc458a606685f3fe9fa677357b1e0b3452f0161/dft/reflect/results)
+Reductions are medians of paired savings within each process, then across ten processes. [Timing methods and raw data](paper/RESULTS.md) · [Full solver](paper/RESULTS.md#full-fftw-solver) · [Radix-16 measurements](paper/RESULTS.md#radix-16-codelets)
 
 ## Reflect schedule and verification
 
